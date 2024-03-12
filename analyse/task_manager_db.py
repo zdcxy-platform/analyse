@@ -1,0 +1,690 @@
+import pymysql
+
+from analyse.logmanage import setup_logger, read_db_config
+
+app_logger = setup_logger("task_db", "./logs/app.log")
+
+
+def task_insert_db(data):
+    """
+    插入任务信息
+    :param data: 任务信息
+    :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"任务信息插入数据库：{data}")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+    conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse", charset="utf8mb4")
+
+    # 建表
+    try:
+        cursor = conn.cursor()
+        sql = f"""CREATE TABLE  IF NOT EXISTS  tasks (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        task_name VARCHAR(255),
+                        task_description TEXT,
+                        creator VARCHAR(255),
+                        status VARCHAR(255),
+                        create_time DATETIME,
+                        start_time DATETIME,
+                        duration INT,
+                        node VARCHAR(255),
+                        runtimes VARCHAR(255)
+                    );"""
+        cursor.execute(sql)
+        sql2 = f"""CREATE TABLE  IF NOT EXISTS  tasks_history (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        task_name VARCHAR(255),
+                        task_description TEXT,
+                        creator VARCHAR(255),
+                        status VARCHAR(255),
+                        create_time DATETIME,
+                        start_time DATETIME,
+                        duration INT,
+                        node VARCHAR(255),
+                        runtimes VARCHAR(255),
+                        optimization_suggestion TEXT
+                    );"""
+        cursor.execute(sql2)
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return e
+    # 插入数据
+    try:
+        cursor = conn.cursor()
+
+        sql = f"""INSERT INTO `tasks` (`task_name`,`task_description`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`)
+                VALUES ( (%s), (%s), (%s), 'prepare', NOW(), (%s), (%s), 0)"""
+        print(data.get("task_name"), data.get("task_description"),data.get("creator"),data.get("duration"),data.get("node"))
+        cursor.execute(sql, (data.get("task_name"), data.get("task_description"),data.get("creator"), data.get("duration"), data.get("node")))
+        conn.commit()
+        cursor.close()
+    except Exception as e:
+        conn.rollback()
+        # 确认关闭连接
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        app_logger.error(data)
+        return {"error": f"{e}"}
+    conn.close()
+    return {"success": "success"}
+
+
+def task_history_insert_db(task_name, data):
+    """
+    插入任务数据
+    :param task_name:
+    :param data: 任务信息
+    :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"任务信息插入历史数据库")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+    conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse", charset="utf8mb4")
+
+    # 建表
+    try:
+        cursor = conn.cursor()
+        sql2 = f"""CREATE TABLE  IF NOT EXISTS  tasks_history (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        task_name VARCHAR(255),
+                        task_description TEXT,
+                        creator VARCHAR(255),
+                        status VARCHAR(255),
+                        create_time DATETIME,
+                        start_time DATETIME,
+                        duration INT,
+                        node VARCHAR(255),
+                        runtimes VARCHAR(255),
+                        optimization_suggestion TEXT
+                    );"""
+        cursor.execute(sql2)
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return e
+    # 插入数据
+    try:
+        cursor = conn.cursor()
+        sql = f"""SELECT (`task_name`, `task_description`,`creator`, `status`, `create_time`,
+                                `duration`, `node`, `runtimes`)
+                    from `tasks` WHERE task_name = (%s)"""
+        cursor.execute(sql, (task_name,))
+        results = cursor.fetchone()
+        sql2 = f"""INSERT INTO `task_history` (`task_name`, `task_description`,`creator`,`status`, `create_time`, `start_time`,
+                                `duration`, `node`, `runtimes`, `optimization_suggestion`)
+                VALUES ( (%s), (%s), (%s),(%s), (%s),NOW(), (%s),(%s),(%s),(%s))"""
+
+        cursor.execute(sql2, (
+            results[0], results[1], results[2], results[3], results[4], results[5], results[6],results[7], data))
+        conn.commit()
+        cursor.close()
+    except Exception as e:
+        conn.rollback()
+        # 确认关闭连接
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return {"error": f"{e}"}
+    conn.close()
+    return {"success": "success"}
+
+
+def task_select_db(task_name):
+    """
+    查询任务信息
+    :param task_name: 任务名
+    :return: 成功返回任务信息，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"查询{task_name}任务信息")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+
+    try:
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse",
+                               charset="utf8mb4")
+        cursor = conn.cursor()
+        sql = f"SELECT `task_name`,`task_description`, `duration`,`node` from `tasks` WHERE task_name = (%s)"
+        cursor.execute(sql, (task_name,))
+        results = cursor.fetchone()
+        app_logger.debug(results)
+        cursor.close()
+        conn.close()
+        return_result = {
+            'task_name': results[0],
+            'task_description': results[1],
+            'duration': results[2],
+            'node': results[3],
+        }
+        return results
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return {"error": f"{e}"}
+
+
+def task_history_select_db(task_name):
+    """
+    查询任务信息
+    :param task_name: 任务名
+    :return: 成功返回任务信息，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"查询{task_name}任务信息")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+
+    try:
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse",
+                               charset="utf8mb4")
+        cursor = conn.cursor()
+        sql = f"""SELECT `task_name`, `task_description`, `creator`,`create_time`, `start_time`,
+                                `duration`, `node`, `runtimes`, `optimization_suggestion` from `tasks_history` WHERE task_name = (%s)
+                                """
+        cursor.execute(sql, (task_name,))
+        results = cursor.fetchall()
+        app_logger.debug(results)
+        cursor.close()
+        conn.close()
+        return_results = []
+        if results:
+            for result in results:
+                return_results.append({
+                    "runtimes": f"{result[7]}",
+                    "task_name": f"{result[0]}",
+                    "task_description": f"{result[1]}",
+                    "creator": f"{result[2]}",
+                    "create_time": f"{result[3]}",
+                    "start_time": f"{result[4]}",
+                    "duration": f"{result[5]}",
+                    "node": f"{result[6]}",
+                    "optimization_suggestion": f"{result[8]}",
+                })
+            return return_results
+        else:
+            return return_results
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return {"error": f"{e}"}
+
+
+def task_history_select_runtimes_db(task_name, runtimes):
+    """
+    查询任务信息
+    :param runtimes: 
+    :param task_name: 任务名
+    :return: 成功返回任务信息，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"查询{task_name}任务信息")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+
+    try:
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse",
+                               charset="utf8mb4")
+        cursor = conn.cursor()
+        sql = f"""SELECT `task_name`, `task_description`, `create_time`, `start_time`,
+                                `duration`, `node`, `runtimes`, `optimization_suggestion` from `tasks_history` 
+                    WHERE task_name = (%s) AND runtimes = (%s)
+                                """
+        cursor.execute(sql, (task_name, runtimes))
+        result = cursor.fetchone()
+        print(result)
+        app_logger.debug(result)
+        cursor.close()
+        conn.close()
+        if result:
+            results_data = {
+                    "runtimes": f"{result[6]}",
+                    "task_name": f"{result[0]}",
+                    "task_description": f"{result[1]}",
+                    "create_time": f"{result[2]}",
+                    "start_time": f"{result[3]}",
+                    "duration": f"{result[4]}",
+                    "node": f"{result[5]}",
+                    "optimization_suggestion": f"{result[7]}",
+                }
+        else:
+            return {"error": "任务获取失败"}
+        
+        return results_data
+
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return {"error": f"{e}"}
+
+
+def task_select_runtimes_db(task_name):
+    """
+    查询任务信息
+    :param task_name: 任务名
+    :return: 成功返回任务信息，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"查询{task_name}任务信息")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+
+    try:
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse",
+                               charset="utf8mb4")
+        cursor = conn.cursor()
+        sql = f"SELECT `runtimes` from `tasks` WHERE task_name = (%s)"
+        cursor.execute(sql, (task_name,))
+        results = cursor.fetchone()
+        if results:
+            return_results = results[0]
+        else:
+            return_results = 0
+        app_logger.debug(results)
+        cursor.close()
+        conn.close()
+        return return_results
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return {"error": f"{e}"}
+
+
+def task_select_all_db():
+    """
+    查询所有任务信息
+    :return: 成功返回任务信息，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"查询所有任务信息")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+
+    try:
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse",
+                               charset="utf8mb4")
+        cursor = conn.cursor()
+        sql = f"""SELECT `id`, `task_name`, `task_description`, `creator`, `create_time`,
+                                `duration`, `node`, `status` from `tasks`"""
+        cursor.execute(sql)
+        results = cursor.fetchall()
+        app_logger.debug(results)
+        cursor.close()
+        conn.close()
+        tmp = []
+        for jmx_list in results:
+            tmp.append({
+                'id': f"{jmx_list[0]}",
+                'task_name': f"{jmx_list[1]}",
+                'task_description': f"{jmx_list[2]}",
+                'creator': f"{jmx_list[3]}",
+                'create_time': f"{jmx_list[4]}",
+                'duration': f"{jmx_list[5]}",
+                'node': f"{jmx_list[6]}",
+                'status': f"{jmx_list[7]}",
+            })
+        return results
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return {"error": f"{e}"}
+
+
+
+
+def task_update_db(data):
+    """
+    更新任务信息
+    :param data: 任务数据
+    :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"更新任务信息{data}")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+    conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse", charset="utf8mb4")
+
+    # 更新数据
+    try:
+        cursor = conn.cursor()
+        # print(data)
+        sql = """ UPDATE `tasks` 
+                set `task_description`= (%s), `duration`= (%s), `node`= (%s)
+                WHERE `task_name` = (%s)
+                """
+        app_logger.debug(sql)
+        # print(sql)
+        cursor.execute(sql, (
+            data.get("task_description"), data.get("duration"), data.get("node"), data["task_name"]))
+        conn.commit()
+        cursor.close()
+        conn.close()
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return {"error": f"{e}"}
+    return {"success": "success"}
+
+
+def task_delete_db(task_name):
+    """
+    删除任务数据库信息
+    :param task_name:
+    :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"删除任务{task_name}")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+    conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse", charset="utf8mb4")
+
+    # delete数据
+    try:
+        cursor = conn.cursor()
+        sql = f""" DELETE FROM `tasks` 
+                where `task_name` = (%s)
+                """
+
+        cursor.execute(sql, (task_name,))
+        conn.commit()
+        cursor.close()
+        conn.close()
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return {"error": f"{e}"}
+    return {"success": "success"}
+
+
+def task_get_status(task_name):
+    """
+    获取数据库中任务任务的状态
+    :param task_name: 任务名
+    :return: 成功返回任务信息，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"获取任务{task_name}状态")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+    conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse", charset="utf8mb4")
+
+    # 更新数据
+    try:
+        cursor = conn.cursor()
+        sql = f""" SELECT `status` FROM `tasks` 
+                where `task_name` = (%s)
+                """
+        app_logger.debug(sql)
+        cursor.execute(sql, (task_name,))
+        results = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        app_logger.debug(results)
+        return {"success": results[0]}
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+def task_update_status(task_name, status):
+    """
+    更新任务任务的状态
+    :param task_name: 任务名
+    :param status: 任务状态，一般为running、prepare、completed
+    :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"更新任务{task_name}状态{status}")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+    conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse", charset="utf8mb4")
+    # 更新数据
+    try:
+        cursor = conn.cursor()
+        # print(data)
+        sql = """ UPDATE `tasks` 
+                set `status` = (%s)
+                where `task_name` = (%s)
+                """
+        # print(sql)
+        cursor.execute(sql, (status, task_name))
+        conn.commit()
+        sql2 = """ UPDATE `tasks_history` 
+                set `status` = (%s)
+                where `task_name` = (%s) AND `runtimes` = (SELECT runtimes FROM tasks WHERE `task_name` = (%s))
+                """
+        # print(sql)
+        cursor.execute(sql2, (status, task_name, task_name))
+        conn.commit()
+        cursor.close()
+        conn.close()
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return e
+    return 1
+
+
+def task_get_runtimes(task_name):
+    """
+    查询任务运行次数，用于结果的保存
+    :param task_name: 任务名
+    :return: 成功返回{'success': '次数'}，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"获取任务{task_name}的运行次数")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+    conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse", charset="utf8mb4")
+
+    # 更新数据
+    try:
+        cursor = conn.cursor()
+        sql = f""" SELECT `runtimes` FROM `tasks` 
+                    where `task_name` = (%s)
+                    """
+        cursor.execute(sql, (task_name,))
+        results = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        app_logger.debug(results)
+        return results[0]
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+def task_update_runtimes(task_name):
+    """
+    更新任务的运行次数，任务运行一次会+1
+    :param task_name: 任务名
+    :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"更新任务{task_name}的运行次数")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+    conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse", charset="utf8mb4")
+
+    # 更新数据
+    try:
+        runtimes = task_get_runtimes(name=name)
+        try:
+            if type(runtimes) is dict:
+                return runtimes
+        except Exception as e:
+            app_logger.error(e)
+        if runtimes == 0:
+            runtimes = 1
+        else:
+            runtimes = runtimes + 1
+        cursor = conn.cursor()
+        sql = f""" UPDATE `tasks` SET `runtimes` = (%s) 
+                    where `task_name` = (%s)
+                    """
+        app_logger.debug(sql)
+        cursor.execute(sql, (runtimes, task_name))
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return {"success": "success"}
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+def task_get_start_time(task_name):
+    """
+    查询任务运行次数，用于结果的保存
+    :param task_name: 任务名
+    :return: 成功返回{'success': '次数'}，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"获取任务{task_name}的运行时间")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+    conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse", charset="utf8mb4")
+
+    # 更新数据
+    try:
+        cursor = conn.cursor()
+        sql = f""" SELECT `start_time` FROM `tasks` 
+                    where `task_name` = (%s)
+                    """
+        cursor.execute(sql, (task_name,))
+        results = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        app_logger.debug(results)
+        return results[0]
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+def task_update_start_time(task_name):
+    """
+    更新任务的运行次数，任务运行一次会+1
+    :param task_name: 任务名
+    :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"更新任务{task_name}的运行时间")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+    conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse", charset="utf8mb4")
+
+    # 更新数据
+    try:
+        runtimes = task_get_runtimes(task_name=task_name)
+        try:
+            if type(runtimes) is dict:
+                return runtimes
+        except Exception as e:
+            app_logger.error(e)
+        if runtimes == 0:
+            runtimes = 1
+        else:
+            runtimes = runtimes + 1
+        cursor = conn.cursor()
+        sql = f""" UPDATE `tasks` SET `start_time` = NOW()
+                    where `task_name` = (%s)
+                    """
+        app_logger.debug(sql)
+        cursor.execute(sql, (task_name))
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return {"success": "success"}
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+
+
+def task_get_node(task_name):
+    """
+    查询任务运行次数，用于结果的保存
+    :param task_name: 任务名
+    :return: 成功返回{'success': '次数'}，失败返回错误信息{'error': 'error'}
+    """
+    app_logger.debug(f"获取任务{task_name}的运行节点")
+    db_config = read_db_config()
+    ip = db_config['ip']
+    port = db_config['port']
+    username = db_config['username']
+    password = db_config['password']
+    conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse", charset="utf8mb4")
+
+    # 更新数据
+    try:
+        cursor = conn.cursor()
+        sql = f""" SELECT `node` FROM `tasks` 
+                    where `task_name` = (%s)
+                    """
+        cursor.execute(sql, (task_name,))
+        results = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        app_logger.debug(results)
+        return results[0]
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return {"error": f"{e}"}

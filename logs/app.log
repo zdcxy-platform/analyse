@@ -1,0 +1,79 @@
+2024-03-12 14:01:02,005 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 14:01:02,006 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 14:01:02,006 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 14:01:02,006 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 14:01:02,009 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 14:01:02,009 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 14:01:02,009 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 14:01:02,009 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 14:01:48,114 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 14:01:48,114 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 14:01:48,115 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 14:01:48,115 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 14:01:48,117 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 14:01:48,117 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 14:01:48,118 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 14:01:48,118 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 14:01:48,130 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:18:28,397 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:18:28,397 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:18:28,398 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:18:28,398 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:18:28,400 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:18:28,400 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:18:28,401 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:18:28,401 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:18:28,417 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:18:50,971 - task_manager - INFO - 创建任务
+2024-03-12 16:18:50,973 - task_db - DEBUG - 任务信息插入数据库：{'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:18:50,992 - task_db - ERROR - execute() takes from 2 to 3 positional arguments but 7 were given
+2024-03-12 16:19:31,246 - task_manager - INFO - 创建任务
+2024-03-12 16:19:31,247 - task_db - DEBUG - 任务信息插入数据库：{'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:19:31,266 - task_db - ERROR - execute() takes from 2 to 3 positional arguments but 7 were given
+2024-03-12 16:20:10,370 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:20:10,370 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:20:10,370 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:20:10,371 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:20:10,373 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:20:10,373 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:20:10,374 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:20:10,374 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:20:10,390 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:20:15,322 - task_manager - INFO - 创建任务
+2024-03-12 16:20:15,324 - task_db - DEBUG - 任务信息插入数据库：{'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:20:15,336 - task_db - ERROR - execute() takes from 2 to 3 positional arguments but 7 were given
+2024-03-12 16:20:15,337 - task_db - ERROR - {'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:20:28,290 - task_manager - INFO - 创建任务
+2024-03-12 16:20:28,291 - task_db - DEBUG - 任务信息插入数据库：{'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:20:28,297 - task_db - ERROR - execute() takes from 2 to 3 positional arguments but 7 were given
+2024-03-12 16:20:28,297 - task_db - ERROR - {'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:21:58,144 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:21:58,144 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:21:58,144 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:21:58,145 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:21:58,147 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:21:58,147 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:21:58,148 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:21:58,148 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:21:58,163 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:22:04,811 - task_manager - INFO - 创建任务
+2024-03-12 16:22:04,814 - task_db - DEBUG - 任务信息插入数据库：{'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:22:04,823 - task_db - ERROR - not all arguments converted during string formatting
+2024-03-12 16:22:04,823 - task_db - ERROR - {'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:24:19,496 - task_manager - INFO - 创建任务
+2024-03-12 16:24:19,497 - task_db - DEBUG - 任务信息插入数据库：{'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:24:19,508 - task_db - ERROR - not all arguments converted during string formatting
+2024-03-12 16:24:19,508 - task_db - ERROR - {'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:26:11,414 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:26:11,414 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:26:11,415 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:26:11,415 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:26:11,417 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:26:11,417 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:26:11,418 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:26:11,418 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:26:11,433 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:26:15,884 - task_manager - INFO - 创建任务
+2024-03-12 16:26:15,886 - task_db - DEBUG - 任务信息插入数据库：{'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:26:15,905 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:26:15,905 - task_db - ERROR - {'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
