@@ -95,3 +95,25 @@ def read_db_config(filename='./config/app.ini', section='mysql'):
         raise Exception(f"Section {section} not found in the {filename} file.")
     # print(db_config)
     return db_config
+
+def read_influxdb2_config(filename='./config/app.ini', section='influxdb2'):
+    """
+    读取数据库的配置信息
+    :param filename:
+    :param section:
+    :return:
+    """
+    # 创建配置解析器
+    config = configparser.ConfigParser()
+    config.read(filename)
+
+    # 获取数据库连接信息
+    db_config = {}
+    if config.has_section(section):
+        items = config.items(section)
+        for item in items:
+            db_config[item[0]] = item[1]
+    else:
+        raise Exception(f"Section {section} not found in the {filename} file.")
+    # print(db_config)
+    return db_config

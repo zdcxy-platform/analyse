@@ -77,3 +77,541 @@
 2024-03-12 16:26:15,886 - task_db - DEBUG - 任务信息插入数据库：{'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
 2024-03-12 16:26:15,905 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
 2024-03-12 16:26:15,905 - task_db - ERROR - {'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:28:47,478 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:28:47,478 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:28:47,479 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:28:47,479 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:28:47,482 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:28:47,482 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:28:47,483 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:28:47,483 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:28:47,500 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:28:53,441 - task_manager - INFO - 创建任务
+2024-03-12 16:28:53,448 - task_db - DEBUG - 任务信息插入数据库：{'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 16:29:15,882 - task_manager - INFO - 查询所有任务
+2024-03-12 16:29:15,882 - task_db - DEBUG - 查询所有任务信息
+2024-03-12 16:29:15,888 - task_db - DEBUG - ((1, 'test', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 25, 29), 300, "['192.168.1.1', '192.168.1.2']", 'prepare'),)
+2024-03-12 16:29:15,888 - task_manager - DEBUG - ((1, 'test', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 25, 29), 300, "['192.168.1.1', '192.168.1.2']", 'prepare'),)
+2024-03-12 16:30:39,704 - task_manager - INFO - 查询所有任务
+2024-03-12 16:30:39,705 - task_db - DEBUG - 查询所有任务信息
+2024-03-12 16:30:39,712 - task_db - DEBUG - ((1, 'test', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 25, 29), 300, "['192.168.1.1', '192.168.1.2']", 'prepare'),)
+2024-03-12 16:30:39,712 - task_manager - DEBUG - ((1, 'test', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 25, 29), 300, "['192.168.1.1', '192.168.1.2']", 'prepare'),)
+2024-03-12 16:31:25,381 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:31:25,381 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:31:25,382 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:31:25,382 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:31:25,384 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:31:25,385 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:31:25,385 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:31:25,385 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:31:25,401 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:31:27,358 - task_manager - INFO - 查询所有任务
+2024-03-12 16:31:27,358 - task_db - DEBUG - 查询所有任务信息
+2024-03-12 16:31:27,364 - task_db - DEBUG - ((1, 'test', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 25, 29), 300, "['192.168.1.1', '192.168.1.2']", 'prepare'),)
+2024-03-12 16:31:27,365 - task_manager - DEBUG - [{'id': '1', 'task_name': 'test', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:25:29', 'duration': '300', 'node': "['192.168.1.1', '192.168.1.2']", 'status': 'prepare'}]
+2024-03-12 16:31:30,130 - task_manager - INFO - 查询所有任务
+2024-03-12 16:31:30,131 - task_db - DEBUG - 查询所有任务信息
+2024-03-12 16:31:30,137 - task_db - DEBUG - ((1, 'test', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 25, 29), 300, "['192.168.1.1', '192.168.1.2']", 'prepare'),)
+2024-03-12 16:31:30,137 - task_manager - DEBUG - [{'id': '1', 'task_name': 'test', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:25:29', 'duration': '300', 'node': "['192.168.1.1', '192.168.1.2']", 'status': 'prepare'}]
+2024-03-12 16:32:32,112 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:32:32,112 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:32:32,112 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:32:32,112 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:32:32,115 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:32:32,115 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:32:32,115 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:32:32,116 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:32:32,130 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:33:02,607 - task_manager - INFO - 更新任务
+2024-03-12 16:33:02,610 - task_db - DEBUG - 更新任务信息{'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe111111', 'task_name': 'test'}
+2024-03-12 16:33:02,620 - task_db - DEBUG -  UPDATE `tasks` 
+                set `task_description`= (%s), `duration`= (%s), `node`= (%s)
+                WHERE `task_name` = (%s)
+                
+2024-03-12 16:33:02,621 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:33:09,567 - task_manager - INFO - 查询所有任务
+2024-03-12 16:33:09,568 - task_db - DEBUG - 查询所有任务信息
+2024-03-12 16:33:09,579 - task_db - DEBUG - ((1, 'test', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 25, 29), 300, "['192.168.1.1', '192.168.1.2']", 'prepare'),)
+2024-03-12 16:33:09,579 - task_manager - DEBUG - [{'id': '1', 'task_name': 'test', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:25:29', 'duration': '300', 'node': "['192.168.1.1', '192.168.1.2']", 'status': 'prepare'}]
+2024-03-12 16:36:21,467 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:36:21,467 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:36:21,467 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:36:21,467 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:36:21,470 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:36:21,470 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:36:21,471 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:36:21,471 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:36:21,486 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:36:31,205 - task_manager - INFO - 更新任务
+2024-03-12 16:36:31,209 - task_db - DEBUG - 更新任务信息{'creator': 'admin', 'duration': '300', 'node': ['192.168.1.1', '192.168.1.2'], 'task_description': 'test describe111111', 'task_name': 'test'}
+2024-03-12 16:36:31,214 - task_db - DEBUG -  UPDATE `tasks` 
+                set `task_description`= (%s), `duration`= (%s), `node`= (%s)
+                WHERE `task_name` = (%s)
+                
+2024-03-12 16:36:34,724 - task_manager - INFO - 查询所有任务
+2024-03-12 16:36:34,724 - task_db - DEBUG - 查询所有任务信息
+2024-03-12 16:36:34,730 - task_db - DEBUG - ((1, 'test', 'test describe111111', 'admin', datetime.datetime(2024, 3, 12, 16, 25, 29), 300, "['192.168.1.1', '192.168.1.2']", 'prepare'),)
+2024-03-12 16:36:34,730 - task_manager - DEBUG - [{'id': '1', 'task_name': 'test', 'task_description': 'test describe111111', 'creator': 'admin', 'create_time': '2024-03-12 16:25:29', 'duration': '300', 'node': "['192.168.1.1', '192.168.1.2']", 'status': 'prepare'}]
+2024-03-12 16:37:38,331 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:37:38,331 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:37:38,331 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:37:38,331 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:37:38,336 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:37:38,336 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:37:38,337 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:37:38,337 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:37:38,353 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:37:53,626 - task_manager - INFO - 创建任务
+2024-03-12 16:37:53,629 - task_db - DEBUG - 任务信息插入数据库：{'creator': 'admin', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'task_description': 'test describe', 'task_name': 'test2'}
+2024-03-12 16:38:05,482 - task_manager - INFO - 删除任务
+2024-03-12 16:38:05,482 - task_db - DEBUG - 删除任务test1
+2024-03-12 16:38:12,991 - task_manager - INFO - 查询所有任务
+2024-03-12 16:38:12,991 - task_db - DEBUG - 查询所有任务信息
+2024-03-12 16:38:13,002 - task_db - DEBUG - ((1, 'test', 'test describe111111', 'admin', datetime.datetime(2024, 3, 12, 16, 25, 29), 300, "['192.168.1.1', '192.168.1.2']", 'prepare'), (2, 'test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), 300, '192.168.1.1, 192.168.1.2', 'prepare'))
+2024-03-12 16:38:13,002 - task_manager - DEBUG - [{'id': '1', 'task_name': 'test', 'task_description': 'test describe111111', 'creator': 'admin', 'create_time': '2024-03-12 16:25:29', 'duration': '300', 'node': "['192.168.1.1', '192.168.1.2']", 'status': 'prepare'}, {'id': '2', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'status': 'prepare'}]
+2024-03-12 16:38:25,376 - task_manager - INFO - 删除任务
+2024-03-12 16:38:25,377 - task_db - DEBUG - 删除任务test
+2024-03-12 16:38:28,966 - task_manager - INFO - 查询所有任务
+2024-03-12 16:38:28,967 - task_db - DEBUG - 查询所有任务信息
+2024-03-12 16:38:28,972 - task_db - DEBUG - ((2, 'test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), 300, '192.168.1.1, 192.168.1.2', 'prepare'),)
+2024-03-12 16:38:28,972 - task_manager - DEBUG - [{'id': '2', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'status': 'prepare'}]
+2024-03-12 16:39:47,860 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:39:47,860 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:39:47,860 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:39:47,861 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:39:47,863 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:39:47,864 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:39:47,864 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:39:47,864 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:39:59,658 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:39:59,658 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:39:59,659 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:39:59,659 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:39:59,661 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:39:59,662 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:39:59,662 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:39:59,662 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:39:59,679 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:40:08,092 - task_manager - INFO - 查询所有任务
+2024-03-12 16:40:08,093 - task_db - DEBUG - 查询所有任务信息
+2024-03-12 16:40:08,103 - task_db - DEBUG - ((2, 'test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), 300, '192.168.1.1, 192.168.1.2', 'prepare'),)
+2024-03-12 16:40:08,104 - task_manager - DEBUG - [{'id': '2', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'status': 'prepare'}]
+2024-03-12 16:40:15,887 - task_manager - INFO - 查询任务
+2024-03-12 16:40:15,891 - task_db - DEBUG - 查询test2任务信息
+2024-03-12 16:40:15,896 - task_db - DEBUG - ('test2', 'test describe', 300, '192.168.1.1, 192.168.1.2')
+2024-03-12 16:40:15,896 - task_manager - DEBUG - ('test2', 'test describe', 300, '192.168.1.1, 192.168.1.2')
+2024-03-12 16:40:59,313 - task_manager - INFO - 执行任务test2
+2024-03-12 16:40:59,316 - task_db - DEBUG - 获取任务test2的运行节点
+2024-03-12 16:40:59,325 - task_db - DEBUG - ('192.168.1.1, 192.168.1.2',)
+2024-03-12 16:40:59,325 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 16:40:59,329 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:40:59,339 - task_db - DEBUG - ('0',)
+2024-03-12 16:40:59,339 - task_db - ERROR - can only concatenate str (not "int") to str
+2024-03-12 16:40:59,340 - task_db - DEBUG - 获取任务test2的运行时间
+2024-03-12 16:40:59,346 - task_db - DEBUG - (None,)
+2024-03-12 16:40:59,346 - task_db - DEBUG - 更新任务test2的运行次数
+2024-03-12 16:40:59,349 - task_db - ERROR - name 'name' is not defined
+2024-03-12 16:40:59,349 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:40:59,353 - task_db - DEBUG - ('0',)
+2024-03-12 16:40:59,353 - task_manager - ERROR - can only concatenate str (not "NoneType") to str
+2024-03-12 16:40:59,353 - task_db - DEBUG - 更新任务test2状态error:can only concatenate str (not "NoneType") to str
+2024-03-12 16:41:37,764 - task_manager - INFO - 执行任务test2
+2024-03-12 16:41:37,767 - task_db - DEBUG - 获取任务test2的运行节点
+2024-03-12 16:41:37,774 - task_db - DEBUG - ('192.168.1.1, 192.168.1.2',)
+2024-03-12 16:41:37,774 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 16:41:37,778 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:41:37,782 - task_db - DEBUG - ('0',)
+2024-03-12 16:41:37,782 - task_db - ERROR - can only concatenate str (not "int") to str
+2024-03-12 16:41:37,782 - task_db - DEBUG - 获取任务test2的运行时间
+2024-03-12 16:41:37,788 - task_db - DEBUG - (None,)
+2024-03-12 16:41:37,788 - task_db - DEBUG - 更新任务test2的运行次数
+2024-03-12 16:41:37,791 - task_db - ERROR - name 'name' is not defined
+2024-03-12 16:41:37,791 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:41:37,795 - task_db - DEBUG - ('0',)
+2024-03-12 16:41:37,795 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:41:37,800 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:42:03,882 - task_manager - INFO - 执行任务test2
+2024-03-12 16:42:03,885 - task_db - DEBUG - 获取任务test2的运行节点
+2024-03-12 16:42:03,893 - task_db - DEBUG - ('192.168.1.1, 192.168.1.2',)
+2024-03-12 16:42:03,893 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 16:42:03,897 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:42:03,901 - task_db - DEBUG - ('0',)
+2024-03-12 16:42:03,901 - task_db - ERROR - can only concatenate str (not "int") to str
+2024-03-12 16:42:03,901 - task_db - DEBUG - 获取任务test2的运行时间
+2024-03-12 16:42:03,905 - task_db - DEBUG - (None,)
+2024-03-12 16:42:03,906 - task_db - DEBUG - 更新任务test2的运行次数
+2024-03-12 16:42:03,909 - task_db - ERROR - name 'name' is not defined
+2024-03-12 16:42:03,909 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:42:03,913 - task_db - DEBUG - ('0',)
+2024-03-12 16:42:03,913 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:42:03,918 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:42:35,671 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 16:42:35,677 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:42:35,682 - task_db - DEBUG - ('0',)
+2024-03-12 16:42:35,682 - task_db - ERROR - can only concatenate str (not "int") to str
+2024-03-12 16:44:26,300 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 16:44:26,306 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:44:26,311 - task_db - DEBUG - ('0',)
+2024-03-12 16:44:26,311 - task_db - ERROR - can only concatenate str (not "int") to str
+2024-03-12 16:45:08,941 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 16:45:08,947 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:45:08,951 - task_db - DEBUG - ('0',)
+2024-03-12 16:45:08,952 - task_db - ERROR - can only concatenate str (not "int") to str
+2024-03-12 16:46:47,938 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 16:46:47,945 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:46:47,949 - task_db - DEBUG - ('0',)
+2024-03-12 16:46:47,949 - task_db - DEBUG -  UPDATE `tasks` SET `start_time` = NOW()
+                    where `task_name` = (%s)
+                    
+2024-03-12 16:47:04,053 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:47:04,053 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:47:04,053 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:47:04,053 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:47:04,056 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:47:04,056 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:47:04,057 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:47:04,057 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:47:04,073 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:47:07,029 - task_manager - INFO - 查询任务
+2024-03-12 16:47:07,033 - task_db - DEBUG - 查询test2任务信息
+2024-03-12 16:47:07,042 - task_db - DEBUG - ('test2', 'test describe', 300, '192.168.1.1, 192.168.1.2')
+2024-03-12 16:47:07,042 - task_manager - DEBUG - ('test2', 'test describe', 300, '192.168.1.1, 192.168.1.2')
+2024-03-12 16:47:32,305 - task_manager - INFO - 执行任务test2
+2024-03-12 16:47:32,306 - task_db - DEBUG - 获取任务test2的运行节点
+2024-03-12 16:47:32,310 - task_db - DEBUG - ('192.168.1.1, 192.168.1.2',)
+2024-03-12 16:47:32,311 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 16:47:32,314 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:47:32,323 - task_db - DEBUG - ('0',)
+2024-03-12 16:47:32,323 - task_db - DEBUG -  UPDATE `tasks` SET `start_time` = NOW()
+                    where `task_name` = (%s)
+                    
+2024-03-12 16:47:32,325 - task_db - DEBUG - 获取任务test2的运行时间
+2024-03-12 16:47:32,330 - task_db - DEBUG - (datetime.datetime(2024, 3, 12, 16, 44, 8),)
+2024-03-12 16:47:32,330 - task_db - DEBUG - 更新任务test2的运行次数
+2024-03-12 16:47:32,335 - task_db - ERROR - name 'name' is not defined
+2024-03-12 16:47:32,335 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:47:32,340 - task_db - DEBUG - ('0',)
+2024-03-12 16:47:32,341 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:47:32,348 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:47:38,600 - task_manager - INFO - 查询任务
+2024-03-12 16:47:38,600 - task_db - DEBUG - 查询test2任务信息
+2024-03-12 16:47:38,605 - task_db - DEBUG - ('test2', 'test describe', 300, '192.168.1.1, 192.168.1.2')
+2024-03-12 16:47:38,605 - task_manager - DEBUG - ('test2', 'test describe', 300, '192.168.1.1, 192.168.1.2')
+2024-03-12 16:48:27,847 - task_manager - INFO - 查询任务
+2024-03-12 16:48:27,850 - task_db - DEBUG - 查询test2任务信息
+2024-03-12 16:48:27,857 - task_db - DEBUG - ('test2', 'test describe', 300, '192.168.1.1, 192.168.1.2')
+2024-03-12 16:48:27,858 - task_manager - DEBUG - ('test2', 'test describe', 300, '192.168.1.1, 192.168.1.2')
+2024-03-12 16:48:57,618 - task_manager - INFO - 查询任务
+2024-03-12 16:48:57,621 - task_db - DEBUG - 查询test2任务信息
+2024-03-12 16:48:57,633 - task_db - DEBUG - ('test2', 'test describe', 300, '192.168.1.1, 192.168.1.2')
+2024-03-12 16:48:57,633 - task_manager - DEBUG - {'task_name': 'test2', 'task_description': 'test describe', 'duration': 300, 'node': '192.168.1.1, 192.168.1.2'}
+2024-03-12 16:49:03,886 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:49:03,886 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:49:03,886 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:49:03,886 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:49:03,889 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:49:03,889 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:49:03,890 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:49:03,890 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:49:03,906 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:49:10,198 - task_manager - INFO - 查询任务
+2024-03-12 16:49:10,202 - task_db - DEBUG - 查询test2任务信息
+2024-03-12 16:49:10,207 - task_db - DEBUG - ('test2', 'test describe', 300, '192.168.1.1, 192.168.1.2')
+2024-03-12 16:49:10,207 - task_manager - DEBUG - {'task_name': 'test2', 'task_description': 'test describe', 'duration': 300, 'node': '192.168.1.1, 192.168.1.2'}
+2024-03-12 16:49:20,996 - task_manager - INFO - 查询所有任务
+2024-03-12 16:49:20,996 - task_db - DEBUG - 查询所有任务信息
+2024-03-12 16:49:21,002 - task_db - DEBUG - ((2, 'test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), 300, '192.168.1.1, 192.168.1.2', 'error:can only concatenate str (not "NoneType") to str'),)
+2024-03-12 16:49:21,002 - task_manager - DEBUG - [{'id': '2', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'status': 'error:can only concatenate str (not "NoneType") to str'}]
+2024-03-12 16:49:31,618 - task_manager - INFO - 查询任务
+2024-03-12 16:49:31,618 - task_db - DEBUG - 查询test2任务信息
+2024-03-12 16:49:31,623 - task_db - DEBUG - ()
+2024-03-12 16:49:31,624 - task_manager - DEBUG - []
+2024-03-12 16:49:38,047 - task_manager - INFO - 执行任务test2
+2024-03-12 16:49:38,047 - task_db - DEBUG - 获取任务test2的运行节点
+2024-03-12 16:49:38,053 - task_db - DEBUG - ('192.168.1.1, 192.168.1.2',)
+2024-03-12 16:49:38,053 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 16:49:38,056 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:49:38,070 - task_db - DEBUG - ('0',)
+2024-03-12 16:49:38,070 - task_db - DEBUG -  UPDATE `tasks` SET `start_time` = NOW()
+                    where `task_name` = (%s)
+                    
+2024-03-12 16:49:38,074 - task_db - DEBUG - 获取任务test2的运行时间
+2024-03-12 16:49:38,082 - task_db - DEBUG - (datetime.datetime(2024, 3, 12, 16, 46, 14),)
+2024-03-12 16:49:38,082 - task_db - DEBUG - 更新任务test2的运行次数
+2024-03-12 16:49:38,087 - task_db - ERROR - name 'name' is not defined
+2024-03-12 16:49:38,087 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:49:38,092 - task_db - DEBUG - ('0',)
+2024-03-12 16:49:38,092 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:49:38,098 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:49:40,999 - task_manager - INFO - 查询任务
+2024-03-12 16:49:41,000 - task_db - DEBUG - 查询test2任务信息
+2024-03-12 16:49:41,006 - task_db - DEBUG - ()
+2024-03-12 16:49:41,006 - task_manager - DEBUG - []
+2024-03-12 16:50:19,773 - task_manager - INFO - 执行任务test2
+2024-03-12 16:50:19,775 - task_db - DEBUG - 获取任务test2的运行节点
+2024-03-12 16:50:19,783 - task_db - DEBUG - ('192.168.1.1, 192.168.1.2',)
+2024-03-12 16:50:19,783 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 16:50:19,786 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:50:19,791 - task_db - DEBUG - ('0',)
+2024-03-12 16:50:19,791 - task_db - DEBUG -  UPDATE `tasks` SET `start_time` = NOW()
+                    where `task_name` = (%s)
+                    
+2024-03-12 16:50:19,794 - task_db - DEBUG - 获取任务test2的运行时间
+2024-03-12 16:50:19,799 - task_db - DEBUG - (datetime.datetime(2024, 3, 12, 16, 46, 55),)
+2024-03-12 16:50:19,799 - task_db - DEBUG - 更新任务test2的运行次数
+2024-03-12 16:50:19,802 - task_db - ERROR - name 'name' is not defined
+2024-03-12 16:50:19,802 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:50:19,806 - task_db - DEBUG - ('0',)
+2024-03-12 16:50:19,807 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:50:19,813 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:50:48,661 - task_manager - INFO - 执行任务test2
+2024-03-12 16:50:48,663 - task_db - DEBUG - 获取任务test2的运行节点
+2024-03-12 16:50:48,671 - task_db - DEBUG - ('192.168.1.1, 192.168.1.2',)
+2024-03-12 16:50:48,671 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 16:50:48,674 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:50:48,678 - task_db - DEBUG - ('0',)
+2024-03-12 16:50:48,678 - task_db - DEBUG -  UPDATE `tasks` SET `start_time` = NOW()
+                    where `task_name` = (%s)
+                    
+2024-03-12 16:50:48,680 - task_db - DEBUG - 获取任务test2的运行时间
+2024-03-12 16:50:48,684 - task_db - DEBUG - (datetime.datetime(2024, 3, 12, 16, 47, 24),)
+2024-03-12 16:50:48,685 - task_db - DEBUG - 更新任务test2的运行次数
+2024-03-12 16:50:48,688 - task_db - ERROR - name 'name' is not defined
+2024-03-12 16:50:48,689 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:50:48,692 - task_db - DEBUG - ('0',)
+2024-03-12 16:50:48,693 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:50:48,698 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:51:42,581 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:51:42,589 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:52:33,184 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:52:33,193 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:53:14,994 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:53:15,003 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:54:20,101 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:54:20,109 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:55:03,757 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:55:03,765 - task_db - ERROR - (1241, 'Operand should contain 1 column(s)')
+2024-03-12 16:58:48,809 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:58:48,819 - task_db - ERROR - (1146, "Table 'analyse.task_history' doesn't exist")
+2024-03-12 16:59:23,051 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:59:44,527 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:59:44,528 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:59:44,528 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:59:44,528 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:59:44,531 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:59:44,531 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:59:44,531 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 16:59:44,531 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 16:59:44,548 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 16:59:51,417 - task_manager - INFO - 执行任务test2
+2024-03-12 16:59:51,420 - task_db - DEBUG - 获取任务test2的运行节点
+2024-03-12 16:59:51,426 - task_db - DEBUG - ('192.168.1.1, 192.168.1.2',)
+2024-03-12 16:59:51,426 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 16:59:51,429 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:59:51,438 - task_db - DEBUG - ('0',)
+2024-03-12 16:59:51,438 - task_db - DEBUG -  UPDATE `tasks` SET `start_time` = NOW()
+                    where `task_name` = (%s)
+                    
+2024-03-12 16:59:51,441 - task_db - DEBUG - 获取任务test2的运行时间
+2024-03-12 16:59:51,446 - task_db - DEBUG - (datetime.datetime(2024, 3, 12, 16, 56, 27),)
+2024-03-12 16:59:51,446 - task_db - DEBUG - 更新任务test2的运行次数
+2024-03-12 16:59:51,451 - task_db - ERROR - name 'name' is not defined
+2024-03-12 16:59:51,451 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 16:59:51,456 - task_db - DEBUG - ('0',)
+2024-03-12 16:59:51,456 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 16:59:54,610 - task_manager - INFO - 查询任务
+2024-03-12 16:59:54,610 - task_db - DEBUG - 查询test2任务信息
+2024-03-12 16:59:54,615 - task_db - DEBUG - (('test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), datetime.datetime(2024, 3, 12, 16, 55, 59), 300, '192.168.1.1, 192.168.1.2', '0', "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"), ('test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), datetime.datetime(2024, 3, 12, 16, 56, 27), 300, '192.168.1.1, 192.168.1.2', '0', "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"))
+2024-03-12 16:59:54,616 - task_manager - DEBUG - [{'runtimes': '0', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'start_time': '2024-03-12 16:55:59', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'optimization_suggestion': "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"}, {'runtimes': '0', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'start_time': '2024-03-12 16:56:27', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'optimization_suggestion': "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"}]
+2024-03-12 17:00:15,786 - task_manager - INFO - 执行任务test2
+2024-03-12 17:00:15,786 - task_db - DEBUG - 获取任务test2的运行节点
+2024-03-12 17:00:15,792 - task_db - DEBUG - ('192.168.1.1, 192.168.1.2',)
+2024-03-12 17:00:15,792 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 17:00:15,795 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 17:00:15,803 - task_db - DEBUG - ('0',)
+2024-03-12 17:00:15,803 - task_db - DEBUG -  UPDATE `tasks` SET `start_time` = NOW()
+                    where `task_name` = (%s)
+                    
+2024-03-12 17:00:15,807 - task_db - DEBUG - 获取任务test2的运行时间
+2024-03-12 17:00:15,816 - task_db - DEBUG - (datetime.datetime(2024, 3, 12, 16, 56, 51),)
+2024-03-12 17:00:15,816 - task_db - DEBUG - 更新任务test2的运行次数
+2024-03-12 17:00:15,823 - task_db - ERROR - name 'name' is not defined
+2024-03-12 17:00:15,823 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 17:00:15,828 - task_db - DEBUG - ('0',)
+2024-03-12 17:00:15,828 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 17:00:22,443 - task_manager - INFO - 查询任务
+2024-03-12 17:00:22,443 - task_db - DEBUG - 查询test2任务信息
+2024-03-12 17:00:22,453 - task_db - DEBUG - (('test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), datetime.datetime(2024, 3, 12, 16, 55, 59), 300, '192.168.1.1, 192.168.1.2', '0', "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"), ('test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), datetime.datetime(2024, 3, 12, 16, 56, 27), 300, '192.168.1.1, 192.168.1.2', '0', "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"), ('test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), datetime.datetime(2024, 3, 12, 16, 56, 52), 300, '192.168.1.1, 192.168.1.2', '0', "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"))
+2024-03-12 17:00:22,454 - task_manager - DEBUG - [{'runtimes': '0', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'start_time': '2024-03-12 16:55:59', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'optimization_suggestion': "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"}, {'runtimes': '0', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'start_time': '2024-03-12 16:56:27', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'optimization_suggestion': "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"}, {'runtimes': '0', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'start_time': '2024-03-12 16:56:52', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'optimization_suggestion': "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"}]
+2024-03-12 17:01:33,885 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 17:01:33,886 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 17:01:33,886 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 17:01:33,886 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 17:01:33,889 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 17:01:33,889 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 17:01:33,890 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 17:01:33,890 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 17:01:33,906 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 17:01:41,870 - task_manager - INFO - 执行任务test2
+2024-03-12 17:01:41,872 - task_db - DEBUG - 获取任务test2的运行节点
+2024-03-12 17:01:41,878 - task_db - DEBUG - ('192.168.1.1, 192.168.1.2',)
+2024-03-12 17:01:41,878 - task_db - DEBUG - 更新任务test2的运行时间
+2024-03-12 17:01:41,886 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 17:01:41,891 - task_db - DEBUG - ('0',)
+2024-03-12 17:01:41,892 - task_db - DEBUG -  UPDATE `tasks` SET `start_time` = NOW()
+                    where `task_name` = (%s)
+                    
+2024-03-12 17:01:41,894 - task_db - DEBUG - 获取任务test2的运行时间
+2024-03-12 17:01:41,900 - task_db - DEBUG - (datetime.datetime(2024, 3, 12, 16, 58, 18),)
+2024-03-12 17:01:41,901 - task_db - DEBUG - 更新任务test2的运行次数
+2024-03-12 17:01:41,904 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 17:01:41,909 - task_db - DEBUG - ('0',)
+2024-03-12 17:01:41,909 - task_db - DEBUG -  UPDATE `tasks` SET `runtimes` = (%s) 
+                    where `task_name` = (%s)
+                    
+2024-03-12 17:01:41,911 - task_db - DEBUG - 获取任务test2的运行次数
+2024-03-12 17:01:41,916 - task_db - DEBUG - ('1',)
+2024-03-12 17:01:41,917 - task_db - DEBUG - 任务信息插入历史数据库
+2024-03-12 17:01:44,964 - task_manager - INFO - 查询任务
+2024-03-12 17:01:44,964 - task_db - DEBUG - 查询test2任务信息
+2024-03-12 17:01:44,970 - task_db - DEBUG - (('test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), datetime.datetime(2024, 3, 12, 16, 55, 59), 300, '192.168.1.1, 192.168.1.2', '0', "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"), ('test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), datetime.datetime(2024, 3, 12, 16, 56, 27), 300, '192.168.1.1, 192.168.1.2', '0', "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"), ('test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), datetime.datetime(2024, 3, 12, 16, 56, 52), 300, '192.168.1.1, 192.168.1.2', '0', "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"), ('test2', 'test describe', 'admin', datetime.datetime(2024, 3, 12, 16, 34, 29), datetime.datetime(2024, 3, 12, 16, 58, 18), 300, '192.168.1.1, 192.168.1.2', '1', "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"))
+2024-03-12 17:01:44,971 - task_manager - DEBUG - [{'runtimes': '0', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'start_time': '2024-03-12 16:55:59', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'optimization_suggestion': "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"}, {'runtimes': '0', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'start_time': '2024-03-12 16:56:27', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'optimization_suggestion': "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"}, {'runtimes': '0', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'start_time': '2024-03-12 16:56:52', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'optimization_suggestion': "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"}, {'runtimes': '1', 'task_name': 'test2', 'task_description': 'test describe', 'creator': 'admin', 'create_time': '2024-03-12 16:34:29', 'start_time': '2024-03-12 16:58:18', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'optimization_suggestion': "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"}]
+2024-03-12 17:02:57,429 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 17:02:57,429 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 17:02:57,430 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 17:02:57,430 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 17:02:57,432 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 17:02:57,433 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 17:02:57,433 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-12 17:02:57,433 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-12 17:02:57,449 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-12 17:03:19,856 - task_manager - INFO - 查询任务
+2024-03-12 17:03:19,859 - task_db - DEBUG - 查询test2任务信息
+2024-03-12 17:03:19,864 - task_db - DEBUG - ('test2', 'test describe', datetime.datetime(2024, 3, 12, 16, 34, 29), datetime.datetime(2024, 3, 12, 16, 55, 59), 300, '192.168.1.1, 192.168.1.2', '0', "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]")
+2024-03-12 17:03:19,865 - task_manager - DEBUG - {'runtimes': '0', 'task_name': 'test2', 'task_description': 'test describe', 'create_time': '2024-03-12 16:34:29', 'start_time': '2024-03-12 16:55:59', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'optimization_suggestion': "[{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]"}
+2024-03-12 17:03:52,049 - task_manager - INFO - 创建任务
+2024-03-12 17:03:52,049 - task_db - DEBUG - 任务信息插入数据库：{'creator': 'admin', 'duration': '300', 'node': '192.168.1.1, 192.168.1.2', 'task_description': 'test describe', 'task_name': 'test'}
+2024-03-12 17:04:02,336 - task_manager - INFO - 删除任务
+2024-03-12 17:04:02,337 - task_db - DEBUG - 删除任务test2
+2024-03-13 11:21:45,291 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 11:21:45,305 - read_analyse_db - ERROR - An error occurred: (1103, "Incorrect table name 'metrics '")
+2024-03-13 11:23:03,466 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 11:23:03,473 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', '%user', 'CPU 在用户态空间运行的时间比例。', Decimal('80.00'), '≥', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'),)
+2024-03-13 11:24:30,430 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 11:24:30,437 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', '%user', 'CPU 在用户态空间运行的时间比例。', Decimal('80.00'), '≥', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'),)
+2024-03-13 11:30:13,904 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 11:30:13,912 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', 'usage_user', 'CPU 在用户态空间运行的时间比例。', Decimal('80.00'), '大于等于', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'),)
+2024-03-13 13:11:34,401 - analyse_cpu - DEBUG - 分析节点CPU，时间为：2024-03-12 17:00:28
+2024-03-13 13:11:34,401 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 13:11:34,409 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', 'usage_user', 'CPU 在用户态空间运行的时间比例。', Decimal('80.00'), '大于等于', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'),)
+2024-03-13 13:13:21,794 - analyse_cpu - DEBUG - 分析节点CPU，时间为：2024-03-12 17:00:28
+2024-03-13 13:13:21,794 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 13:13:21,803 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', 'usage_user', 'CPU 在用户态空间运行的时间比例。', Decimal('80.00'), '大于等于', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'),)
+2024-03-13 13:13:46,319 - analyse_cpu - DEBUG - 分析节点CPU，时间为：2024-03-12 17:00:28
+2024-03-13 13:13:46,319 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 13:13:46,327 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', 'usage_user', 'CPU 在用户态空间运行的时间比例。', Decimal('80.00'), '大于等于', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'),)
+2024-03-13 13:14:24,822 - analyse_cpu - DEBUG - 分析节点CPU，时间为：2024-03-12 17:00:28
+2024-03-13 13:14:24,822 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 13:14:24,832 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', 'usage_user', 'CPU 在用户态空间运行的时间比例。', Decimal('80.00'), '大于等于', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'),)
+2024-03-13 13:16:45,198 - analyse_cpu - DEBUG - 分析节点CPU，时间为：2024-03-12 17:00:28
+2024-03-13 13:16:45,199 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 13:16:45,206 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', 'usage_user', 'CPU 在用户态空间运行的时间比例。', Decimal('80.00'), '大于等于', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'),)
+2024-03-13 13:17:09,899 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 13:17:09,900 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 13:17:09,907 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', 'usage_user', 'CPU 在用户态空间运行的时间比例。', Decimal('80.00'), '大于等于', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'),)
+2024-03-13 13:18:28,150 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 13:18:28,150 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 13:18:28,159 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', 'usage_user', 'CPU 在用户态空间运行的时间比例。', Decimal('80.00'), '大于等于', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'),)
+2024-03-13 13:30:19,746 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 13:30:19,746 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 13:30:19,754 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', 'usage_user', 'CPU 在用户态空间运行的时间比例。', Decimal('80.00'), '大于等于', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'),)
+2024-03-13 13:31:29,940 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 13:31:29,941 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 13:31:29,948 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', 'usage_user', 'CPU 在用户态空间运行的时间比例。', Decimal('80.00'), '小于等于', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'),)
+2024-03-13 15:35:15,457 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 15:35:15,458 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 15:35:15,466 - read_analyse_db - DEBUG - (('CPU', 'CPU利用率', 'usage_user', 'CPU 在用户态空间运行的时间比例', '80', '小于等于', '分析TOP%user的进程', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('CPU', 'CPU利用率', 'usage_system', 'CPU 在内核空间运行的时间比例', '80', '大于等于', '分析TOP%system的进程', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('CPU', 'CPU利用率', 'usage_iowait', 'CPU 在等待磁盘 I/O 请求完成时，处于空闲状态的时间百分比', '70', '大于等于', '1.代码中采用调用异步读写IO接口的方式，如libaio接口\r\n2.查看存储IO高的进程，分析降读写操作', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('CPU', 'CPU利用率', 'usage_irq', 'CPU 处理硬件中断请求所占用的时间百分比', '10', '大于等于', '升级网卡驱动', ''), ('CPU', 'CPU利用率', 'usage_idle', 'CPU 处于空闲状态的时间比例', '30', '小于等于', '1.增加线程提高并发度\r\n2.采用系统资源调度分析', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('CPU', 'CPU利用率', 'context_switches', '每秒自愿上下文切换的次数', '500', '大于等于', '1.减少系统任务数\r\n2.开启nohz', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 15:41:32,578 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 15:41:32,578 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 15:41:32,586 - read_analyse_db - DEBUG - ()
+2024-03-13 15:42:00,546 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 15:42:00,546 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 15:42:00,553 - read_analyse_db - DEBUG - ()
+2024-03-13 15:42:24,726 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 15:42:24,727 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 15:42:24,736 - read_analyse_db - DEBUG - (('内存', '内存利用率', 'available_percent', '未被任何进程使用的物理内存', '20', '小于等于', '1.内存诊断分析\r\n2.增加物理内存\r\n3.内存空间不足，分析内存占用高的进程/线程', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化\r\n'), ('内存', '内存利用率', 'used_percent', '已使用内存占总内存的百分比', '80', '大于等于', '1.内存诊断分析\r\n2.增加物理内存', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('内存', '分页统计', 'fault/s', '每秒钟系统产生的缺页数即主缺页与次缺页之和(maior + minor)', '10000', '大于等于', '1.建议增大Page Size(65536B)\r\n2.建议开启大页内存或透明大页', ''), ('内存', '分页统计', 'majfit/s', '每秒钟产生的主缺页数', '1', '大于等于', '1.内存诊断分析\r\n2.建议关闭swappiness\r\n3.增加物理内存', ''), ('内存', '交换统计', 'pswpin/s', '每秒从swap区读取回物理内存的页数', '1', '大于等于', '1.减少系统任务数\r\n2.开启nohz', ''), ('内存', '交换统计', 'pswpout/s', '每秒向swap区写入的页数', '1', '大于等于', '1.减少系统任务数\r\n2.开启nohz', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('内存', 'SWAP利用率', 'swap_free', '剩余swap空间大小', '0', '大于', '建议关闭swappiness', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('内存', 'SWAP利用率', 'swap_cached', '已使用的swap空间大小', '0', '大于', '建议关闭swappiness', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('内存', 'SWAP利用率', 'swap_cached', '已使用的swap内存百分比', '0', '大于', '建议关闭swappiness', ''), ('内存', 'SWAP利用率', 'kbswpcad', '缓存交换内存量', '0', '大于', '建议关闭swappiness', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('内存', 'SWAP利用率', '%swpcad', '缓存交换内存相对于使用的交换空间量的百分比', '0', '大于', '建议关闭swappiness', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 15:43:34,961 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 15:43:34,961 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 15:43:34,970 - read_analyse_db - DEBUG - (('内存', '内存利用率', 'available_percent', '未被任何进程使用的物理内存', '20', '大于等于', '1.内存诊断分析\r\n2.增加物理内存\r\n3.内存空间不足，分析内存占用高的进程/线程', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化\r\n'), ('内存', '内存利用率', 'used_percent', '已使用内存占总内存的百分比', '80', '大于等于', '1.内存诊断分析\r\n2.增加物理内存', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('内存', '分页统计', 'fault/s', '每秒钟系统产生的缺页数即主缺页与次缺页之和(maior + minor)', '10000', '大于等于', '1.建议增大Page Size(65536B)\r\n2.建议开启大页内存或透明大页', ''), ('内存', '分页统计', 'majfit/s', '每秒钟产生的主缺页数', '1', '大于等于', '1.内存诊断分析\r\n2.建议关闭swappiness\r\n3.增加物理内存', ''), ('内存', '交换统计', 'pswpin/s', '每秒从swap区读取回物理内存的页数', '1', '大于等于', '1.减少系统任务数\r\n2.开启nohz', ''), ('内存', '交换统计', 'pswpout/s', '每秒向swap区写入的页数', '1', '大于等于', '1.减少系统任务数\r\n2.开启nohz', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('内存', 'SWAP利用率', 'swap_free', '剩余swap空间大小', '0', '大于', '建议关闭swappiness', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('内存', 'SWAP利用率', 'swap_cached', '已使用的swap空间大小', '0', '大于', '建议关闭swappiness', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('内存', 'SWAP利用率', 'swap_cached', '已使用的swap内存百分比', '0', '大于', '建议关闭swappiness', ''), ('内存', 'SWAP利用率', 'kbswpcad', '缓存交换内存量', '0', '大于', '建议关闭swappiness', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('内存', 'SWAP利用率', '%swpcad', '缓存交换内存相对于使用的交换空间量的百分比', '0', '大于', '建议关闭swappiness', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 16:57:28,955 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 16:57:28,960 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 16:57:28,968 - read_analyse_db - DEBUG - (('存储', '设备消耗', 'read_bytes', '每秒从设备读取的带宽', '0', '', '1.顺序读：增加文件预读大小，read_ahead_kb=4096KB\r\n2.文件系统挂载时设置noatime', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化'), ('存储', '设备消耗', 'write_bytes', '每秒写入到设备的带宽', '0', '', '1.存储Cache写机制调整为write back\r\n2.文件系统挂载时设置nobarrier\r\n3.脏页面分配门限（dirty_ratio）：增大将提高写性能，但持续写应降低\r\n4.唤醒pdflush进程的脏页面比例（dirty_background_ratio）：增大将提高写性能，但持续写应降低\r\n5.唤醒pdflush进程的时间间隔（dirty_writeback_centisecs）：持续写应降低\r\n6.脏数据缓存到期时间（dirty_expire_centisecs）：持续写应降低', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('存储', '设备消耗', 'read_time', '从请求磁盘操作到系统完成处理，每次请求的平均消耗时间，包括请求队列等待时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'write_time', '系统处理每次请求的平均时间，不包括在请求队列中消耗的时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'majfit/s', '在I/O请求发送到设备期间所消耗的CPU时间百分比（设备的带宽使用率）', '50', '大于等于', '1.优化代码或配置，将IO分散到不同的物理盘或逻辑卷上\r\n2.主要访问大文件：采用XFS文件系统\r\n3.主要访问小文件：采用内存文件系统\r\n4.调整IO调度算法：SSD：NOOP/NONE；HDD：DeadLine\r\n5.关闭SMMU', ''), ('存储', '硬盘信息', 'majfit/s', '磁盘文件预读', '0', '', '当业务需要对大量的大文件进行读取时，可以通过适当调大此参数提升性能', ''))
+2024-03-13 16:59:23,074 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 16:59:23,074 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 16:59:23,086 - read_analyse_db - DEBUG - (('存储', '设备消耗', 'read_bytes', '每秒从设备读取的带宽', '0', '', '1.顺序读：增加文件预读大小，read_ahead_kb=4096KB\r\n2.文件系统挂载时设置noatime', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化'), ('存储', '设备消耗', 'write_bytes', '每秒写入到设备的带宽', '0', '', '1.存储Cache写机制调整为write back\r\n2.文件系统挂载时设置nobarrier\r\n3.脏页面分配门限（dirty_ratio）：增大将提高写性能，但持续写应降低\r\n4.唤醒pdflush进程的脏页面比例（dirty_background_ratio）：增大将提高写性能，但持续写应降低\r\n5.唤醒pdflush进程的时间间隔（dirty_writeback_centisecs）：持续写应降低\r\n6.脏数据缓存到期时间（dirty_expire_centisecs）：持续写应降低', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('存储', '设备消耗', 'read_time', '从请求磁盘操作到系统完成处理，每次请求的平均消耗时间，包括请求队列等待时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'write_time', '系统处理每次请求的平均时间，不包括在请求队列中消耗的时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'majfit/s', '在I/O请求发送到设备期间所消耗的CPU时间百分比（设备的带宽使用率）', '50', '大于等于', '1.优化代码或配置，将IO分散到不同的物理盘或逻辑卷上\r\n2.主要访问大文件：采用XFS文件系统\r\n3.主要访问小文件：采用内存文件系统\r\n4.调整IO调度算法：SSD：NOOP/NONE；HDD：DeadLine\r\n5.关闭SMMU', ''), ('存储', '硬盘信息', 'majfit/s', '磁盘文件预读', '0', '', '当业务需要对大量的大文件进行读取时，可以通过适当调大此参数提升性能', ''))
+2024-03-13 17:00:30,752 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 17:00:30,752 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 17:00:30,769 - read_analyse_db - DEBUG - (('存储', '设备消耗', 'read_bytes', '每秒从设备读取的带宽', '0', '', '1.顺序读：增加文件预读大小，read_ahead_kb=4096KB\r\n2.文件系统挂载时设置noatime', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化'), ('存储', '设备消耗', 'write_bytes', '每秒写入到设备的带宽', '0', '', '1.存储Cache写机制调整为write back\r\n2.文件系统挂载时设置nobarrier\r\n3.脏页面分配门限（dirty_ratio）：增大将提高写性能，但持续写应降低\r\n4.唤醒pdflush进程的脏页面比例（dirty_background_ratio）：增大将提高写性能，但持续写应降低\r\n5.唤醒pdflush进程的时间间隔（dirty_writeback_centisecs）：持续写应降低\r\n6.脏数据缓存到期时间（dirty_expire_centisecs）：持续写应降低', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('存储', '设备消耗', 'read_time', '从请求磁盘操作到系统完成处理，每次请求的平均消耗时间，包括请求队列等待时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'write_time', '系统处理每次请求的平均时间，不包括在请求队列中消耗的时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'majfit/s', '在I/O请求发送到设备期间所消耗的CPU时间百分比（设备的带宽使用率）', '50', '大于等于', '1.优化代码或配置，将IO分散到不同的物理盘或逻辑卷上\r\n2.主要访问大文件：采用XFS文件系统\r\n3.主要访问小文件：采用内存文件系统\r\n4.调整IO调度算法：SSD：NOOP/NONE；HDD：DeadLine\r\n5.关闭SMMU', ''), ('存储', '硬盘信息', 'majfit/s', '磁盘文件预读', '0', '', '当业务需要对大量的大文件进行读取时，可以通过适当调大此参数提升性能', ''))
+2024-03-13 17:01:59,317 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 17:01:59,317 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 17:01:59,327 - read_analyse_db - DEBUG - (('存储', '设备消耗', 'read_bytes', '每秒从设备读取的带宽', '0', '', '1.顺序读：增加文件预读大小，read_ahead_kb=4096KB\r\n2.文件系统挂载时设置noatime', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化'), ('存储', '设备消耗', 'write_bytes', '每秒写入到设备的带宽', '0', '', '1.存储Cache写机制调整为write back\r\n2.文件系统挂载时设置nobarrier\r\n3.脏页面分配门限（dirty_ratio）：增大将提高写性能，但持续写应降低\r\n4.唤醒pdflush进程的脏页面比例（dirty_background_ratio）：增大将提高写性能，但持续写应降低\r\n5.唤醒pdflush进程的时间间隔（dirty_writeback_centisecs）：持续写应降低\r\n6.脏数据缓存到期时间（dirty_expire_centisecs）：持续写应降低', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('存储', '设备消耗', 'read_time', '从请求磁盘操作到系统完成处理，每次请求的平均消耗时间，包括请求队列等待时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'write_time', '系统处理每次请求的平均时间，不包括在请求队列中消耗的时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'majfit/s', '在I/O请求发送到设备期间所消耗的CPU时间百分比（设备的带宽使用率）', '50', '大于等于', '1.优化代码或配置，将IO分散到不同的物理盘或逻辑卷上\r\n2.主要访问大文件：采用XFS文件系统\r\n3.主要访问小文件：采用内存文件系统\r\n4.调整IO调度算法：SSD：NOOP/NONE；HDD：DeadLine\r\n5.关闭SMMU', ''), ('存储', '硬盘信息', 'majfit/s', '磁盘文件预读', '0', '', '当业务需要对大量的大文件进行读取时，可以通过适当调大此参数提升性能', ''))
+2024-03-13 17:04:26,339 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 17:04:26,340 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 17:04:26,349 - read_analyse_db - DEBUG - (('存储', '设备消耗', 'read_bytes', '每秒从设备读取的带宽', '0', '', '1.顺序读：增加文件预读大小，read_ahead_kb=4096KB\r\n2.文件系统挂载时设置noatime', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化'), ('存储', '设备消耗', 'write_bytes', '每秒写入到设备的带宽', '0', '', '1.存储Cache写机制调整为write back\r\n2.文件系统挂载时设置nobarrier\r\n3.脏页面分配门限（dirty_ratio）：增大将提高写性能，但持续写应降低\r\n4.唤醒pdflush进程的脏页面比例（dirty_background_ratio）：增大将提高写性能，但持续写应降低\r\n5.唤醒pdflush进程的时间间隔（dirty_writeback_centisecs）：持续写应降低\r\n6.脏数据缓存到期时间（dirty_expire_centisecs）：持续写应降低', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('存储', '设备消耗', 'read_time', '从请求磁盘操作到系统完成处理，每次请求的平均消耗时间，包括请求队列等待时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'write_time', '系统处理每次请求的平均时间，不包括在请求队列中消耗的时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'majfit/s', '在I/O请求发送到设备期间所消耗的CPU时间百分比（设备的带宽使用率）', '50', '大于等于', '1.优化代码或配置，将IO分散到不同的物理盘或逻辑卷上\r\n2.主要访问大文件：采用XFS文件系统\r\n3.主要访问小文件：采用内存文件系统\r\n4.调整IO调度算法：SSD：NOOP/NONE；HDD：DeadLine\r\n5.关闭SMMU', ''), ('存储', '硬盘信息', 'majfit/s', '磁盘文件预读', '0', '', '当业务需要对大量的大文件进行读取时，可以通过适当调大此参数提升性能', ''))
+2024-03-13 17:06:53,070 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 17:06:53,070 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 17:06:53,080 - read_analyse_db - DEBUG - (('存储', '设备消耗', 'read_bytes', '每秒从设备读取的带宽', '0', '', '1.顺序读：增加文件预读大小，read_ahead_kb=4096KB\r\n2.文件系统挂载时设置noatime', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化'), ('存储', '设备消耗', 'write_bytes', '每秒写入到设备的带宽', '0', '', '1.存储Cache写机制调整为write back\r\n2.文件系统挂载时设置nobarrier\r\n3.脏页面分配门限（dirty_ratio）：增大将提高写性能，但持续写应降低\r\n4.唤醒pdflush进程的脏页面比例（dirty_background_ratio）：增大将提高写性能，但持续写应降低\r\n5.唤醒pdflush进程的时间间隔（dirty_writeback_centisecs）：持续写应降低\r\n6.脏数据缓存到期时间（dirty_expire_centisecs）：持续写应降低', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('存储', '设备消耗', 'read_time', '从请求磁盘操作到系统完成处理，每次请求的平均消耗时间，包括请求队列等待时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'write_time', '系统处理每次请求的平均时间，不包括在请求队列中消耗的时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'majfit/s', '在I/O请求发送到设备期间所消耗的CPU时间百分比（设备的带宽使用率）', '50', '大于等于', '1.优化代码或配置，将IO分散到不同的物理盘或逻辑卷上\r\n2.主要访问大文件：采用XFS文件系统\r\n3.主要访问小文件：采用内存文件系统\r\n4.调整IO调度算法：SSD：NOOP/NONE；HDD：DeadLine\r\n5.关闭SMMU', ''), ('存储', '硬盘信息', 'majfit/s', '磁盘文件预读', '0', '', '当业务需要对大量的大文件进行读取时，可以通过适当调大此参数提升性能', ''))
+2024-03-13 17:07:06,062 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 17:07:06,062 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 17:07:06,070 - read_analyse_db - DEBUG - (('存储', '设备消耗', 'read_bytes', '每秒从设备读取的带宽', '0', '', '1.顺序读：增加文件预读大小，read_ahead_kb=4096KB\r\n2.文件系统挂载时设置noatime', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化'), ('存储', '设备消耗', 'write_bytes', '每秒写入到设备的带宽', '0', '', '1.存储Cache写机制调整为write back\r\n2.文件系统挂载时设置nobarrier\r\n3.脏页面分配门限（dirty_ratio）：增大将提高写性能，但持续写应降低\r\n4.唤醒pdflush进程的脏页面比例（dirty_background_ratio）：增大将提高写性能，但持续写应降低\r\n5.唤醒pdflush进程的时间间隔（dirty_writeback_centisecs）：持续写应降低\r\n6.脏数据缓存到期时间（dirty_expire_centisecs）：持续写应降低', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('存储', '设备消耗', 'read_time', '从请求磁盘操作到系统完成处理，每次请求的平均消耗时间，包括请求队列等待时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'write_time', '系统处理每次请求的平均时间，不包括在请求队列中消耗的时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'majfit/s', '在I/O请求发送到设备期间所消耗的CPU时间百分比（设备的带宽使用率）', '50', '大于等于', '1.优化代码或配置，将IO分散到不同的物理盘或逻辑卷上\r\n2.主要访问大文件：采用XFS文件系统\r\n3.主要访问小文件：采用内存文件系统\r\n4.调整IO调度算法：SSD：NOOP/NONE；HDD：DeadLine\r\n5.关闭SMMU', ''), ('存储', '硬盘信息', 'majfit/s', '磁盘文件预读', '0', '', '当业务需要对大量的大文件进行读取时，可以通过适当调大此参数提升性能', ''))
+2024-03-13 17:07:59,863 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 17:07:59,864 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 17:07:59,872 - read_analyse_db - DEBUG - (('存储', '设备消耗', 'read_bytes', '每秒从设备读取的带宽', '0', '', '1.顺序读：增加文件预读大小，read_ahead_kb=4096KB\r\n2.文件系统挂载时设置noatime', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化'), ('存储', '设备消耗', 'write_bytes', '每秒写入到设备的带宽', '0', '', '1.存储Cache写机制调整为write back\r\n2.文件系统挂载时设置nobarrier\r\n3.脏页面分配门限（dirty_ratio）：增大将提高写性能，但持续写应降低\r\n4.唤醒pdflush进程的脏页面比例（dirty_background_ratio）：增大将提高写性能，但持续写应降低\r\n5.唤醒pdflush进程的时间间隔（dirty_writeback_centisecs）：持续写应降低\r\n6.脏数据缓存到期时间（dirty_expire_centisecs）：持续写应降低', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('存储', '设备消耗', 'read_time', '从请求磁盘操作到系统完成处理，每次请求的平均消耗时间，包括请求队列等待时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'write_time', '系统处理每次请求的平均时间，不包括在请求队列中消耗的时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'majfit/s', '在I/O请求发送到设备期间所消耗的CPU时间百分比（设备的带宽使用率）', '50', '大于等于', '1.优化代码或配置，将IO分散到不同的物理盘或逻辑卷上\r\n2.主要访问大文件：采用XFS文件系统\r\n3.主要访问小文件：采用内存文件系统\r\n4.调整IO调度算法：SSD：NOOP/NONE；HDD：DeadLine\r\n5.关闭SMMU', ''), ('存储', '硬盘信息', 'majfit/s', '磁盘文件预读', '0', '', '当业务需要对大量的大文件进行读取时，可以通过适当调大此参数提升性能', ''))
+2024-03-13 17:09:32,707 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 17:09:32,707 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 17:09:32,715 - read_analyse_db - DEBUG - (('存储', '设备消耗', 'read_bytes', '每秒从设备读取的带宽', '0', '', '1.顺序读：增加文件预读大小，read_ahead_kb=4096KB\r\n2.文件系统挂载时设置noatime', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化'), ('存储', '设备消耗', 'write_bytes', '每秒写入到设备的带宽', '0', '', '1.存储Cache写机制调整为write back\r\n2.文件系统挂载时设置nobarrier\r\n3.脏页面分配门限（dirty_ratio）：增大将提高写性能，但持续写应降低\r\n4.唤醒pdflush进程的脏页面比例（dirty_background_ratio）：增大将提高写性能，但持续写应降低\r\n5.唤醒pdflush进程的时间间隔（dirty_writeback_centisecs）：持续写应降低\r\n6.脏数据缓存到期时间（dirty_expire_centisecs）：持续写应降低', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('存储', '设备消耗', 'read_time', '从请求磁盘操作到系统完成处理，每次请求的平均消耗时间，包括请求队列等待时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'write_time', '系统处理每次请求的平均时间，不包括在请求队列中消耗的时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'majfit/s', '在I/O请求发送到设备期间所消耗的CPU时间百分比（设备的带宽使用率）', '50', '大于等于', '1.优化代码或配置，将IO分散到不同的物理盘或逻辑卷上\r\n2.主要访问大文件：采用XFS文件系统\r\n3.主要访问小文件：采用内存文件系统\r\n4.调整IO调度算法：SSD：NOOP/NONE；HDD：DeadLine\r\n5.关闭SMMU', ''), ('存储', '硬盘信息', 'majfit/s', '磁盘文件预读', '0', '', '当业务需要对大量的大文件进行读取时，可以通过适当调大此参数提升性能', ''))
+2024-03-13 17:10:18,471 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 17:10:18,471 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 17:10:18,478 - read_analyse_db - DEBUG - (('存储', '设备消耗', 'read_bytes', '每秒从设备读取的带宽', '0', '', '1.顺序读：增加文件预读大小，read_ahead_kb=4096KB\r\n2.文件系统挂载时设置noatime', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化'), ('存储', '设备消耗', 'write_bytes', '每秒写入到设备的带宽', '0', '', '1.存储Cache写机制调整为write back\r\n2.文件系统挂载时设置nobarrier\r\n3.脏页面分配门限（dirty_ratio）：增大将提高写性能，但持续写应降低\r\n4.唤醒pdflush进程的脏页面比例（dirty_background_ratio）：增大将提高写性能，但持续写应降低\r\n5.唤醒pdflush进程的时间间隔（dirty_writeback_centisecs）：持续写应降低\r\n6.脏数据缓存到期时间（dirty_expire_centisecs）：持续写应降低', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('存储', '设备消耗', 'read_time', '从请求磁盘操作到系统完成处理，每次请求的平均消耗时间，包括请求队列等待时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'write_time', '系统处理每次请求的平均时间，不包括在请求队列中消耗的时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'majfit/s', '在I/O请求发送到设备期间所消耗的CPU时间百分比（设备的带宽使用率）', '50', '大于等于', '1.优化代码或配置，将IO分散到不同的物理盘或逻辑卷上\r\n2.主要访问大文件：采用XFS文件系统\r\n3.主要访问小文件：采用内存文件系统\r\n4.调整IO调度算法：SSD：NOOP/NONE；HDD：DeadLine\r\n5.关闭SMMU', ''), ('存储', '硬盘信息', 'majfit/s', '磁盘文件预读', '0', '', '当业务需要对大量的大文件进行读取时，可以通过适当调大此参数提升性能', ''))
+2024-03-13 17:30:07,749 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 17:30:07,749 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 17:30:07,758 - read_analyse_db - DEBUG - (('存储', '设备消耗', 'read_bytes', '每秒从设备读取的带宽', '0', '', '1.顺序读：增加文件预读大小，read_ahead_kb=4096KB\r\n2.文件系统挂载时设置noatime', '1.确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码\r\n3.查看进程的内存使用，确定是哪些进程消耗的内存资源过高，并分析进程的资源消耗情况，针对消耗资源占比大的进程进行单独的分析和优化'), ('存储', '设备消耗', 'write_bytes', '每秒写入到设备的带宽', '0', '', '1.存储Cache写机制调整为write back\r\n2.文件系统挂载时设置nobarrier\r\n3.脏页面分配门限（dirty_ratio）：增大将提高写性能，但持续写应降低\r\n4.唤醒pdflush进程的脏页面比例（dirty_background_ratio）：增大将提高写性能，但持续写应降低\r\n5.唤醒pdflush进程的时间间隔（dirty_writeback_centisecs）：持续写应降低\r\n6.脏数据缓存到期时间（dirty_expire_centisecs）：持续写应降低', '确定内存的使用情况，查看代码中是否存在内存泄漏点，并优化代码'), ('存储', '设备消耗', 'read_time', '从请求磁盘操作到系统完成处理，每次请求的平均消耗时间，包括请求队列等待时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'write_time', '系统处理每次请求的平均时间，不包括在请求队列中消耗的时间', '50', '大于', '1.采用高性能盘\r\n2.存储Cache写机制调整为write back\r\n3.增加物理硬盘\r\n4.文件系统挂载时设置nobarrier\r\n5.将raid卡级别设置为RAID0/RAID5\r\n6.设置Read Policy的配置为Read ahead\r\n7.存储Cache写机制调整为write back\r\n8.将IO Policy调整为Cached IO', ''), ('存储', '设备消耗', 'majfit/s', '在I/O请求发送到设备期间所消耗的CPU时间百分比（设备的带宽使用率）', '50', '大于等于', '1.优化代码或配置，将IO分散到不同的物理盘或逻辑卷上\r\n2.主要访问大文件：采用XFS文件系统\r\n3.主要访问小文件：采用内存文件系统\r\n4.调整IO调度算法：SSD：NOOP/NONE；HDD：DeadLine\r\n5.关闭SMMU', ''), ('存储', '硬盘信息', 'majfit/s', '磁盘文件预读', '0', '', '当业务需要对大量的大文件进行读取时，可以通过适当调大此参数提升性能', ''))
+2024-03-13 19:01:04,495 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:01:04,495 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:01:04,505 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 19:02:44,967 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:02:44,968 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:02:44,976 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 19:03:54,474 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:03:54,474 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:03:54,482 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 19:06:14,886 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:06:14,887 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:06:14,895 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 19:08:53,016 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:08:53,017 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:08:53,026 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 19:14:32,436 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:14:32,436 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:14:32,446 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 19:18:51,410 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:18:51,410 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:18:51,419 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 19:22:01,621 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:22:01,621 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:22:01,629 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 19:23:13,952 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:23:13,952 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:23:13,960 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 19:24:32,679 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:24:32,679 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:24:32,687 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 19:25:21,348 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:25:21,348 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:25:21,356 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 19:26:48,117 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:26:48,117 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:26:48,126 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))
+2024-03-13 19:27:50,272 - analyse_cpu - DEBUG - 分析节点10.10.30.68，时间为：2024-03-12 17:00:28
+2024-03-13 19:27:50,272 - read_analyse_db - DEBUG - read_analyse_db
+2024-03-13 19:27:50,285 - read_analyse_db - DEBUG - (('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '大于', '1.中断NUMA绑核\r\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\r\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\r\n4.调大Max Payload Size (512 Byte)\r\n5.增加网卡或更换高性能网卡\r\n6.分析网络IO操作高的进程,降低网络流量\r\n7.增加网口队列\r\n8.网口RPS/XPS的绑核', '查看TOP%system的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'), ('网络', '网络IO消耗', 'bytes_recv', '每秒接收的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', '查看进程IO操作情况，确定是哪些进程消耗的资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化\r\n'), ('网络', '网络IO消耗', 'bytes_sent', '每秒发送的字节总数', '50', '小于', '1.关闭SMMU\r\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\r\n3.调大net.ipv4.tcp_wmem参数\r\n4.调大net.ipv4.tcp_rmem参数\r\n5.调大net.core.wmem_max参数\r\n6.调大net.core.rmem_max参数\r\n7.调大net.core.r somaxconn参数\r\n8.调大net.ipv4.tcp_max_syn_backlog参数\r\n9.优化传输网络\r\n10.网络IO诊断分析', ''), ('网络', '网络IO消耗', 'drop_in', '表示每秒接收的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.根据业务场景，在代码中增加线程操作，提高业务处理的并发度\r\n2.采用系统资源调度分析，查看系统资源的调度情况，找到被阻塞的任务，并可以通过设置系统优先级等操作对任务进行优化'), ('网络', '网络IO消耗', 'drop_out', '表示每秒发送的数据包丢失的数量', '1', '大于等于', '调大Ring buffer（4096）', '1.查看并停止部分系统任务，包括系统中无用的定时任务、临时任务等\r\n2.1在/boot目录下通过find -name grub.cfg找到启动参数的配置文件\r\n2.2在配置文件中将nohz=off去掉\r\n2.3重启服务器\r\n'))

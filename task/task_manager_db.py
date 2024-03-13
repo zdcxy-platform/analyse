@@ -1,6 +1,6 @@
 import pymysql
 
-from analyse.logmanage import setup_logger, read_db_config
+from task.logmanage import setup_logger, read_db_config
 
 app_logger = setup_logger("task_db", "./logs/app.log")
 
@@ -60,8 +60,9 @@ def task_insert_db(data):
 
         sql = f"""INSERT INTO `tasks` (`task_name`,`task_description`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`)
                 VALUES ( (%s), (%s), (%s), 'prepare', NOW(), (%s), (%s), 0)"""
-        print(data.get("task_name"), data.get("task_description"),data.get("creator"),data.get("duration"),data.get("node"))
-        cursor.execute(sql, (data.get("task_name"), data.get("task_description"),data.get("creator"), data.get("duration"), data.get("node")))
+        cursor.execute(sql, (
+        data.get("task_name"), data.get("task_description"), data.get("creator"), data.get("duration"),
+        f"{data.get('node')}"))
         conn.commit()
         cursor.close()
     except Exception as e:
@@ -112,21 +113,19 @@ def task_history_insert_db(task_name, data):
         if 'conn' in locals():
             conn.close()
         app_logger.error(f"An error occurred: {str(e)}")
-        return e
+        return {"error": f"{e}"}
     # 插入数据
     try:
         cursor = conn.cursor()
-        sql = f"""SELECT (`task_name`, `task_description`,`creator`, `status`, `create_time`,
-                                `duration`, `node`, `runtimes`)
-                    from `tasks` WHERE task_name = (%s)"""
+        sql = f"""SELECT `task_name`, `task_description`,`creator`, `status`, `create_time`,`duration`, `node`, `runtimes`
+                    from `tasks` WHERE `task_name` = (%s)"""
         cursor.execute(sql, (task_name,))
         results = cursor.fetchone()
-        sql2 = f"""INSERT INTO `task_history` (`task_name`, `task_description`,`creator`,`status`, `create_time`, `start_time`,
+        sql2 = f"""INSERT INTO `tasks_history` (`task_name`, `task_description`,`creator`,`status`, `create_time`, `start_time`,
                                 `duration`, `node`, `runtimes`, `optimization_suggestion`)
                 VALUES ( (%s), (%s), (%s),(%s), (%s),NOW(), (%s),(%s),(%s),(%s))"""
-
         cursor.execute(sql2, (
-            results[0], results[1], results[2], results[3], results[4], results[5], results[6],results[7], data))
+            results[0], results[1], results[2], results[3], results[4], results[5], results[6], results[7], f"{data}"))
         conn.commit()
         cursor.close()
     except Exception as e:
@@ -169,7 +168,7 @@ def task_select_db(task_name):
             'duration': results[2],
             'node': results[3],
         }
-        return results
+        return return_result
     except Exception as e:
         if 'conn' in locals():
             conn.close()
@@ -250,24 +249,23 @@ def task_history_select_runtimes_db(task_name, runtimes):
                                 """
         cursor.execute(sql, (task_name, runtimes))
         result = cursor.fetchone()
-        print(result)
         app_logger.debug(result)
         cursor.close()
         conn.close()
         if result:
             results_data = {
-                    "runtimes": f"{result[6]}",
-                    "task_name": f"{result[0]}",
-                    "task_description": f"{result[1]}",
-                    "create_time": f"{result[2]}",
-                    "start_time": f"{result[3]}",
-                    "duration": f"{result[4]}",
-                    "node": f"{result[5]}",
-                    "optimization_suggestion": f"{result[7]}",
-                }
+                "runtimes": f"{result[6]}",
+                "task_name": f"{result[0]}",
+                "task_description": f"{result[1]}",
+                "create_time": f"{result[2]}",
+                "start_time": f"{result[3]}",
+                "duration": f"{result[4]}",
+                "node": f"{result[5]}",
+                "optimization_suggestion": f"{result[7]}",
+            }
         else:
             return {"error": "任务获取失败"}
-        
+
         return results_data
 
     except Exception as e:
@@ -347,14 +345,12 @@ def task_select_all_db():
                 'node': f"{jmx_list[6]}",
                 'status': f"{jmx_list[7]}",
             })
-        return results
+        return tmp
     except Exception as e:
         if 'conn' in locals():
             conn.close()
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
-
-
 
 
 def task_update_db(data):
@@ -374,15 +370,13 @@ def task_update_db(data):
     # 更新数据
     try:
         cursor = conn.cursor()
-        # print(data)
         sql = """ UPDATE `tasks` 
                 set `task_description`= (%s), `duration`= (%s), `node`= (%s)
                 WHERE `task_name` = (%s)
                 """
         app_logger.debug(sql)
-        # print(sql)
         cursor.execute(sql, (
-            data.get("task_description"), data.get("duration"), data.get("node"), data["task_name"]))
+            data.get("task_description"), data.get("duration"), f"{data.get('node')}", data["task_name"]))
         conn.commit()
         cursor.close()
         conn.close()
@@ -416,6 +410,13 @@ def task_delete_db(task_name):
                 """
 
         cursor.execute(sql, (task_name,))
+
+        sql2 = f""" DELETE FROM `tasks_history` 
+                where `task_name` = (%s)
+                """
+
+        cursor.execute(sql2, (task_name,))
+
         conn.commit()
         cursor.close()
         conn.close()
@@ -478,19 +479,16 @@ def task_update_status(task_name, status):
     # 更新数据
     try:
         cursor = conn.cursor()
-        # print(data)
         sql = """ UPDATE `tasks` 
                 set `status` = (%s)
                 where `task_name` = (%s)
                 """
-        # print(sql)
         cursor.execute(sql, (status, task_name))
         conn.commit()
         sql2 = """ UPDATE `tasks_history` 
                 set `status` = (%s)
                 where `task_name` = (%s) AND `runtimes` = (SELECT runtimes FROM tasks WHERE `task_name` = (%s))
                 """
-        # print(sql)
         cursor.execute(sql2, (status, task_name, task_name))
         conn.commit()
         cursor.close()
@@ -552,12 +550,13 @@ def task_update_runtimes(task_name):
 
     # 更新数据
     try:
-        runtimes = task_get_runtimes(name=name)
+        runtimes = task_get_runtimes(task_name)
         try:
             if type(runtimes) is dict:
                 return runtimes
         except Exception as e:
             app_logger.error(e)
+        runtimes = int(runtimes)
         if runtimes == 0:
             runtimes = 1
         else:
@@ -634,6 +633,7 @@ def task_update_start_time(task_name):
                 return runtimes
         except Exception as e:
             app_logger.error(e)
+        runtimes = int(runtimes)
         if runtimes == 0:
             runtimes = 1
         else:
@@ -653,8 +653,6 @@ def task_update_start_time(task_name):
             conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
-
-
 
 
 def task_get_node(task_name):

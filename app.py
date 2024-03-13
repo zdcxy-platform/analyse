@@ -2,8 +2,8 @@ from flask import Flask, request, render_template, send_file
 from pydantic import BaseModel
 
 from flask_siwadoc_jm import SiwaDoc
-from analyse.logmanage import *
-from analyse.task_manager import *
+from task.logmanage import *
+from task.task_manager import *
 
 app = Flask(__name__, template_folder=f'{get_app_path()}/templates', static_folder=f'{get_app_path()}/static')
 
@@ -23,7 +23,7 @@ class Task(BaseModel):
     task_description = "test describe"
     creator = "admin"
     duration = "300"
-    node = ['192.168.1.1', '192.168.1.2']
+    node = "192.168.1.1, 192.168.1.2"
 
 
 @app.route("/task/create", methods=['POST'])
@@ -48,7 +48,7 @@ def url_task_delete(name):
 
 
 @app.route("/task/edit/<name>", methods=['POST'])
-@siwa.doc(tags=["task"], group="task")
+@siwa.doc(body=Task, tags=["task"], group="task")
 def url_task_edit(name):
     data = request.get_json()
     return_result = update_task(data)
@@ -74,6 +74,16 @@ def url_task_list():
     return_result = select_task_all()
     if "error" in return_result:
         return return_result
+    else:
+        return return_result
+
+
+@app.route("/task/exec/<name>", methods=['GET'])
+@siwa.doc(tags=["task"], group="task")
+def url_task_exec(name):
+    return_result = exec_task(name)
+    if "error" in return_result:
+        return return_result, 400
     else:
         return return_result
 

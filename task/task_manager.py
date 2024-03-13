@@ -1,8 +1,8 @@
 import json
 
-from analyse.input import *
-from analyse.logmanage import *
-from analyse.task_manager_db import *
+from task.input import *
+from task.logmanage import *
+from task.task_manager_db import *
 
 app_logger = setup_logger("task_manager", "./logs/app.log")
 
@@ -182,9 +182,8 @@ def exec_task(task_name):
     task_update_runtimes(task_name)
     runtimes = task_get_runtimes(task_name)
     try:
-        print(node + ";" + start_time + ";" + runtimes)
         data = [{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]
-        task_history_insert_db(task_name, data)
+        aa = task_history_insert_db(task_name, data)
         return {"success": "success"}
     except Exception as e:
         app_logger.error(e)

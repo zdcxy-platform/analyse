@@ -1,8 +1,5 @@
 import re
 
-import re
-
-
 
 def str_num(input_str):
     """
@@ -14,6 +11,7 @@ def str_num(input_str):
     pattern = re.compile(r'^[0-9a-zA-Z_\u4e00-\u9fa5]+$')
     return bool(pattern.match(input_str))
 
+
 def num_sub(input_str):
     """
     Validate if the input string contains only letters, numbers, and hyphens.
@@ -23,7 +21,6 @@ def num_sub(input_str):
     """
     pattern = re.compile(r'^[0-9-]+$')
     return bool(pattern.match(input_str))
-
 
 
 def ip_address(ip_str):
