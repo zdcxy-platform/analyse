@@ -39,7 +39,6 @@ def create_task(data):
         return {"error": f"{e}"}
 
 
-
 def select_task(task_name):
     """
 
@@ -62,7 +61,6 @@ def select_task(task_name):
         return {"error": f"{e}"}
 
 
-
 def select_task_history(task_name):
     """
 
@@ -83,7 +81,6 @@ def select_task_history(task_name):
         return {"error": f"{e}"}
 
 
-
 def select_task_runtimes_history(task_name, runtimes):
     """
 
@@ -102,7 +99,6 @@ def select_task_runtimes_history(task_name, runtimes):
     except Exception as e:
         app_logger.error(e)
         return {"error": f"{e}"}
-
 
 
 def select_task_runtimes(task_name):
@@ -151,7 +147,6 @@ def select_task_all():
         return {"error": f"{e}"}
 
 
-
 def update_task(data):
     """
 
@@ -178,7 +173,6 @@ def update_task(data):
     except Exception as e:
         app_logger.error(e)
         return {"error": f"{e}"}
-
 
 
 def delete_task(task_name):
@@ -228,6 +222,7 @@ def result_insert(task_name, runtimes, start_time, node_list):
         app_logger.error(e)
         task_update_status(task_name=task_name, status=f"error:{e}")
         return {"error": f"{e}"}
+
 
 def exec_task(task_name):
     """

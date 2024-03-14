@@ -27,7 +27,7 @@ def read_analyse_db(module):
                     from `metrics`
                     WHERE `module` = (%s)
                                 """
-        cursor.execute(sql,(module,))
+        cursor.execute(sql, (module,))
         results = cursor.fetchall()
         app_logger.debug(results)
         cursor.close()
@@ -44,7 +44,6 @@ def read_analyse_db(module):
                 "optimization_suggestion": f"{result[6]}",
                 "optimization_measure": f"{result[7]}",
             }
-
 
         return results_data
 

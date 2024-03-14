@@ -96,6 +96,7 @@ def read_db_config(filename='./config/app.ini', section='mysql'):
     # print(db_config)
     return db_config
 
+
 def read_influxdb2_config(filename='./config/app.ini', section='influxdb2'):
     """
     读取数据库的配置信息

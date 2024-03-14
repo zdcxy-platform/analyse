@@ -64,7 +64,7 @@ def task_insert_db(data):
         sql = f"""INSERT INTO `tasks` (`task_name`,`task_description`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`)
                 VALUES ( (%s), (%s), (%s), 'prepare', NOW(), (%s), (%s), 0)"""
         cursor.execute(sql, (
-        data.get("task_name"), data.get("task_description"), data.get("creator"), "300", f"{data.get('node')}"))
+            data.get("task_name"), data.get("task_description"), data.get("creator"), "300", f"{data.get('node')}"))
         conn.commit()
         cursor.close()
     except Exception as e:

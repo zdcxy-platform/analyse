@@ -278,7 +278,6 @@ def os_influxdb2(ip, start_time):
                     interface = record["_field"]
                     return_result[f"{interface}"] = record.get_value()
 
-
             # 关闭连接
             client.close()
         return return_result
