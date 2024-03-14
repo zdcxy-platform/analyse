@@ -13,6 +13,8 @@ def analyse_cpu(ip, start_time):
     :param start_time:
     :return:
     """
+    print(start_time)
+    print(type(start_time))
     try:
         app_logger.debug(f"分析节点{ip}，时间为：{start_time}")
         analyse = read_analyse_db("CPU")
@@ -64,6 +66,8 @@ def analyse_memory(ip, start_time):
     :param start_time:
     :return:
     """
+    print(start_time)
+    print(type(start_time))
     try:
         app_logger.debug(f"分析节点{ip}，时间为：{start_time}")
         analyse = read_analyse_db("内存")
@@ -266,7 +270,7 @@ def analyse_os(ip, start_time):
 
 
 
-def analyse_all(ip='10.10.30.70', start_time="2024-03-14 09:40:28"):
+def analyse_all(ip, start_time):
     """
 
     :param ip:

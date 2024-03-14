@@ -15,7 +15,7 @@ from pydantic import ValidationError as PydanticError
 from pydantic.errors import MissingError, ListMaxLengthError
 from pydantic.error_wrappers import ErrorWrapper
 import uuid
-from analyse.logmanage import *
+from task.logmanage import *
 
 __all__ = ["SiwaDoc", "ValidationError"]
 

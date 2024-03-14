@@ -2,7 +2,7 @@ import pymysql
 
 from task.logmanage import setup_logger, read_db_config
 
-app_logger = setup_logger("task_db", "./logs/app.log")
+app_logger = setup_logger("task_manager_db", "./logs/app.log")
 
 
 def task_insert_db(data):
@@ -33,7 +33,7 @@ def task_insert_db(data):
                         status VARCHAR(255),
                         create_time DATETIME,
                         start_time DATETIME,
-                        duration INT,
+                        duration VARCHAR(255),
                         node VARCHAR(255),
                         runtimes VARCHAR(255)
                     );"""
@@ -46,7 +46,7 @@ def task_insert_db(data):
                         status VARCHAR(255),
                         create_time DATETIME,
                         start_time DATETIME,
-                        duration INT,
+                        duration VARCHAR(255),
                         node VARCHAR(255),
                         runtimes VARCHAR(255),
                         optimization_suggestion TEXT
@@ -108,7 +108,7 @@ def task_history_insert_db(task_name):
                         status VARCHAR(255),
                         create_time DATETIME,
                         start_time DATETIME,
-                        duration INT,
+                        duration VARCHAR(255),
                         node VARCHAR(255),
                         runtimes VARCHAR(255),
                         optimization_suggestion TEXT
@@ -125,10 +125,12 @@ def task_history_insert_db(task_name):
         sql = f"""SELECT `task_name`, `task_description`,`creator`, `status`, `create_time`,`duration`, `node`, `runtimes`
                     from `tasks` WHERE `task_name` = (%s)"""
         cursor.execute(sql, (task_name,))
+
         results = cursor.fetchone()
+        # print(results)
         sql2 = f"""INSERT INTO `tasks_history` (`task_name`, `task_description`,`creator`,`status`, `create_time`, `start_time`,
                                 `duration`, `node`, `runtimes`)
-                VALUES ( (%s), (%s), (%s),(%s), (%s),NOW(), (%s),(%s),(%s),(%s))"""
+                VALUES ( (%s), (%s), (%s),(%s), (%s),NOW(), (%s),(%s),(%s))"""
         cursor.execute(sql2, (
             results[0], results[1], results[2], results[3], results[4], results[5], results[6], results[7]))
         conn.commit()
@@ -256,6 +258,7 @@ def task_history_select_runtimes_db(task_name, runtimes):
                                 """
         cursor.execute(sql, (task_name, runtimes))
         result = cursor.fetchone()
+        print(result)
         app_logger.debug(result)
         cursor.close()
         conn.close()
@@ -637,7 +640,9 @@ def task_get_start_time(task_name):
         cursor.close()
         conn.close()
         app_logger.debug(results)
-        return results[0]
+        start_time = results[0]
+        start_time_tmp = start_time.strftime("%Y-%m-%d %H:%M:%S")
+        return start_time_tmp
     except Exception as e:
         if 'conn' in locals():
             conn.close()

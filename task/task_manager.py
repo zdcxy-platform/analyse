@@ -24,11 +24,6 @@ def create_task(data):
             pass
         else:
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
-        duration = data.get("duration")
-        if integer_or_string_1(duration):
-            pass
-        else:
-            return {"error": "持续时间只支持正整数"}
         result = task_insert_db(data)
         if "success" in result:
             return {"success": f"创建任务{task_name} 成功"}
@@ -160,11 +155,6 @@ def update_task(data):
             pass
         else:
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
-        duration = data.get("duration")
-        if integer_or_string_1(duration):
-            pass
-        else:
-            return {"error": "持续时间只支持正整数"}
         result = task_update_db(data)
         if "success" in result:
             return {"success": f"更新任务 {task_name} 成功"}
@@ -205,8 +195,10 @@ def result_insert(task_name, runtimes, start_time, node_list):
     :param node_list:
     :return:
     """
+    print(start_time)
+    print(type(start_time))
     try:
-        time.sleep(300)
+        time.sleep(30)
         for node in node_list:
             result_tmp = analyse_all(node, start_time)
             data = {
@@ -215,7 +207,7 @@ def result_insert(task_name, runtimes, start_time, node_list):
                 'node': node,
                 'result': result_tmp
             }
-            result_insert(data)
+            result_insert_db(data)
         task_update_status(task_name=task_name, status=f"completed")
         return {"success": "success"}
     except Exception as e:
@@ -242,6 +234,8 @@ def exec_task(task_name):
         # 更新运行时间和运行次数
         task_update_start_time(task_name)
         start_time = task_get_start_time(task_name)
+        print(start_time)
+        print(type(start_time))
         task_update_runtimes(task_name)
         runtimes = task_get_runtimes(task_name)
         error_node = []
@@ -263,4 +257,19 @@ def exec_task(task_name):
         app_logger.error(e)
         task_history_insert_db(task_name)
         task_update_status(task_name=task_name, status=f"error:{e}")
+        return {"error": f"{e}"}
+
+def result_select(task_name, runtimes, node):
+    """
+
+    :param task_name:
+    :param runtimes:
+    :param node:
+    :return:
+    """
+    try:
+        return_result = result_select_db(task_name, runtimes, node)
+        return return_result
+    except Exception as e:
+        app_logger.error(e)
         return {"error": f"{e}"}

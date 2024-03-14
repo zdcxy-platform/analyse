@@ -22,7 +22,6 @@ class Task(BaseModel):
     task_name = "test"
     task_description = "test describe"
     creator = "admin"
-    duration = "300"
     node = "192.168.1.1, 192.168.1.2"
 
 
@@ -102,6 +101,16 @@ def url_task_history(name):
 @siwa.doc(tags=["task"], group="task")
 def url_task_history_number(name, number):
     return_result = select_task_runtimes_history(name, number)
+    if "error" in return_result:
+        return return_result, 400
+    else:
+        return return_result
+
+
+@app.route("/result/<name>/<number>/<ip>", methods=['GET'])
+@siwa.doc(tags=["result"], group="result")
+def url_result_get(name, number, ip):
+    return_result = result_select(name, number, ip)
     if "error" in return_result:
         return return_result, 400
     else:

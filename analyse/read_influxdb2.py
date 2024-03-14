@@ -2,7 +2,7 @@ from task.logmanage import read_influxdb2_config, setup_logger
 from datetime import datetime, timedelta
 from influxdb_client import InfluxDBClient
 
-app_logger = setup_logger("influxdb2_cpu", "./logs/app.log")
+app_logger = setup_logger("read_influxdb2", "./logs/app.log")
 
 
 def cpu_influxdb2(ip, start_time):
