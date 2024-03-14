@@ -1,8 +1,12 @@
 import json
+import threading
+import time
 
+import requests
 from task.input import *
 from task.logmanage import *
 from task.task_manager_db import *
+from analyse.analyse_manager import analyse_all
 
 app_logger = setup_logger("task_manager", "./logs/app.log")
 
@@ -13,22 +17,27 @@ def create_task(data):
     :param data:
     :return:
     """
-    app_logger.info(f"创建任务")
-    task_name = data.get('task_name')
-    if str_num(task_name):
-        pass
-    else:
-        return {"error": "任务名只支持字母、数字、下划线、中文组合"}
-    duration = data.get("duration")
-    if integer_or_string_1(duration):
-        pass
-    else:
-        return {"error": "持续时间只支持正整数"}
-    result = task_insert_db(data)
-    if "success" in result:
-        return {"success": f"创建任务{task_name} 成功"}
-    else:
-        return result
+    try:
+        app_logger.info(f"创建任务")
+        task_name = data.get('task_name')
+        if str_num(task_name):
+            pass
+        else:
+            return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        duration = data.get("duration")
+        if integer_or_string_1(duration):
+            pass
+        else:
+            return {"error": "持续时间只支持正整数"}
+        result = task_insert_db(data)
+        if "success" in result:
+            return {"success": f"创建任务{task_name} 成功"}
+        else:
+            return result
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
 
 
 def select_task(task_name):
@@ -37,16 +46,21 @@ def select_task(task_name):
     :param task_name:
     :return:
     """
-    app_logger.info(f"查询任务")
-    if str_num(task_name):
-        pass
-    else:
-        return {"error": "任务名只支持字母、数字、下划线、中文组合"}
-    jmx_list = task_select_db(task_name)
-    app_logger.debug(jmx_list)
-    if jmx_list is None:
-        return {"error": f"task {task_name} not found"}
-    return jmx_list
+    try:
+        app_logger.info(f"查询任务")
+        if str_num(task_name):
+            pass
+        else:
+            return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        jmx_list = task_select_db(task_name)
+        app_logger.debug(jmx_list)
+        if jmx_list is None:
+            return {"error": f"task {task_name} not found"}
+        return jmx_list
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
 
 
 def select_task_history(task_name):
@@ -55,14 +69,19 @@ def select_task_history(task_name):
     :param task_name:
     :return:
     """
-    app_logger.info(f"查询任务")
-    if str_num(task_name):
-        pass
-    else:
-        return {"error": "任务名只支持字母、数字、下划线、中文组合"}
-    return_results = task_history_select_db(task_name)
-    app_logger.debug(return_results)
-    return return_results
+    try:
+        app_logger.info(f"查询任务")
+        if str_num(task_name):
+            pass
+        else:
+            return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        return_results = task_history_select_db(task_name)
+        app_logger.debug(return_results)
+        return return_results
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
 
 
 def select_task_runtimes_history(task_name, runtimes):
@@ -71,14 +90,18 @@ def select_task_runtimes_history(task_name, runtimes):
     :param task_name:
     :return:
     """
-    app_logger.info(f"查询任务")
-    if str_num(task_name):
-        pass
-    else:
-        return {"error": "任务名只支持字母、数字、下划线、中文组合"}
-    return_results = task_history_select_runtimes_db(task_name, runtimes)
-    app_logger.debug(return_results)
-    return return_results
+    try:
+        app_logger.info(f"查询任务")
+        if str_num(task_name):
+            pass
+        else:
+            return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        return_results = task_history_select_runtimes_db(task_name, runtimes)
+        app_logger.debug(return_results)
+        return return_results
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
 
 
 
@@ -88,22 +111,26 @@ def select_task_runtimes(task_name):
     :param task_name:
     :return:
     """
-    app_logger.info(f"查询任务")
-    if str_num(task_name):
-        pass
-    else:
-        return {"error": "任务名只支持字母、数字、下划线、中文组合"}
-    jmx_list = task_select_runtimes_db(task_name)
-    app_logger.debug(jmx_list)
-    if jmx_list is None:
-        return {"error": f"任务 {task_name} 未发现"}
-    tmp = {
-        "runtime": f"{jmx_list}"
-    }
+    try:
+        app_logger.info(f"查询任务")
+        if str_num(task_name):
+            pass
+        else:
+            return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        jmx_list = task_select_runtimes_db(task_name)
+        app_logger.debug(jmx_list)
+        if jmx_list is None:
+            return {"error": f"任务 {task_name} 未发现"}
+        tmp = {
+            "runtime": f"{jmx_list}"
+        }
 
-    json_jmx = json.dumps(tmp)
-    app_logger.debug(json_jmx)
-    return jmx_list
+        json_jmx = json.dumps(tmp)
+        app_logger.debug(json_jmx)
+        return jmx_list
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
 
 
 def select_task_all():
@@ -111,13 +138,18 @@ def select_task_all():
 
     :return:
     """
-    app_logger.info(f"查询所有任务")
-    tmp = []
-    jmx_list_all = task_select_all_db()
-    app_logger.debug(jmx_list_all)
-    if jmx_list_all is None:
-        return {"error": "任务未发现"}
-    return jmx_list_all
+    try:
+        app_logger.info(f"查询所有任务")
+        tmp = []
+        jmx_list_all = task_select_all_db()
+        app_logger.debug(jmx_list_all)
+        if jmx_list_all is None:
+            return {"error": "任务未发现"}
+        return jmx_list_all
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
 
 
 def update_task(data):
@@ -126,22 +158,27 @@ def update_task(data):
     :param data:
     :return:
     """
-    app_logger.info(f"更新任务")
-    task_name = data.get('task_name')
-    if str_num(task_name):
-        pass
-    else:
-        return {"error": "任务名只支持字母、数字、下划线、中文组合"}
-    duration = data.get("duration")
-    if integer_or_string_1(duration):
-        pass
-    else:
-        return {"error": "持续时间只支持正整数"}
-    result = task_update_db(data)
-    if "success" in result:
-        return {"success": f"更新任务 {task_name} 成功"}
-    else:
-        return result
+    try:
+        app_logger.info(f"更新任务")
+        task_name = data.get('task_name')
+        if str_num(task_name):
+            pass
+        else:
+            return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        duration = data.get("duration")
+        if integer_or_string_1(duration):
+            pass
+        else:
+            return {"error": "持续时间只支持正整数"}
+        result = task_update_db(data)
+        if "success" in result:
+            return {"success": f"更新任务 {task_name} 成功"}
+        else:
+            return result
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
 
 
 def delete_task(task_name):
@@ -150,17 +187,47 @@ def delete_task(task_name):
     :param task_name:
     :return:
     """
-    app_logger.info(f"删除任务")
-    if str_num(task_name):
-        pass
-    else:
-        return {"error": "任务名只支持字母、数字、下划线、中文组合"}
-    result = task_delete_db(task_name)
-    if "success" in result:
-        return {"success": f"删除任务 {task_name} 成功"}
-    else:
-        return result
+    try:
+        app_logger.info(f"删除任务")
+        if str_num(task_name):
+            pass
+        else:
+            return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        result = task_delete_db(task_name)
+        if "success" in result:
+            return {"success": f"删除任务 {task_name} 成功"}
+        else:
+            return result
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
 
+
+def result_insert(task_name, runtimes, start_time, node_list):
+    """
+
+    :param task_name:
+    :param runtimes:
+    :param node_list:
+    :return:
+    """
+    try:
+        time.sleep(300)
+        for node in node_list:
+            result_tmp = analyse_all(node, start_time)
+            data = {
+                'task_name': task_name,
+                'runtimes': runtimes,
+                'node': node,
+                'result': result_tmp
+            }
+            result_insert(data)
+        task_update_status(task_name=task_name, status=f"completed")
+        return {"success": "success"}
+    except Exception as e:
+        app_logger.error(e)
+        task_update_status(task_name=task_name, status=f"error:{e}")
+        return {"error": f"{e}"}
 
 def exec_task(task_name):
     """
@@ -168,24 +235,37 @@ def exec_task(task_name):
     :param task_name:
     :return:
     """
-    app_logger.info(f"执行任务{task_name}")
-    if str_num(task_name):
-        pass
-    else:
-        return {"error": "任务名只支持字母、数字、下划线、中文组合"}
-
-    node = task_get_node(task_name)
-
-    # 更新运行时间和运行次数
-    task_update_start_time(task_name)
-    start_time = task_get_start_time(task_name)
-    task_update_runtimes(task_name)
-    runtimes = task_get_runtimes(task_name)
     try:
-        data = [{'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}, {'内存': '内存测试高'}]
-        aa = task_history_insert_db(task_name, data)
+        app_logger.info(f"执行任务{task_name}")
+        if str_num(task_name):
+            pass
+        else:
+            return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+
+        node_all = task_get_node(task_name)
+        node_list = node_all.split(",")
+        # 更新运行时间和运行次数
+        task_update_start_time(task_name)
+        start_time = task_get_start_time(task_name)
+        task_update_runtimes(task_name)
+        runtimes = task_get_runtimes(task_name)
+        error_node = []
+        for node in node_list:
+            url = f"http://{node}:8000/analyse/start"
+            response = requests.get(url, timeout=10)
+            if response.status_code == 200:
+                app_logger.debug(response.json())
+            else:
+                app_logger.error(response.json())
+                error_node.append(node)
+
+        task_history_insert_db(task_name)
+        task_update_status(task_name=task_name, status=f"running")
+        thread = threading.Thread(target=result_insert, args=(task_name, runtimes, start_time, node_list))
+        thread.start()
         return {"success": "success"}
     except Exception as e:
         app_logger.error(e)
+        task_history_insert_db(task_name)
         task_update_status(task_name=task_name, status=f"error:{e}")
         return {"error": f"{e}"}

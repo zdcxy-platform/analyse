@@ -9,15 +9,17 @@ def read_analyse_db(module):
 
     :return:
     """
-    app_logger.debug(f"read_analyse_db")
-    db_config = read_db_config()
-    ip = db_config['ip']
-    port = db_config['port']
-    username = db_config['username']
-    password = db_config['password']
 
     try:
-        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db="analyse",
+        app_logger.debug(f"read_analyse_db")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
         cursor = conn.cursor()
         sql = f"""SELECT `module`, `category`, `metric_name`, `metric_description`,`comparison_value`, `matching_rule`,

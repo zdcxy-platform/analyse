@@ -5,7 +5,7 @@ from influxdb_client import InfluxDBClient
 app_logger = setup_logger("influxdb2_cpu", "./logs/app.log")
 
 
-def cpu_influxdb2(ip='10.10.30.68', start_time="2024-03-12 17:00:28"):
+def cpu_influxdb2(ip, start_time):
     """
 
     :param ip:
@@ -23,200 +23,265 @@ def cpu_influxdb2(ip='10.10.30.68', start_time="2024-03-12 17:00:28"):
         'usage_user': 2.49}
     """
     # 获取influxdb2配置
-    influxdb_conf = read_influxdb2_config()
-    # 格式化时间
-    time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
-    time_utc = time_obj + timedelta(hours=8)
-    time_utc_end = time_utc + timedelta(minutes=5)
-    start_iso_time = time_utc.isoformat()
-    end_iso_time = time_utc_end.isoformat()
+    try:
+        influxdb_conf = read_influxdb2_config()
+        # 格式化时间
+        time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
+        time_utc = time_obj - timedelta(hours=8)
+        time_utc_end = time_utc + timedelta(minutes=5)
+        start_iso_time = time_utc.isoformat()
+        end_iso_time = time_utc_end.isoformat()
+        bucket = influxdb_conf.get('bucket')
+        # 建立连接
+        with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
+                            org=influxdb_conf.get('orange')) as client:
+            query = f"""
+                from(bucket: "{bucket}")
+                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                      |> filter(fn: (r) => r["_measurement"] == "cpu")
+                      |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> filter(fn: (r) => r["cpu"] == "cpu-total")
+                      |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
+                      |> yield(name: "mean")
+                            """
+            return_result = {}
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            for table in tables:
+                for record in table.records:
+                    return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
+            # 关闭连接
+            client.close()
+        return return_result
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
 
-    # 建立连接
-    with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
-                        org=influxdb_conf.get('orange')) as client:
-        query = f"""
-            from(bucket: "telegraf")
-              |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                  |> filter(fn: (r) => r["_measurement"] == "cpu")
-                  |> filter(fn: (r) => r["IP"] == "{ip}")
-                  |> filter(fn: (r) => r["cpu"] == "cpu-total")
-                  |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
-                  |> yield(name: "mean")
-                        """
-        return_result = {}
-        tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
-        for table in tables:
-            for record in table.records:
-                return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
-        # 关闭连接
-        client.close()
-    return return_result
 
-
-def context_switches_influxdb2(ip='10.10.30.68', start_time="2024-03-12 17:00:28"):
+def context_switches_influxdb2(ip, start_time):
     """
 
     :param ip:
     :param start_time:
     :return:{'context_switches': 34814.35}
     """
-    # 获取influxdb2配置
-    influxdb_conf = read_influxdb2_config()
+    try:
+        # 获取influxdb2配置
+        influxdb_conf = read_influxdb2_config()
 
-    # 格式化时间
-    time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
-    time_utc = time_obj + timedelta(hours=8)
-    time_utc_end = time_utc + timedelta(minutes=5)
-    start_iso_time = time_utc.isoformat()
-    end_iso_time = time_utc_end.isoformat()
+        # 格式化时间
+        time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
+        time_utc = time_obj - timedelta(hours=8)
+        time_utc_end = time_utc + timedelta(minutes=5)
+        start_iso_time = time_utc.isoformat()
+        end_iso_time = time_utc_end.isoformat()
+        bucket = influxdb_conf.get('bucket')
+        # 建立连接
+        with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
+                            org=influxdb_conf.get('orange')) as client:
+            query = f"""
+                from(bucket: "{bucket}")
+                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                      |> filter(fn: (r) => r["_measurement"] == "kernel")
+                      |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> filter(fn: (r) => r["_field"] == "context_switches")
+                      |> derivative(unit: 1s, nonNegative: true)
+                      |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
+                      |> yield(name: "mean")
+                            """
+            return_result = {}
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            for table in tables:
+                for record in table.records:
+                    return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
+            # 关闭连接
+            client.close()
+        return return_result
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
 
-    # 建立连接
-    with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
-                        org=influxdb_conf.get('orange')) as client:
-        query = f"""
-            from(bucket: "telegraf")
-              |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                  |> filter(fn: (r) => r["_measurement"] == "kernel")
-                  |> filter(fn: (r) => r["IP"] == "{ip}")
-                  |> filter(fn: (r) => r["_field"] == "context_switches")
-                  |> derivative(unit: 1s, nonNegative: true)
-                  |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
-                  |> yield(name: "mean")
-                        """
-        return_result = {}
-        tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
-        for table in tables:
-            for record in table.records:
-                return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
-        # 关闭连接
-        client.close()
-    return return_result
 
-
-def memory_influxdb2(ip='10.10.30.68', start_time="2024-03-12 17:00:28"):
+def memory_influxdb2(ip, start_time):
     """
 
     :param ip:
     :param start_time:
     :return:{'context_switches': 34814.35}
     """
-    # 获取influxdb2配置
-    influxdb_conf = read_influxdb2_config()
+    try:
+        # 获取influxdb2配置
+        influxdb_conf = read_influxdb2_config()
 
-    # 格式化时间
-    time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
-    time_utc = time_obj + timedelta(hours=8)
-    time_utc_end = time_utc + timedelta(minutes=5)
-    start_iso_time = time_utc.isoformat()
-    end_iso_time = time_utc_end.isoformat()
+        # 格式化时间
+        time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
+        time_utc = time_obj - timedelta(hours=8)
+        time_utc_end = time_utc + timedelta(minutes=5)
+        start_iso_time = time_utc.isoformat()
+        end_iso_time = time_utc_end.isoformat()
+        bucket = influxdb_conf.get('bucket')
+        # 建立连接
+        with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
+                            org=influxdb_conf.get('orange')) as client:
+            query = f"""
+                from(bucket: "{bucket}")
+                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                      |> filter(fn: (r) => r["_measurement"] == "swap" or r["_measurement"] == "kernel_vmstat" or r["_measurement"] == "swap100" or r["_measurement"] == "mem" or r["_measurement"] == "context")
+                      |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
+                      |> yield(name: "mean")
+                            """
+            return_result = {}
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            for table in tables:
+                for record in table.records:
+                    return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
+            # 关闭连接
+            client.close()
+        return return_result
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
 
-    # 建立连接
-    with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
-                        org=influxdb_conf.get('orange')) as client:
-        query = f"""
-            from(bucket: "telegraf")
-              |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                  |> filter(fn: (r) => r["_measurement"] == "mem")
-                  |> filter(fn: (r) => r["IP"] == "{ip}")
-                  |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
-                  |> yield(name: "mean")
-                        """
-        return_result = {}
-        tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
-        for table in tables:
-            for record in table.records:
-                return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
-        # 关闭连接
-        client.close()
-    return return_result
 
-
-def disk_influxdb2(ip='10.10.30.68', start_time="2024-03-12 17:00:28"):
+def disk_influxdb2(ip, start_time):
     """
 
     :param ip:
     :param start_time:
     :return:{'context_switches': 34814.35}
     """
-    # 获取influxdb2配置
-    influxdb_conf = read_influxdb2_config()
+    try:
+        # 获取influxdb2配置
+        influxdb_conf = read_influxdb2_config()
 
-    # 格式化时间
-    time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
-    time_utc = time_obj + timedelta(hours=8)
-    time_utc_end = time_utc + timedelta(minutes=5)
-    start_iso_time = time_utc.isoformat()
-    end_iso_time = time_utc_end.isoformat()
+        # 格式化时间
+        time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
+        time_utc = time_obj - timedelta(hours=8)
+        time_utc_end = time_utc + timedelta(minutes=5)
+        start_iso_time = time_utc.isoformat()
+        end_iso_time = time_utc_end.isoformat()
+        bucket = influxdb_conf.get('bucket')
+        # 建立连接
+        with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
+                            org=influxdb_conf.get('orange')) as client:
+            query = f"""
+                from(bucket: "{bucket}")
+                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                      |> filter(fn: (r) => r["_measurement"] == "diskio" or r["_measurement"] == "io")
+                      |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
+                      |> yield(name: "mean")
+                            """
+            return_result = {}
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            name = ""
+            for table in tables:
+                for record in table.records:
+                    if name == record["name"]:
+                        return_result[f"{name}"][f'{record.get_field()}'] = round(record.get_value(), 2)
+                    else:
 
-    # 建立连接
-    with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
-                        org=influxdb_conf.get('orange')) as client:
-        query = f"""
-            from(bucket: "telegraf")
-              |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                  |> filter(fn: (r) => r["_measurement"] == "diskio")
-                  |> filter(fn: (r) => r["IP"] == "{ip}")
-                  |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
-                  |> yield(name: "mean")
-                        """
-        return_result = {}
-        tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
-        name = ""
-        for table in tables:
-            for record in table.records:
-                if name == record["name"]:
-                    return_result[f"{name}"][f'{record.get_field()}'] = round(record.get_value(),2)
-                else:
+                        name = record["name"]
+                        return_result[f"{name}"] = {}
+                        return_result[f"{name}"][f'{record.get_field()}'] = round(record.get_value(), 2)
 
-                    name = record["name"]
-                    return_result[f"{name}"] = {}
-
-        # 关闭连接
-        client.close()
-    return return_result
+            # 关闭连接
+            client.close()
+        return return_result
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
 
 
-
-def network_influxdb2(ip='10.10.30.68', start_time="2024-03-12 17:00:28"):
+def network_influxdb2(ip, start_time):
     """
 
     :param ip:
     :param start_time:
     :return:{'context_switches': 34814.35}
     """
-    # 获取influxdb2配置
-    influxdb_conf = read_influxdb2_config()
+    try:
+        # 获取influxdb2配置
+        influxdb_conf = read_influxdb2_config()
 
-    # 格式化时间
-    time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
-    time_utc = time_obj + timedelta(hours=8)
-    time_utc_end = time_utc + timedelta(minutes=5)
-    start_iso_time = time_utc.isoformat()
-    end_iso_time = time_utc_end.isoformat()
+        # 格式化时间
+        time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
+        time_utc = time_obj - timedelta(hours=8)
+        time_utc_end = time_utc + timedelta(minutes=5)
+        start_iso_time = time_utc.isoformat()
+        end_iso_time = time_utc_end.isoformat()
+        bucket = influxdb_conf.get('bucket')
+        # 建立连接
+        with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
+                            org=influxdb_conf.get('orange')) as client:
+            query = f"""
+                from(bucket: "{bucket}")
+                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                      |> filter(fn: (r) => r["_measurement"] == "net")
+                      |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
+                      |> yield(name: "mean")
+                            """
+            return_result = {}
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            interface = ""
+            for table in tables:
+                for record in table.records:
+                    if interface == record["interface"]:
+                        return_result[f"{interface}"][f'{record.get_field()}'] = round(record.get_value(), 2)
+                    else:
 
-    # 建立连接
-    with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
-                        org=influxdb_conf.get('orange')) as client:
-        query = f"""
-            from(bucket: "telegraf")
-              |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                  |> filter(fn: (r) => r["_measurement"] == "net")
-                  |> filter(fn: (r) => r["IP"] == "{ip}")
-                  |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
-                  |> yield(name: "mean")
-                        """
-        return_result = {}
-        tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
-        interface = ""
-        for table in tables:
-            for record in table.records:
-                if interface == record["interface"]:
-                    return_result[f"{interface}"][f'{record.get_field()}'] = round(record.get_value(),2)
-                else:
+                        interface = record["interface"]
+                        return_result[f"{interface}"] = {}
 
-                    interface = record["interface"]
-                    return_result[f"{interface}"] = {}
+            # 关闭连接
+            client.close()
+        return return_result
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
 
-        # 关闭连接
-        client.close()
-    return return_result
+
+def os_influxdb2(ip, start_time):
+    """
+
+    :param ip:
+    :param start_time:
+    :return:{'context_switches': 34814.35}
+    """
+    try:
+        # 获取influxdb2配置
+        influxdb_conf = read_influxdb2_config()
+
+        # 格式化时间
+        time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
+        time_utc = time_obj - timedelta(hours=8)
+        time_utc_end = time_utc + timedelta(minutes=5)
+        start_iso_time = time_utc.isoformat()
+        end_iso_time = time_utc_end.isoformat()
+        bucket = influxdb_conf.get('bucket')
+        # 建立连接
+        with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
+                            org=influxdb_conf.get('orange')) as client:
+            query = f"""
+                from(bucket: "{bucket}")
+                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                      |> filter(fn: (r) => r["_measurement"] == "os")
+                      |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> limit(n: 1)
+                            """
+            return_result = {}
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            interface = ""
+            for table in tables:
+                for record in table.records:
+                    interface = record["_field"]
+                    return_result[f"{interface}"] = record.get_value()
+
+
+            # 关闭连接
+            client.close()
+        return return_result
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
