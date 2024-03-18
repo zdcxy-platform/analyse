@@ -1,7 +1,7 @@
 from analyse.read_influxdb2 import *
 from task.logmanage import setup_logger, read_db_config
 import pymysql
-from analyse.read_db import read_analyse_db
+from analyse.read_db import read_analyse_db, read_optimization_measure_db
 
 app_logger = setup_logger("analyse_cpu", "./logs/app.log")
 
@@ -13,8 +13,8 @@ def analyse_cpu(ip, start_time):
     :param start_time:
     :return:
     """
-    print(start_time)
-    print(type(start_time))
+    # print(start_time)
+    # print(type(start_time))
     try:
         app_logger.debug(f"分析节点{ip}，时间为：{start_time}")
         analyse = read_analyse_db("CPU")
@@ -26,28 +26,28 @@ def analyse_cpu(ip, start_time):
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
             if (tmp):
-                if tmp.get("matching_rule") == "大于":
-                    if float(analyse_data.get(tele_one)) > float(tmp.get("comparison_value")):
+                if tmp.get("对比规则") == "大于":
+                    if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "大于等于":
-                    if float(analyse_data.get(tele_one)) >= float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "大于等于":
+                    if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "小于":
-                    if float(analyse_data.get(tele_one)) < float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "小于":
+                    if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "小于等于":
-                    if float(analyse_data.get(tele_one)) <= float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "小于等于":
+                    if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "等于":
-                    if float(analyse_data.get(tele_one)) == float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "等于":
+                    if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "不等于":
-                    if float(analyse_data.get(tele_one)) != float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "不等于":
+                    if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
                 else:
@@ -66,8 +66,8 @@ def analyse_memory(ip, start_time):
     :param start_time:
     :return:
     """
-    print(start_time)
-    print(type(start_time))
+    # print(start_time)
+    # print(type(start_time))
     try:
         app_logger.debug(f"分析节点{ip}，时间为：{start_time}")
         analyse = read_analyse_db("内存")
@@ -77,28 +77,28 @@ def analyse_memory(ip, start_time):
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
             if (tmp):
-                if tmp.get("matching_rule") == "大于":
-                    if float(analyse_data.get(tele_one)) > float(tmp.get("comparison_value")):
+                if tmp.get("对比规则") == "大于":
+                    if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "大于等于":
-                    if float(analyse_data.get(tele_one)) >= float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "大于等于":
+                    if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "小于":
-                    if float(analyse_data.get(tele_one)) < float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "小于":
+                    if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "小于等于":
-                    if float(analyse_data.get(tele_one)) <= float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "小于等于":
+                    if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "等于":
-                    if float(analyse_data.get(tele_one)) == float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "等于":
+                    if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "不等于":
-                    if float(analyse_data.get(tele_one)) != float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "不等于":
+                    if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
                 else:
@@ -109,7 +109,6 @@ def analyse_memory(ip, start_time):
     except Exception as e:
         app_logger.error(e)
         return {"error": f"{e}"}
-
 
 
 def analyse_disk(ip, start_time):
@@ -131,27 +130,27 @@ def analyse_disk(ip, start_time):
                 analyse_data.get(tele_one)
                 tmp = analyse.get(tele_one)
                 if analyse_data.get(tele_one):
-                    if tmp.get("matching_rule") == "大于":
-                        if float(analyse_data.get(tele_one)) > float(tmp.get("comparison_value")):
+                    if tmp.get("对比规则") == "大于":
+                        if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
                             value.update({f"{device_name}": analyse_data.get(tele_one)})
-                    elif tmp.get("matching_rule") == "大于等于":
-                        if float(analyse_data.get(tele_one)) >= float(tmp.get("comparison_value")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                    elif tmp.get("matching_rule") == "小于":
-                        if float(analyse_data.get(tele_one)) < float(tmp.get("comparison_value")):
+                    elif tmp.get("对比规则") == "大于等于":
+                        if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
                             value.update({f"{device_name}": analyse_data.get(tele_one)})
 
-                    elif tmp.get("matching_rule") == "小于等于":
-                        if float(analyse_data.get(tele_one)) <= float(tmp.get("comparison_value")):
+                    elif tmp.get("对比规则") == "小于":
+                        if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
                             value.update({f"{device_name}": analyse_data.get(tele_one)})
 
-                    elif tmp.get("matching_rule") == "等于":
-                        if float(analyse_data.get(tele_one)) == float(tmp.get("comparison_value")):
+                    elif tmp.get("对比规则") == "小于等于":
+                        if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
                             value.update({f"{device_name}": analyse_data.get(tele_one)})
 
-                    elif tmp.get("matching_rule") == "不等于":
-                        if float(analyse_data.get(tele_one)) != float(tmp.get("comparison_value")):
+                    elif tmp.get("对比规则") == "等于":
+                        if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
+                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+
+                    elif tmp.get("对比规则") == "不等于":
+                        if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
                             value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     else:
@@ -163,7 +162,6 @@ def analyse_disk(ip, start_time):
     except Exception as e:
         app_logger.error(e)
         return {"error": f"{e}"}
-
 
 
 def analyse_network(ip, start_time):
@@ -185,27 +183,27 @@ def analyse_network(ip, start_time):
                 analyse_data.get(tele_one)
                 tmp = analyse.get(tele_one)
                 if analyse_data.get(tele_one):
-                    if tmp.get("matching_rule") == "大于":
-                        if float(analyse_data.get(tele_one)) > float(tmp.get("comparison_value")):
+                    if tmp.get("对比规则") == "大于":
+                        if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
                             value.update({f"{device_name}": analyse_data.get(tele_one)})
-                    elif tmp.get("matching_rule") == "大于等于":
-                        if float(analyse_data.get(tele_one)) >= float(tmp.get("comparison_value")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                    elif tmp.get("matching_rule") == "小于":
-                        if float(analyse_data.get(tele_one)) < float(tmp.get("comparison_value")):
+                    elif tmp.get("对比规则") == "大于等于":
+                        if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
                             value.update({f"{device_name}": analyse_data.get(tele_one)})
 
-                    elif tmp.get("matching_rule") == "小于等于":
-                        if float(analyse_data.get(tele_one)) <= float(tmp.get("comparison_value")):
+                    elif tmp.get("对比规则") == "小于":
+                        if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
                             value.update({f"{device_name}": analyse_data.get(tele_one)})
 
-                    elif tmp.get("matching_rule") == "等于":
-                        if float(analyse_data.get(tele_one)) == float(tmp.get("comparison_value")):
+                    elif tmp.get("对比规则") == "小于等于":
+                        if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
                             value.update({f"{device_name}": analyse_data.get(tele_one)})
 
-                    elif tmp.get("matching_rule") == "不等于":
-                        if float(analyse_data.get(tele_one)) != float(tmp.get("comparison_value")):
+                    elif tmp.get("对比规则") == "等于":
+                        if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
+                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+
+                    elif tmp.get("对比规则") == "不等于":
+                        if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
                             value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     else:
@@ -219,12 +217,11 @@ def analyse_network(ip, start_time):
         return {"error": f"{e}"}
 
 
-
 def analyse_os(ip, start_time):
     """
 
-    :param ip:
-    :param start_time:
+    :param ip: 10.10.43.31
+    :param start_time: "2024-03-14 09:40:28"
     :return:
     """
     try:
@@ -236,28 +233,28 @@ def analyse_os(ip, start_time):
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
             if (tmp):
-                if tmp.get("matching_rule") == "大于":
-                    if float(analyse_data.get(tele_one)) > float(tmp.get("comparison_value")):
+                if tmp.get("对比规则") == "大于":
+                    if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "大于等于":
-                    if float(analyse_data.get(tele_one)) >= float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "大于等于":
+                    if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "小于":
-                    if float(analyse_data.get(tele_one)) < float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "小于":
+                    if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "小于等于":
-                    if float(analyse_data.get(tele_one)) <= float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "小于等于":
+                    if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "等于":
-                    if float(analyse_data.get(tele_one)) == float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "等于":
+                    if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("matching_rule") == "不等于":
-                    if float(analyse_data.get(tele_one)) != float(tmp.get("comparison_value")):
+                elif tmp.get("对比规则") == "不等于":
+                    if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
                         tmp.update({'value': analyse_data.get(tele_one)})
                         return_result.append(tmp)
                 else:
@@ -269,13 +266,18 @@ def analyse_os(ip, start_time):
         return {"error": f"{e}"}
 
 
-
 def analyse_all(ip, start_time):
     """
-
-    :param ip:
-    :param start_time:
-    :return:
+    分析所以的指标
+    :param ip: 10.10.43.31
+    :param start_time: "2024-03-14 09:40:28"
+    :return:{
+  "node": "10.10.43.31",
+  "result": "{'CPU': [{'模块': 'CPU', '分类': 'CPU利用率', '指标': 'usage_user', '指标描述': 'CPU 在用户态空间运行的时间比例', '对比值': '80', '对比规则': '小于等于', '优化建议': '分析TOP%user的进程', 'value': 0.81}],
+        '内存': [{'模块': '内存', '分类': '分页统计', '指标': 'pgfault', '指标描述': '每秒钟系统产生的缺页数即主缺页与次缺页之和(maior + minor)', '对比值': '10000', '对比规则': '大于等于', '优化建议': '1.建议增大Page Size(65536B)\\r\\n2.建议开启大页内存或透明大页', 'value': 24673895983.0}]]}",
+  "runtimes": "11",
+  "task_name": "test12"
+}
     """
     try:
         cpu_analyse_info = analyse_cpu(ip, start_time)
@@ -294,3 +296,11 @@ def analyse_all(ip, start_time):
         app_logger.error(e)
         return {"error": f"{e}"}
 
+
+def read_optimization_measure(metric_name):
+    """
+    根据指标获取优化措施
+    :param metric_name: usage_user
+    :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+    """
+    return read_optimization_measure_db(metric_name)

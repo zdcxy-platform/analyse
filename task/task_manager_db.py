@@ -173,7 +173,7 @@ def task_select_db(task_name):
         return_result = {
             'task_name': results[0],
             'task_description': results[1],
-            'duration': results[2],
+            # 'duration': results[2],
             'node': results[3],
         }
         return return_result
@@ -203,7 +203,7 @@ def task_history_select_db(task_name):
                                charset="utf8mb4")
         cursor = conn.cursor()
         sql = f"""SELECT `task_name`, `task_description`, `creator`,`create_time`, `start_time`,
-                                `duration`, `node`, `runtimes` from `tasks_history` WHERE task_name = (%s)
+                                `status`, `node`, `runtimes` from `tasks_history` WHERE task_name = (%s)
                                 """
         cursor.execute(sql, (task_name,))
         results = cursor.fetchall()
@@ -218,9 +218,9 @@ def task_history_select_db(task_name):
                     "task_name": f"{result[0]}",
                     "task_description": f"{result[1]}",
                     "creator": f"{result[2]}",
-                    "create_time": f"{result[3]}",
+                    # "create_time": f"{result[3]}",
                     "start_time": f"{result[4]}",
-                    "duration": f"{result[5]}",
+                    "status": f"{result[5]}",
                     "node": f"{result[6]}",
                 })
             return return_results
@@ -258,7 +258,7 @@ def task_history_select_runtimes_db(task_name, runtimes):
                                 """
         cursor.execute(sql, (task_name, runtimes))
         result = cursor.fetchone()
-        print(result)
+        # print(result)
         app_logger.debug(result)
         cursor.close()
         conn.close()
@@ -269,7 +269,7 @@ def task_history_select_runtimes_db(task_name, runtimes):
                 "task_description": f"{result[1]}",
                 "create_time": f"{result[2]}",
                 "start_time": f"{result[3]}",
-                "duration": f"{result[4]}",
+                # "duration": f"{result[4]}",
                 "node": f"{result[5]}",
             }
         else:
@@ -363,6 +363,39 @@ def task_select_all_db():
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
 
+
+def task_select_all_name_db():
+    """
+    查询所有任务信息
+    :return: 成功返回任务信息，失败返回错误信息{'error': 'error'}
+    """
+
+    try:
+        app_logger.debug(f"查询所有任务名")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+        cursor = conn.cursor()
+        sql = f"""SELECT `task_name` from `tasks`"""
+        cursor.execute(sql)
+        results = cursor.fetchall()
+        app_logger.debug(results)
+        cursor.close()
+        conn.close()
+        tmp = []
+        for jmx_list in results:
+            tmp.append(f"{jmx_list[0]}")
+        return tmp
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return {"error": f"{e}"}
 
 def task_update_db(data):
     """
@@ -475,6 +508,42 @@ def task_get_status(task_name):
                 """
         app_logger.debug(sql)
         cursor.execute(sql, (task_name,))
+        results = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        app_logger.debug(results)
+        return {"success": results[0]}
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+def task_get_history_status(task_name, runtimes):
+    """
+    获取数据库中任务任务的状态
+    :param task_name: 任务名
+    :return: 成功返回任务信息，失败返回错误信息{'error': 'error'}
+    """
+
+    try:
+        app_logger.debug(f"获取任务{task_name}状态")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+
+        # 更新数据
+        cursor = conn.cursor()
+        sql = f""" SELECT `status` FROM `tasks_history` 
+                where `task_name` = (%s) AND `runtimes` = (%s)
+                """
+        app_logger.debug(sql)
+        cursor.execute(sql, (task_name,runtimes))
         results = cursor.fetchone()
         cursor.close()
         conn.close()
@@ -808,7 +877,7 @@ def result_select_db(task_name, runtimes, node):
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
         cursor = conn.cursor()
-        sql = f"SELECT `result`,`task_description`, `duration`,`node` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
+        sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
         cursor.execute(sql, (task_name, runtimes, node))
         results = cursor.fetchone()
         app_logger.debug(results)

@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from flask_siwadoc_jm import SiwaDoc
 from task.logmanage import *
 from task.task_manager import *
+from analyse.analyse_manager import read_optimization_measure
 
 app = Flask(__name__, template_folder=f'{get_app_path()}/templates', static_folder=f'{get_app_path()}/static')
 
@@ -14,8 +15,8 @@ app.config['SIWA_PASSWORD'] = "root"
 
 @app.route("/")
 @siwa.doc(tags=["task"], group="task")
-def url_a():
-    return {"success": "success"}
+def url_analyse():
+    return "analyse"
 
 
 class Task(BaseModel):
@@ -30,8 +31,11 @@ class Task(BaseModel):
 def url_task_create():
     data = request.get_json()
     return_result = create_task(data)
-    if "error" in return_result:
-        return return_result, 400
+    if isinstance(return_result, dict):
+        if return_result.get("error"):
+            return return_result, 400
+        else:
+            return return_result
     else:
         return return_result
 
@@ -40,19 +44,31 @@ def url_task_create():
 @siwa.doc(tags=["task"], group="task")
 def url_task_delete(name):
     return_result = delete_task(name)
-    if "error" in return_result:
-        return return_result, 400
+    if isinstance(return_result, dict):
+        if return_result.get("error"):
+            return return_result, 400
+        else:
+            return return_result
     else:
         return return_result
 
 
-@app.route("/task/edit/<name>", methods=['POST'])
-@siwa.doc(body=Task, tags=["task"], group="task")
-def url_task_edit(name):
+class TaskEdit(BaseModel):
+    task_name = "test"
+    task_description = "test describe"
+    node = "192.168.1.1, 192.168.1.2"
+
+
+@app.route("/task/edit", methods=['POST'])
+@siwa.doc(body=TaskEdit, tags=["task"], group="task")
+def url_task_edit():
     data = request.get_json()
     return_result = update_task(data)
-    if "error" in return_result:
-        return return_result, 400
+    if isinstance(return_result, dict):
+        if return_result.get("error"):
+            return return_result, 400
+        else:
+            return return_result
     else:
         return return_result
 
@@ -61,7 +77,7 @@ def url_task_edit(name):
 @siwa.doc(tags=["task"], group="task")
 def url_task_select(name):
     return_result = select_task(name)
-    if "error" in return_result:
+    if return_result.get("error"):
         return return_result, 400
     else:
         return return_result
@@ -71,8 +87,11 @@ def url_task_select(name):
 @siwa.doc(tags=["task"], group="task")
 def url_task_list():
     return_result = select_task_all()
-    if "error" in return_result:
-        return return_result
+    if isinstance(return_result, dict):
+        if return_result.get("error"):
+            return return_result, 400
+        else:
+            return return_result
     else:
         return return_result
 
@@ -81,8 +100,11 @@ def url_task_list():
 @siwa.doc(tags=["task"], group="task")
 def url_task_exec(name):
     return_result = exec_task(name)
-    if "error" in return_result:
-        return return_result, 400
+    if isinstance(return_result, dict):
+        if return_result.get("error"):
+            return return_result, 400
+        else:
+            return return_result
     else:
         return return_result
 
@@ -91,8 +113,11 @@ def url_task_exec(name):
 @siwa.doc(tags=["task"], group="task")
 def url_task_history(name):
     return_result = select_task_history(name)
-    if "error" in return_result:
-        return return_result, 400
+    if isinstance(return_result, dict):
+        if return_result.get("error"):
+            return return_result, 400
+        else:
+            return return_result
     else:
         return return_result
 
@@ -101,8 +126,11 @@ def url_task_history(name):
 @siwa.doc(tags=["task"], group="task")
 def url_task_history_number(name, number):
     return_result = select_task_runtimes_history(name, number)
-    if "error" in return_result:
-        return return_result, 400
+    if isinstance(return_result, dict):
+        if return_result.get("error"):
+            return return_result, 400
+        else:
+            return return_result
     else:
         return return_result
 
@@ -111,8 +139,24 @@ def url_task_history_number(name, number):
 @siwa.doc(tags=["result"], group="result")
 def url_result_get(name, number, ip):
     return_result = result_select(name, number, ip)
-    if "error" in return_result:
-        return return_result, 400
+    if isinstance(return_result, dict):
+        if return_result.get("error"):
+            return return_result, 400
+        else:
+            return return_result
+    else:
+        return return_result
+
+
+@app.route("/result/<name>", methods=['GET'])
+@siwa.doc(tags=["result"], group="result")
+def url_read_optimization_measure(name):
+    return_result = read_optimization_measure(name)
+    if isinstance(return_result, dict):
+        if return_result.get("error"):
+            return return_result, 400
+        else:
+            return return_result
     else:
         return return_result
 

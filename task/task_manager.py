@@ -20,6 +20,9 @@ def create_task(data):
     try:
         app_logger.info(f"创建任务")
         task_name = data.get('task_name')
+        all_name = task_select_all_name_db()
+        if task_name in all_name:
+            return {"error": f"任务{task_name}已存在"}
         if str_num(task_name):
             pass
         else:
@@ -42,6 +45,9 @@ def select_task(task_name):
     """
     try:
         app_logger.info(f"查询任务")
+        all_name = task_select_all_name_db()
+        if task_name not in all_name:
+            return {"error": f"任务{task_name}不存在"}
         if str_num(task_name):
             pass
         else:
@@ -64,6 +70,9 @@ def select_task_history(task_name):
     """
     try:
         app_logger.info(f"查询任务")
+        all_name = task_select_all_name_db()
+        if task_name not in all_name:
+            return {"error": f"任务{task_name}不存在"}
         if str_num(task_name):
             pass
         else:
@@ -79,11 +88,15 @@ def select_task_history(task_name):
 def select_task_runtimes_history(task_name, runtimes):
     """
 
+    :param runtimes:
     :param task_name:
     :return:
     """
     try:
         app_logger.info(f"查询任务")
+        all_name = task_select_all_name_db()
+        if task_name not in all_name:
+            return {"error": f"任务{task_name}不存在"}
         if str_num(task_name):
             pass
         else:
@@ -104,6 +117,9 @@ def select_task_runtimes(task_name):
     """
     try:
         app_logger.info(f"查询任务")
+        all_name = task_select_all_name_db()
+        if task_name not in all_name:
+            return {"error": f"任务{task_name}不存在"}
         if str_num(task_name):
             pass
         else:
@@ -151,6 +167,12 @@ def update_task(data):
     try:
         app_logger.info(f"更新任务")
         task_name = data.get('task_name')
+        all_name = task_select_all_name_db()
+        if task_name not in all_name:
+            return {"error": f"任务{task_name}不存在"}
+        status = task_get_status(task_name)
+        if status == 'running':
+            return {"error": "任务运行中"}
         if str_num(task_name):
             pass
         else:
@@ -173,6 +195,13 @@ def delete_task(task_name):
     """
     try:
         app_logger.info(f"删除任务")
+        all_name = task_select_all_name_db()
+        if task_name not in all_name:
+            return {"error": f"任务{task_name}不存在"}
+        status = task_get_status(task_name)
+        if status == 'running':
+            return {"error": "任务运行中"}
+
         if str_num(task_name):
             pass
         else:
@@ -195,8 +224,8 @@ def result_insert(task_name, runtimes, start_time, node_list):
     :param node_list:
     :return:
     """
-    print(start_time)
-    print(type(start_time))
+    # print(start_time)
+    # print(type(start_time))
     try:
         time.sleep(30)
         for node in node_list:
@@ -224,18 +253,25 @@ def exec_task(task_name):
     """
     try:
         app_logger.info(f"执行任务{task_name}")
+        all_name = task_select_all_name_db()
+        if task_name not in all_name:
+            return {"error": f"任务{task_name}不存在"}
         if str_num(task_name):
             pass
         else:
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+
+        status = task_get_status(task_name)
+        if status == 'running':
+            return {"error": "任务运行中"}
 
         node_all = task_get_node(task_name)
         node_list = node_all.split(",")
         # 更新运行时间和运行次数
         task_update_start_time(task_name)
         start_time = task_get_start_time(task_name)
-        print(start_time)
-        print(type(start_time))
+        # # print(start_time)
+        # # print(type(start_time))
         task_update_runtimes(task_name)
         runtimes = task_get_runtimes(task_name)
         error_node = []
@@ -247,6 +283,7 @@ def exec_task(task_name):
             else:
                 app_logger.error(response.json())
                 error_node.append(node)
+        app_logger.error(error_node)
 
         task_history_insert_db(task_name)
         task_update_status(task_name=task_name, status=f"running")
@@ -268,6 +305,12 @@ def result_select(task_name, runtimes, node):
     :return:
     """
     try:
+        all_name = task_select_all_name_db()
+        if task_name not in all_name:
+            return {"error": f"任务{task_name}不存在"}
+        status = task_get_history_status(task_name, runtimes)
+        if status == 'running':
+            return {"error": "任务运行中"}
         return_result = result_select_db(task_name, runtimes, node)
         return return_result
     except Exception as e:
