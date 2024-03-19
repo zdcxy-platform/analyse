@@ -227,6 +227,13 @@ def result_insert(task_name, runtimes, start_time, node_list):
     # print(start_time)
     # print(type(start_time))
     try:
+        for node in node_list:
+            data = {
+                'task_name': task_name,
+                'runtimes': runtimes,
+                'node': node,
+            }
+            perf_run(data)
         time.sleep(30)
         for node in node_list:
             result_tmp = analyse_all(node, start_time)
@@ -237,6 +244,7 @@ def result_insert(task_name, runtimes, start_time, node_list):
                 'result': result_tmp
             }
             result_insert_db(data)
+            perf_insert_db(data)
         task_update_status(task_name=task_name, status=f"completed")
         return {"success": "success"}
     except Exception as e:
@@ -312,6 +320,30 @@ def result_select(task_name, runtimes, node):
         if status == 'running':
             return {"error": "任务运行中"}
         return_result = result_select_db(task_name, runtimes, node)
+        perf_result = perf_select_db(task_name, runtimes, node)
+        return_result['result']['perf'] = (perf_result)
+        return return_result
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+def perf_select(task_name, runtimes, node):
+    """
+
+    :param task_name:
+    :param runtimes:
+    :param node:
+    :return:
+    """
+    try:
+        all_name = task_select_all_name_db()
+        if task_name not in all_name:
+            return {"error": f"任务{task_name}不存在"}
+        status = task_get_history_status(task_name, runtimes)
+        if status == 'running':
+            return {"error": "任务运行中"}
+        return_result = perf_select_db(task_name, runtimes, node)
         return return_result
     except Exception as e:
         app_logger.error(e)

@@ -1,5 +1,7 @@
-import pymysql
+import json
 
+import pymysql
+import requests
 from task.logmanage import setup_logger, read_db_config
 
 app_logger = setup_logger("task_manager_db", "./logs/app.log")
@@ -397,6 +399,7 @@ def task_select_all_name_db():
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
 
+
 def task_update_db(data):
     """
     更新任务信息
@@ -519,6 +522,7 @@ def task_get_status(task_name):
         app_logger.error(e)
         return {"error": f"{e}"}
 
+
 def task_get_history_status(task_name, runtimes):
     """
     获取数据库中任务任务的状态
@@ -543,7 +547,7 @@ def task_get_history_status(task_name, runtimes):
                 where `task_name` = (%s) AND `runtimes` = (%s)
                 """
         app_logger.debug(sql)
-        cursor.execute(sql, (task_name,runtimes))
+        cursor.execute(sql, (task_name, runtimes))
         results = cursor.fetchone()
         cursor.close()
         conn.close()
@@ -883,12 +887,126 @@ def result_select_db(task_name, runtimes, node):
         app_logger.debug(results)
         cursor.close()
         conn.close()
+        result = results[0]
+        print(type(result))
         return_result = {
             'task_name': task_name,
             'runtimes': runtimes,
             'node': node,
-            'result': results[0],
+            'result': json.loads(result.replace("'", "\"")),
         }
+        return return_result
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return {"error": f"{e}"}
+
+
+def perf_run(data):
+    """
+    插入任务信息
+    :param data: 任务信息
+    :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
+    """
+
+    try:
+        url = f"http://{data.get('node')}:8000/analyse/perf/{data.get('task_name')}/{data.get('runtimes')}"
+        response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+        result = response.json()
+        app_logger.debug(result)
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+    return {"success": "success"}
+
+
+def perf_insert_db(data):
+    """
+    插入任务信息
+    :param data: 任务信息
+    :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
+    """
+
+    try:
+        app_logger.debug(f"任务信息插入数据库：{data}")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+
+        # 建表
+        cursor = conn.cursor()
+        sql = f"""CREATE TABLE  IF NOT EXISTS  perf (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        task_name VARCHAR(255),
+                        runtimes VARCHAR(255),
+                        node VARCHAR(255),
+                        result TEXT
+                    );"""
+        cursor.execute(sql)
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return {"error": f"{e}"}
+    # 插入数据
+    try:
+        url = f"http://{data.get('node')}:8000/analyse/top10/{data.get('task_name')}/{data.get('runtimes')}"
+        response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+        result = response.json()
+        cursor = conn.cursor()
+
+        sql = f"""INSERT INTO `perf` (`task_name`,`runtimes`, `node`, `result`)
+                VALUES ( (%s), (%s), (%s),  (%s))"""
+        cursor.execute(sql, (
+            data.get("task_name"), f"{data.get('runtimes')}", data.get("node"), f"{result}"))
+        conn.commit()
+        cursor.close()
+    except Exception as e:
+        conn.rollback()
+        # 确认关闭连接
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        app_logger.error(data)
+        return {"error": f"{e}"}
+    conn.close()
+    return {"success": "success"}
+
+
+def perf_select_db(task_name, runtimes, node):
+    """
+
+    :param task_name:
+    :param runtimes:
+    :param node:
+    :return:
+    """
+
+    try:
+        app_logger.debug(f"查询{task_name}任务信息")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+        cursor = conn.cursor()
+        sql = f"SELECT `result` from `perf` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
+        cursor.execute(sql, (task_name, runtimes, node))
+        results = cursor.fetchone()
+        app_logger.debug(results)
+        cursor.close()
+        conn.close()
+        result = results[0]
+        return_result = json.loads(result.replace("'", "\""))
         return return_result
     except Exception as e:
         if 'conn' in locals():
