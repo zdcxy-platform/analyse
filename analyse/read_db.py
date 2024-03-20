@@ -33,7 +33,6 @@ def read_analyse_db(module):
         cursor.close()
         conn.close()
         results_data = {}
-        print(results)
         for result in results:
             results_data[f'{result[2]}'] = {
                 "模块": f"{result[0]}",

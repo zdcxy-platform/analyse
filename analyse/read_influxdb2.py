@@ -125,18 +125,37 @@ def memory_influxdb2(ip, start_time):
             query = f"""
                 from(bucket: "{bucket}")
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                      |> filter(fn: (r) => r["_measurement"] == "swap" or r["_measurement"] == "kernel_vmstat" or r["_measurement"] == "swap100" or r["_measurement"] == "mem" or r["_measurement"] == "context")
+                      |> filter(fn: (r) => r["_measurement"] == "context" or r["_measurement"] == "kernel_vmstat")
                       |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> derivative(unit: 1s, nonNegative: false)
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
                             """
+            print(query)
             return_result = {}
             tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
             for table in tables:
                 for record in table.records:
+                    print(record)
+                    return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
+
+            query2 = f"""
+                            from(bucket: "{bucket}")
+                              |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                                  |> filter(fn: (r) => r["_measurement"] == "swap" or r["_measurement"] == "swap100" or r["_measurement"] == "mem")
+                                  |> filter(fn: (r) => r["IP"] == "{ip}")
+                                  |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
+                                  |> yield(name: "mean")
+                                        """
+            tables2 = client.query_api().query(org=influxdb_conf.get('orange'), query=query2)
+            for table in tables2:
+
+                for record in table.records:
+
                     return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
             # 关闭连接
             client.close()
+        print(return_result)
         return return_result
     except Exception as e:
         app_logger.error(e)
