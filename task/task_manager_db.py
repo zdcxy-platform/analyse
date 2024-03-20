@@ -889,6 +889,7 @@ def result_select_db(task_name, runtimes, node):
         conn.close()
         result = results[0]
         print(type(result))
+        print(result)
         return_result = {
             'task_name': task_name,
             'runtimes': runtimes,
@@ -1006,6 +1007,8 @@ def perf_select_db(task_name, runtimes, node):
         cursor.close()
         conn.close()
         result = results[0]
+        print("222222222222")
+        print(result)
         return_result = json.loads(result.replace("'", "\""))
         return return_result
     except Exception as e:

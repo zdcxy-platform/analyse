@@ -313,14 +313,19 @@ def result_select(task_name, runtimes, node):
     :return:
     """
     try:
+        app_logger.debug("result_select")
         all_name = task_select_all_name_db()
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
         status = task_get_history_status(task_name, runtimes)
         if status == 'running':
             return {"error": "任务运行中"}
+        print("3333333")
         return_result = result_select_db(task_name, runtimes, node)
+        print("3333333")
         perf_result = perf_select_db(task_name, runtimes, node)
+        perf_result("111111111111")
+        print(perf_result)
         return_result['result']['perf'] = (perf_result)
         return return_result
     except Exception as e:
