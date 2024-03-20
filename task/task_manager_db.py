@@ -553,7 +553,10 @@ def task_get_history_status(task_name, runtimes):
         cursor.close()
         conn.close()
         app_logger.debug(results)
-        return {"success": results[0]}
+        if results:
+            return {"success": results[0]}
+        else:
+            return {"error": f"未查到任务{task_name}的第{runtimes}次执行"}
     except Exception as e:
         if 'conn' in locals():
             conn.close()
