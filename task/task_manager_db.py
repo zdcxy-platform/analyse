@@ -1,3 +1,4 @@
+import ast
 import json
 
 import pymysql
@@ -884,17 +885,17 @@ def result_select_db(task_name, runtimes, node):
         sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
         cursor.execute(sql, (task_name, runtimes, node))
         results = cursor.fetchone()
+
         app_logger.debug(results)
         cursor.close()
         conn.close()
         result = results[0]
-        print(type(result))
-        print(result)
         return_result = {
             'task_name': task_name,
             'runtimes': runtimes,
             'node': node,
-            'result': json.loads(result.replace("'", "\"")),
+            'result': ast.literal_eval(result)
+            # 'result': json.loads(result.replace("'", "\"")),
         }
         return return_result
     except Exception as e:
@@ -1007,9 +1008,8 @@ def perf_select_db(task_name, runtimes, node):
         cursor.close()
         conn.close()
         result = results[0]
-        print("222222222222")
-        print(result)
-        return_result = json.loads(result.replace("'", "\""))
+
+        return_result = ast.literal_eval(result)
         return return_result
     except Exception as e:
         if 'conn' in locals():

@@ -1,6 +1,6 @@
 from flask import Flask, request, render_template, send_file
 from pydantic import BaseModel
-
+from collections import OrderedDict
 from flask_siwadoc_jm import SiwaDoc
 from task.logmanage import *
 from task.task_manager import *
@@ -138,13 +138,18 @@ def url_task_history_number(name, number):
 @app.route("/result/<name>/<number>/<ip>", methods=['GET'])
 @siwa.doc(tags=["result"], group="result")
 def url_result_get(name, number, ip):
-    return_result = result_select(name, number, ip)
+    return_result1 = result_select(name, number, ip)
+
+    return_result = return_result1
+
     if isinstance(return_result, dict):
         if return_result.get("error"):
             return return_result, 400
         else:
+            return_result['result'] = f"{return_result1['result']}"
             return return_result
     else:
+        return_result['result'] = f"{return_result1['result']}"
         return return_result
 
 
