@@ -110,6 +110,12 @@ def analyse_memory(ip, start_time):
         app_logger.error(e)
         return {"error": f"{e}"}
 
+def convert_bytes(num):
+    num = float(num)
+    for unit in ['bytes/s', 'KB/s', 'MB/s', 'GB/s', 'TB/s']:
+        if num < 1024.0:
+            return f"{num:.2f} {unit}"
+        num/= 1024.0
 
 def analyse_disk(ip, start_time):
     """
@@ -129,34 +135,74 @@ def analyse_disk(ip, start_time):
                 analyse_data = analyse_data_all[f'{device_name}']
                 analyse_data.get(tele_one)
                 tmp = analyse.get(tele_one)
-                if analyse_data.get(tele_one):
+                # print(analyse_data.get(tele_one))
+                if analyse_data.get(tele_one) is None:
+                   pass
+                else:
+
                     if tmp.get("对比规则") == "大于":
                         if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+                                
+                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                value.update({f"{device_name}": analyse_data.get(tele_one)})
                     elif tmp.get("对比规则") == "大于等于":
+
                         if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+                                
+                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     elif tmp.get("对比规则") == "小于":
+
                         if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+                                
+                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     elif tmp.get("对比规则") == "小于等于":
+
                         if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+                                
+                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     elif tmp.get("对比规则") == "等于":
+
                         if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+                                
+                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     elif tmp.get("对比规则") == "不等于":
+
                         if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+                                
+                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     else:
-                        value.update({f"{device_name}": analyse_data.get(tele_one)})
-            tmp.update({'value': value})
-            return_result.append(tmp)
+
+                        if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+                            value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                        else:
+                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+            if value:
+                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+                    tmp["对比值"] = convert_bytes(tmp.get("对比值"))
+                tmp.update({'value': value})
+                return_result.append(tmp)
 
         return return_result
     except Exception as e:
@@ -171,50 +217,99 @@ def analyse_network(ip, start_time):
     :param start_time:
     :return:
     """
-    try:
+    # try:
+    if True:
         app_logger.debug(f"分析节点{ip}，时间为：{start_time}")
         analyse = read_analyse_db("网络")
+        # print(analyse)
         analyse_data_all = network_influxdb2(ip, start_time)
+        # print(analyse_data_all)
         return_result = []
         for tele_one in analyse:
+            conture = 0
             value = {}
             for device_name in analyse_data_all:
+                if device_name == "all":
+                    break
                 analyse_data = analyse_data_all[f'{device_name}']
-                analyse_data.get(tele_one)
-                tmp = analyse.get(tele_one)
-                if analyse_data.get(tele_one):
+
+                if (tele_one == "bytes_recv_1") | ((conture == 1) & (tele_one == "bytes_recv")):
+                    conture = 1
+                    tmp = analyse.get("bytes_recv_1")
+                    tele_one = "bytes_recv"
+                elif (tele_one == "bytes_sent_1") | ((conture == 1) & (tele_one == "bytes_sent")):
+                    conture = 1
+                    tmp = analyse.get("bytes_sent_1")
+                    tele_one = "bytes_sent"
+                else:
+                    tmp = analyse.get(tele_one)
+                if tmp:
+
                     if tmp.get("对比规则") == "大于":
+
                         if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                                
+                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                value.update({f"{device_name}": analyse_data.get(tele_one)})
                     elif tmp.get("对比规则") == "大于等于":
                         if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                                
+                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     elif tmp.get("对比规则") == "小于":
                         if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                                
+                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     elif tmp.get("对比规则") == "小于等于":
                         if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                                
+                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     elif tmp.get("对比规则") == "等于":
                         if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                                
+                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     elif tmp.get("对比规则") == "不等于":
                         if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                                
+                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     else:
-                        value.update({f"{device_name}": analyse_data.get(tele_one)})
-            tmp.update({'value': value})
-            return_result.append(tmp)
+                        if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                            
+                            value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                        else:
+                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+            if value:
+                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                    tmp["对比值"] = convert_bytes(tmp.get("对比值"))
+                tmp.update({'value': value})
+                return_result.append(tmp)
+
 
         return return_result
-    except Exception as e:
-        app_logger.error(e)
-        return {"error": f"{e}"}
+    # except Exception as e:
+    #     app_logger.error(e)
+    #     return {"error": f"{e}"}
 
 
 def analyse_os(ip, start_time):

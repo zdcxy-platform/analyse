@@ -169,6 +169,7 @@ def disk_influxdb2(ip, start_time):
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                       |> filter(fn: (r) => r["_measurement"] == "diskio" or r["_measurement"] == "io")
                       |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> derivative(unit: 1s, nonNegative: false)
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
                             """
@@ -177,14 +178,13 @@ def disk_influxdb2(ip, start_time):
             name = ""
             for table in tables:
                 for record in table.records:
-                    if name == record["name"]:
+                    # print(record)
+                    name = record["name"]
+                    if return_result.get(f"{name}"):
                         return_result[f"{name}"][f'{record.get_field()}'] = round(record.get_value(), 2)
                     else:
-
-                        name = record["name"]
-                        return_result[f"{name}"] = {}
+                        return_result[f"{name}"]={}
                         return_result[f"{name}"][f'{record.get_field()}'] = round(record.get_value(), 2)
-
             # 关闭连接
             client.close()
         return return_result
@@ -219,6 +219,7 @@ def network_influxdb2(ip, start_time):
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                       |> filter(fn: (r) => r["_measurement"] == "net")
                       |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> derivative(unit: 1s, nonNegative: true)
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
                             """
@@ -227,12 +228,12 @@ def network_influxdb2(ip, start_time):
             interface = ""
             for table in tables:
                 for record in table.records:
-                    if interface == record["interface"]:
+                    interface = record["interface"]
+                    if return_result.get(interface):
                         return_result[f"{interface}"][f'{record.get_field()}'] = round(record.get_value(), 2)
                     else:
-
-                        interface = record["interface"]
                         return_result[f"{interface}"] = {}
+                        return_result[f"{interface}"][f'{record.get_field()}'] = round(record.get_value(), 2)
 
             # 关闭连接
             client.close()

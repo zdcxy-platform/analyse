@@ -175,7 +175,7 @@ def task_select_db(task_name):
         conn.close()
         return_result = {
             'task_name': results[0],
-            'task_description': results[1],
+            # 'task_description': results[1],
             # 'duration': results[2],
             'node': results[3],
         }
@@ -219,7 +219,7 @@ def task_history_select_db(task_name):
                 return_results.append({
                     "runtimes": f"{result[7]}",
                     "task_name": f"{result[0]}",
-                    "task_description": f"{result[1]}",
+                    # "task_description": f"{result[1]}",
                     "creator": f"{result[2]}",
                     # "create_time": f"{result[3]}",
                     "start_time": f"{result[4]}",
@@ -269,7 +269,7 @@ def task_history_select_runtimes_db(task_name, runtimes):
             results_data = {
                 "runtimes": f"{result[6]}",
                 "task_name": f"{result[0]}",
-                "task_description": f"{result[1]}",
+                # "task_description": f"{result[1]}",
                 "create_time": f"{result[2]}",
                 "start_time": f"{result[3]}",
                 # "duration": f"{result[4]}",
@@ -352,7 +352,7 @@ def task_select_all_db():
             tmp.append({
                 'id': f"{jmx_list[0]}",
                 'task_name': f"{jmx_list[1]}",
-                'task_description': f"{jmx_list[2]}",
+                # 'task_description': f"{jmx_list[2]}",
                 'creator': f"{jmx_list[3]}",
                 'create_time': f"{jmx_list[4]}",
                 'duration': f"{jmx_list[5]}",

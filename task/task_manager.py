@@ -234,7 +234,7 @@ def result_insert(task_name, runtimes, start_time, node_list):
                 'node': node,
             }
             perf_run(data)
-        time.sleep(30)
+        time.sleep(300)
         for node in node_list:
             result_tmp = analyse_all(node, start_time)
             data = {

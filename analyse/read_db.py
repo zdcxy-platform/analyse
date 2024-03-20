@@ -33,6 +33,7 @@ def read_analyse_db(module):
         cursor.close()
         conn.close()
         results_data = {}
+        print(results)
         for result in results:
             results_data[f'{result[2]}'] = {
                 "模块": f"{result[0]}",
@@ -72,7 +73,7 @@ def read_optimization_measure_db(metric_name):
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
         cursor = conn.cursor()
-        sql = f"""SELECT `optimization_measure`
+        sql = f"""SELECT `optimization_measure`,`optimization_suggestion`
                     from `metrics`
                     WHERE `metric_name` = (%s)
                                 """
@@ -81,7 +82,10 @@ def read_optimization_measure_db(metric_name):
         app_logger.debug(result)
         cursor.close()
         conn.close()
-        results_data = {"优化措施": f"{result[0]}"}
+        results_data = {
+            "优化建议": f"{result[1]}",
+            "优化措施": f"{result[0]}"
+        }
 
         return results_data
 
