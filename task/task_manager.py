@@ -171,7 +171,7 @@ def update_task(data):
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
         status = task_get_status(task_name)
-        if status == 'running':
+        if status.get("success") == 'running':
             return {"error": "任务运行中"}
         if str_num(task_name):
             pass
@@ -199,7 +199,7 @@ def delete_task(task_name):
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
         status = task_get_status(task_name)
-        if status == 'running':
+        if status.get("success") == 'running':
             return {"error": "任务运行中"}
 
         if str_num(task_name):
@@ -270,7 +270,7 @@ def exec_task(task_name):
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
 
         status = task_get_status(task_name)
-        if status == 'running':
+        if status.get("success") == 'running':
             return {"error": "任务运行中"}
 
         node_all = task_get_node(task_name)
@@ -318,7 +318,8 @@ def result_select(task_name, runtimes, node):
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
         status = task_get_history_status(task_name, runtimes)
-        if status == 'running':
+        print(status)
+        if status.get("success") == 'running':
             return {"error": "任务运行中"}
         return_result = result_select_db(task_name, runtimes, node)
         perf_result = perf_select_db(task_name, runtimes, node)
@@ -342,7 +343,7 @@ def perf_select(task_name, runtimes, node):
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
         status = task_get_history_status(task_name, runtimes)
-        if status == 'running':
+        if status.get("success") == 'running':
             return {"error": "任务运行中"}
         return_result = perf_select_db(task_name, runtimes, node)
         return return_result
