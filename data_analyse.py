@@ -1,3 +1,5 @@
+import io
+
 from flask import Flask, request, render_template, send_file
 from pydantic import BaseModel
 from collections import OrderedDict
@@ -21,7 +23,7 @@ def url_analyse():
 
 class Task(BaseModel):
     task_name = "test"
-    task_description = "test describe"
+    task_type = "system"
     creator = "admin"
     node = "192.168.1.1, 192.168.1.2"
 
@@ -138,19 +140,41 @@ def url_task_history_number(name, number):
 @app.route("/result/<name>/<number>/<ip>", methods=['GET'])
 @siwa.doc(tags=["result"], group="result")
 def url_result_get(name, number, ip):
-    return_result1 = result_select(name, number, ip)
+    task_type = task_get_type(name)
+    if task_type == "function":
+        path = f"{get_app_path()}/{name}/{number}/{ip}/out.svg"
+        with open(path, 'rb') as f:
+            svg = f.read()
 
-    return_result = return_result1
+        return send_file(io.BytesIO(svg),mimetype='image/svg+xml')
+    elif task_type == "system":
+        return_result1 = result_select(name, number, ip)
 
-    if isinstance(return_result, dict):
-        if return_result.get("error"):
-            return return_result, 400
+        return_result = return_result1
+
+        if isinstance(return_result, dict):
+            if return_result.get("error"):
+                return return_result, 400
+            else:
+                return_result['result'] = f"{return_result1['result']}"
+                return return_result
         else:
             return_result['result'] = f"{return_result1['result']}"
             return return_result
     else:
-        return_result['result'] = f"{return_result1['result']}"
-        return return_result
+        return_result1 = result_select(name, number, ip)
+
+        return_result = return_result1
+
+        if isinstance(return_result, dict):
+            if return_result.get("error"):
+                return return_result, 400
+            else:
+                return_result['result'] = f"{return_result1['result']}"
+                return return_result
+        else:
+            return_result['result'] = f"{return_result1['result']}"
+            return return_result
 
 
 @app.route("/result/<name>", methods=['GET'])

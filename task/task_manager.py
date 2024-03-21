@@ -7,6 +7,7 @@ from task.input import *
 from task.logmanage import *
 from task.task_manager_db import *
 from analyse.analyse_manager import analyse_all
+from analyse.perf_analyse import perf_analyse_svg, perf_save_data, perf_g_run
 
 app_logger = setup_logger("task_manager", "./logs/app.log")
 
@@ -257,6 +258,19 @@ def result_insert(task_name, runtimes, start_time, node_list):
         return {"error": f"{e}"}
 
 
+def result_analyse(data):
+    """
+    time.sleep(60)
+    :param data:
+    :return:
+    """
+    time.sleep(60)
+    perf_save_data(data)
+    perf_analyse_svg(data)
+    task_update_status(task_name=data.get("task_name"), status=f"completed")
+    return {"success": "success"}
+
+
 def exec_task(task_name):
     """
     执行任务
@@ -288,27 +302,69 @@ def exec_task(task_name):
         # # print(type(start_time))
         task_update_runtimes(task_name)
         runtimes = task_get_runtimes(task_name)
-        error_node = []
-        for node in node_list:
-            url = f"http://{node}:8000/analyse/start"
-            response = requests.get(url, timeout=10)
-            if response.status_code == 200:
-                app_logger.debug(response.json())
-            else:
-                app_logger.error(response.json())
-                error_node.append(node)
-        app_logger.error(error_node)
 
-        task_history_insert_db(task_name)
-        task_update_status(task_name=task_name, status=f"running")
-        thread = threading.Thread(target=result_insert, args=(task_name, runtimes, start_time, node_list))
-        thread.start()
-        return {"success": "success"}
+        task_type = task_get_type(task_name)
+
+        if task_type == "function":
+
+            for node in node_list:
+                data = {
+                    'task_name': task_name,
+                    'runtimes': runtimes,
+                    'node': node
+                }
+                perf_g_run(data)
+
+            for node in node_list:
+                data = {
+                    'task_name': task_name,
+                    'runtimes': runtimes,
+                    'node': node
+                }
+
+                thread = threading.Thread(target=result_analyse, args=(data,))
+                thread.start()
+            return {"success": "success"}
+        elif task_type == "system":
+            error_node = []
+            for node in node_list:
+                url = f"http://{node}:8000/analyse/start"
+                response = requests.get(url, timeout=10)
+                if response.status_code == 200:
+                    app_logger.debug(response.json())
+                else:
+                    app_logger.error(response.json())
+                    error_node.append(node)
+            app_logger.error(error_node)
+
+            task_history_insert_db(task_name)
+            task_update_status(task_name=task_name, status=f"running")
+            thread = threading.Thread(target=result_insert, args=(task_name, runtimes, start_time, node_list))
+            thread.start()
+            return {"success": "success"}
+        else:
+            error_node = []
+            for node in node_list:
+                url = f"http://{node}:8000/analyse/start"
+                response = requests.get(url, timeout=10)
+                if response.status_code == 200:
+                    app_logger.debug(response.json())
+                else:
+                    app_logger.error(response.json())
+                    error_node.append(node)
+            app_logger.error(error_node)
+
+            task_history_insert_db(task_name)
+            task_update_status(task_name=task_name, status=f"running")
+            thread = threading.Thread(target=result_insert, args=(task_name, runtimes, start_time, node_list))
+            thread.start()
+            return {"success": "success"}
     except Exception as e:
         app_logger.error(e)
         task_history_insert_db(task_name)
         task_update_status(task_name=task_name, status=f"error:{e}")
         return {"error": f"{e}"}
+
 
 def result_select(task_name, runtimes, node):
     """
