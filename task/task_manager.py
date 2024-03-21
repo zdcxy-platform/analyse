@@ -70,7 +70,7 @@ def select_task_history(task_name):
     :return:
     """
     try:
-        app_logger.info(f"查询任务")
+        app_logger.info(f"select_task_history")
         all_name = task_select_all_name_db()
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
@@ -94,7 +94,7 @@ def select_task_runtimes_history(task_name, runtimes):
     :return:
     """
     try:
-        app_logger.info(f"查询任务")
+        app_logger.info(f"select_task_runtimes_history")
         all_name = task_select_all_name_db()
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
@@ -117,7 +117,7 @@ def select_task_runtimes(task_name):
     :return:
     """
     try:
-        app_logger.info(f"查询任务")
+        app_logger.info(f"select_task_runtimes")
         all_name = task_select_all_name_db()
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
@@ -232,6 +232,7 @@ def result_insert(task_name, runtimes, start_time, node_list):
     # print(start_time)
     # print(type(start_time))
     try:
+        app_logger.info(f"result_insert")
         for node in node_list:
             data = {
                 'task_name': task_name,
@@ -264,6 +265,7 @@ def result_analyse(data):
     :param data:
     :return:
     """
+    app_logger.info(f"result_analyse")
     time.sleep(60)
     perf_save_data(data)
     perf_analyse_svg(data)
@@ -304,9 +306,10 @@ def exec_task(task_name):
         runtimes = task_get_runtimes(task_name)
 
         task_type = task_get_type(task_name)
-
+        print(task_type)
         if task_type == "function":
-
+            task_history_insert_db(task_name)
+            task_update_status(task_name=task_name, status=f"running")
             for node in node_list:
                 data = {
                     'task_name': task_name,
@@ -403,6 +406,7 @@ def perf_select(task_name, runtimes, node):
     :return:
     """
     try:
+        app_logger.info(f"perf_select")
         all_name = task_select_all_name_db()
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}

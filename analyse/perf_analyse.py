@@ -14,6 +14,7 @@ def perf_g_run(data):
     """
 
     try:
+        app_logger.debug("perf_g_run")
         url = f"http://{data.get('node')}:8000/analyse/perfg/{data.get('task_name')}/{data.get('runtimes')}"
         response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
         result = response.json()
@@ -31,6 +32,7 @@ def perf_save_data(data):
     :return:
     """
     try:
+        app_logger.debug("perf_save_data")
         path = f"{get_app_path()}/data/{data.get('task_name')}/{data.get('runtimes')}/{data.get('node')}/perf.data"
         os.makedirs(os.path.dirname(path), exist_ok=True)
         url = f"http://{data.get('node')}:8000/analyse/download/{data.get('task_name')}/{data.get('runtimes')}"
@@ -56,6 +58,7 @@ def perf_analyse_svg(data):
     :return:
     """
     try:
+        app_logger.debug("perf_analyse_svg")
         path = get_app_path()
         path2 = f"{path}/data/{data.get('task_name')}/{data.get('runtimes')/{data.get('node')}}"
         command = f"cd {path}/FlameGraph;perf script -i {path2}/perf.data | ./stackcollapse-perf.pl | ./flamegraph.pl > {path2}/out.svg"

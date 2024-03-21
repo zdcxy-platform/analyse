@@ -195,7 +195,7 @@ def task_history_select_db(task_name):
     """
 
     try:
-        app_logger.debug(f"查询{task_name}任务信息")
+        app_logger.debug(f"查询{task_name}任务历史信息")
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
@@ -245,7 +245,7 @@ def task_history_select_runtimes_db(task_name, runtimes):
     """
 
     try:
-        app_logger.debug(f"查询{task_name}任务信息")
+        app_logger.debug(f"查询{task_name}任务历史运行次数")
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
@@ -295,7 +295,7 @@ def task_select_runtimes_db(task_name):
     """
 
     try:
-        app_logger.debug(f"查询{task_name}任务信息")
+        app_logger.debug(f"查询{task_name}任务运行次数")
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
@@ -533,7 +533,7 @@ def task_get_history_status(task_name, runtimes):
     """
 
     try:
-        app_logger.debug(f"获取任务{task_name}状态")
+        app_logger.debug(f"获取任务{task_name}历史状态")
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
@@ -782,7 +782,7 @@ def task_get_type(task_name):
     """
 
     try:
-        app_logger.debug(f"获取任务{task_name}的运行节点")
+        app_logger.debug(f"获取任务{task_name}类型")
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
@@ -794,7 +794,7 @@ def task_get_type(task_name):
 
         # 更新数据
         cursor = conn.cursor()
-        sql = f""" SELECT `node` FROM `tasks` 
+        sql = f""" SELECT `task_type` FROM `tasks` 
                     where `task_name` = (%s)
                     """
         cursor.execute(sql, (task_name,))
@@ -854,7 +854,7 @@ def result_insert_db(data):
     """
 
     try:
-        app_logger.debug(f"任务信息插入数据库：{data}")
+        app_logger.debug(f"任务信息结果数据插入数据库：{data}")
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
@@ -911,7 +911,7 @@ def result_select_db(task_name, runtimes, node):
     """
 
     try:
-        app_logger.debug(f"查询{task_name}任务信息")
+        app_logger.debug(f"查询{task_name}任务结果信息")
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
@@ -952,6 +952,7 @@ def perf_run(data):
     """
 
     try:
+        app_logger.debug(f"运行perf")
         url = f"http://{data.get('node')}:8000/analyse/perf/{data.get('task_name')}/{data.get('runtimes')}"
         response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
         result = response.json()
@@ -970,7 +971,7 @@ def perf_insert_db(data):
     """
 
     try:
-        app_logger.debug(f"任务信息插入数据库：{data}")
+        app_logger.debug(f"perf数据插入数据库")
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
@@ -1031,7 +1032,7 @@ def perf_select_db(task_name, runtimes, node):
     """
 
     try:
-        app_logger.debug(f"查询{task_name}任务信息")
+        app_logger.debug(f"查询{task_name}perf数据")
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']

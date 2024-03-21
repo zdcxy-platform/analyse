@@ -3,7 +3,7 @@ from task.logmanage import setup_logger, read_db_config
 import pymysql
 from analyse.read_db import read_analyse_db, read_optimization_measure_db
 
-app_logger = setup_logger("analyse_cpu", "./logs/app.log")
+app_logger = setup_logger("analyse_manager", "./logs/app.log")
 
 
 def analyse_cpu(ip, start_time):
@@ -16,7 +16,7 @@ def analyse_cpu(ip, start_time):
     # print(start_time)
     # print(type(start_time))
     try:
-        app_logger.debug(f"分析节点{ip}，时间为：{start_time}")
+        app_logger.debug(f"分析节点{ip}CPU，时间为：{start_time}")
         analyse = read_analyse_db("CPU")
         cpu_info = cpu_influxdb2(ip, start_time)
         context_switches_info = context_switches_influxdb2(ip, start_time)
@@ -125,7 +125,7 @@ def analyse_memory(ip, start_time):
     # print(start_time)
     # print(type(start_time))
     try:
-        app_logger.debug(f"分析节点{ip}，时间为：{start_time}")
+        app_logger.debug(f"分析节点{ip}内存，时间为：{start_time}")
         analyse = read_analyse_db("内存")
         memory_info = memory_influxdb2(ip, start_time)
         analyse_data = memory_info
@@ -251,7 +251,7 @@ def analyse_disk(ip, start_time):
     :return:
     """
     try:
-        app_logger.debug(f"分析节点{ip}，时间为：{start_time}")
+        app_logger.debug(f"分析节点{ip}磁盘，时间为：{start_time}")
         analyse = read_analyse_db("存储")
         analyse_data_all = disk_influxdb2(ip, start_time)
         return_result = []
@@ -269,7 +269,7 @@ def analyse_disk(ip, start_time):
                     if tmp.get("对比规则") == "大于":
                         if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
                             if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                                
+
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
@@ -277,7 +277,7 @@ def analyse_disk(ip, start_time):
 
                         if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
                             if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                                
+
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
@@ -286,7 +286,7 @@ def analyse_disk(ip, start_time):
 
                         if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
                             if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                                
+
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
@@ -295,7 +295,7 @@ def analyse_disk(ip, start_time):
 
                         if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
                             if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                                
+
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
@@ -304,7 +304,7 @@ def analyse_disk(ip, start_time):
 
                         if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
                             if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                                
+
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
@@ -313,7 +313,7 @@ def analyse_disk(ip, start_time):
 
                         if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
                             if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                                
+
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
@@ -345,7 +345,7 @@ def analyse_network(ip, start_time):
     """
     # try:
     if True:
-        app_logger.debug(f"分析节点{ip}，时间为：{start_time}")
+        app_logger.debug(f"分析节点{ip}网络，时间为：{start_time}")
         analyse = read_analyse_db("网络")
         # print(analyse)
         analyse_data_all = network_influxdb2(ip, start_time)
@@ -375,14 +375,14 @@ def analyse_network(ip, start_time):
 
                         if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
                             if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                                
+
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
                     elif tmp.get("对比规则") == "大于等于":
                         if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
                             if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                                
+
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
@@ -390,7 +390,7 @@ def analyse_network(ip, start_time):
                     elif tmp.get("对比规则") == "小于":
                         if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
                             if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                                
+
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
@@ -398,7 +398,7 @@ def analyse_network(ip, start_time):
                     elif tmp.get("对比规则") == "小于等于":
                         if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
                             if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                                
+
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
@@ -406,7 +406,7 @@ def analyse_network(ip, start_time):
                     elif tmp.get("对比规则") == "等于":
                         if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
                             if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                                
+
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
@@ -414,14 +414,14 @@ def analyse_network(ip, start_time):
                     elif tmp.get("对比规则") == "不等于":
                         if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
                             if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                                
+
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
 
                     else:
                         if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                            
+
                             value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                         else:
                             value.update({f"{device_name}": analyse_data.get(tele_one)})
@@ -446,7 +446,7 @@ def analyse_os(ip, start_time):
     :return:
     """
     try:
-        app_logger.debug(f"分析节点{ip}，时间为：{start_time}")
+        app_logger.debug(f"分析节点{ip}系统配置，时间为：{start_time}")
         analyse = read_analyse_db("OS配置")
         os_info = os_influxdb2(ip, start_time)
         analyse_data = os_info
@@ -501,6 +501,7 @@ def analyse_all(ip, start_time):
 }
     """
     try:
+        app_logger.debug(f"分析节点{ip} all，时间为：{start_time}")
         cpu_analyse_info = analyse_cpu(ip, start_time)
         memory_analyse_info = analyse_memory(ip, start_time)
         disk_analyse_info = analyse_disk(ip, start_time)
@@ -524,4 +525,5 @@ def read_optimization_measure(metric_name):
     :param metric_name: usage_user
     :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
     """
+    app_logger.debug(f"读取metric_name对应的优化措施和建议")
     return read_optimization_measure_db(metric_name)

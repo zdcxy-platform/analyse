@@ -24,6 +24,7 @@ def cpu_influxdb2(ip, start_time):
     """
     # 获取influxdb2配置
     try:
+        app_logger.debug(f"cpu_influxdb2")
         influxdb_conf = read_influxdb2_config()
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
@@ -65,6 +66,7 @@ def context_switches_influxdb2(ip, start_time):
     :return:{'context_switches': 34814.35}
     """
     try:
+        app_logger.debug(f"context_switches_influxdb2")
         # 获取influxdb2配置
         influxdb_conf = read_influxdb2_config()
 
@@ -109,6 +111,7 @@ def memory_influxdb2(ip, start_time):
     :return:{'context_switches': 34814.35}
     """
     try:
+        app_logger.debug(f"memory_influxdb2")
         # 获取influxdb2配置
         influxdb_conf = read_influxdb2_config()
 
@@ -131,12 +134,12 @@ def memory_influxdb2(ip, start_time):
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
                             """
-            print(query)
+            # print(query)
             return_result = {}
             tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
             for table in tables:
                 for record in table.records:
-                    print(record)
+                    # print(record)
                     return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
 
             query2 = f"""
@@ -155,7 +158,7 @@ def memory_influxdb2(ip, start_time):
                     return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
             # 关闭连接
             client.close()
-        print(return_result)
+        # print(return_result)
         return return_result
     except Exception as e:
         app_logger.error(e)
@@ -170,6 +173,7 @@ def disk_influxdb2(ip, start_time):
     :return:{'context_switches': 34814.35}
     """
     try:
+        app_logger.debug(f"disk_influxdb2")
         # 获取influxdb2配置
         influxdb_conf = read_influxdb2_config()
 
@@ -220,6 +224,7 @@ def network_influxdb2(ip, start_time):
     :return:{'context_switches': 34814.35}
     """
     try:
+        app_logger.debug(f"network_influxdb2")
         # 获取influxdb2配置
         influxdb_conf = read_influxdb2_config()
 
@@ -270,6 +275,7 @@ def os_influxdb2(ip, start_time):
     :return:{'context_switches': 34814.35}
     """
     try:
+        app_logger.debug(f"os_influxdb2")
         # 获取influxdb2配置
         influxdb_conf = read_influxdb2_config()
 

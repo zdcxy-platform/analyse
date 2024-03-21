@@ -61,7 +61,7 @@ def read_optimization_measure_db(metric_name):
     """
 
     try:
-        app_logger.debug(f"read_analyse_db")
+        app_logger.debug(f"read_optimization_measure_db")
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
