@@ -265,13 +265,17 @@ def result_analyse(data):
     :param data:
     :return:
     """
-    app_logger.info(f"result_analyse")
-    time.sleep(60)
-    perf_save_data(data)
-    perf_analyse_svg(data)
-    task_update_status(task_name=data.get("task_name"), status=f"completed")
-    return {"success": "success"}
-
+    try:
+        app_logger.info(f"result_analyse")
+        time.sleep(60)
+        perf_save_data(data)
+        perf_analyse_svg(data)
+        task_update_status(task_name=data.get("task_name"), status=f"completed")
+        return {"success": "success"}
+    except Exception as e:
+        app_logger.error(e)
+        task_update_status(task_name=data.get("task_name"), status=f"error:{e}")
+        return {"error": f"{e}"}
 
 def exec_task(task_name):
     """

@@ -142,7 +142,7 @@ def url_task_history_number(name, number):
 def url_result_get(name, number, ip):
     task_type = task_get_type(name)
     if task_type == "function":
-        path = f"{get_app_path()}/{name}/{number}/{ip}/out.svg"
+        path = f"{get_app_path()}/data/{name}/{number}/{ip}/out.svg"
         with open(path, 'rb') as f:
             svg = f.read()
 
