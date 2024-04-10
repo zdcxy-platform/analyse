@@ -299,7 +299,8 @@ def exec_task(task_name):
         if status.get("success") == 'running':
             return {"error": "任务运行中"}
 
-        node_all = task_get_node(task_name)
+        node_all_tmp = task_get_node(task_name)
+        node_all = node_all_tmp.replace(' ', '')
         node_list = node_all.split(",")
         # 更新运行时间和运行次数
         task_update_start_time(task_name)

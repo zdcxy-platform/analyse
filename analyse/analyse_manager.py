@@ -1,7 +1,6 @@
-from analyse.read_influxdb2 import *
-from task.logmanage import setup_logger, read_db_config
-import pymysql
 from analyse.read_db import read_analyse_db, read_optimization_measure_db
+from analyse.read_influxdb2 import *
+from task.logmanage import setup_logger
 
 app_logger = setup_logger("analyse_manager", "./logs/app.log")
 
@@ -139,11 +138,16 @@ def analyse_memory(ip, start_time):
                         if value is None:
                             pass
                         else:
-                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent"):
+                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                    tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                    tmp.get('指标') == "swapused"):
 
                                 tmp.update({'value': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
 
+                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                                    tmp.get('指标') == "swpcad"):
+                                tmp.update({'value': convert_bytes(value)})
                             else:
                                 tmp.update({'value': value})
                             return_result.append(tmp)
@@ -153,11 +157,16 @@ def analyse_memory(ip, start_time):
                         if value is None:
                             pass
                         else:
-                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent"):
+                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                    tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                    tmp.get('指标') == "swapused"):
 
                                 tmp.update({'value': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
 
+                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                                    tmp.get('指标') == "swpcad"):
+                                tmp.update({'value': convert_bytes(value)})
                             else:
                                 tmp.update({'value': value})
                             return_result.append(tmp)
@@ -167,11 +176,16 @@ def analyse_memory(ip, start_time):
                         if value is None:
                             pass
                         else:
-                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent"):
+                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                    tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                    tmp.get('指标') == "swapused"):
 
                                 tmp.update({'value': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
 
+                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                                    tmp.get('指标') == "swpcad"):
+                                tmp.update({'value': convert_bytes(value)})
                             else:
                                 tmp.update({'value': value})
                             return_result.append(tmp)
@@ -181,11 +195,16 @@ def analyse_memory(ip, start_time):
                         if value is None:
                             pass
                         else:
-                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent"):
+                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                    tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                    tmp.get('指标') == "swapused"):
 
                                 tmp.update({'value': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
 
+                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                                    tmp.get('指标') == "swpcad"):
+                                tmp.update({'value': convert_bytes(value)})
                             else:
                                 tmp.update({'value': value})
                             return_result.append(tmp)
@@ -195,11 +214,16 @@ def analyse_memory(ip, start_time):
                         if value is None:
                             pass
                         else:
-                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent"):
+                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                    tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                    tmp.get('指标') == "swapused"):
 
                                 tmp.update({'value': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
 
+                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                                    tmp.get('指标') == "swpcad"):
+                                tmp.update({'value': convert_bytes(value)})
                             else:
                                 tmp.update({'value': value})
                             return_result.append(tmp)
@@ -209,11 +233,16 @@ def analyse_memory(ip, start_time):
                         if value is None:
                             pass
                         else:
-                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent"):
+                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                    tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                    tmp.get('指标') == "swapused"):
 
                                 tmp.update({'value': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
 
+                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                                    tmp.get('指标') == "swpcad"):
+                                tmp.update({'value': convert_bytes(value)})
                             else:
                                 tmp.update({'value': value})
                             return_result.append(tmp)
@@ -222,11 +251,15 @@ def analyse_memory(ip, start_time):
                     if value is None:
                         pass
                     else:
-                        if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") :
+                        if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                tmp.get('指标') == "swapused"):
 
                             tmp.update({'value': f"{value}%"})
                             tmp["对比值"] = f"{tmp.get('对比值')}%"
 
+                        elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (tmp.get('指标') == "swpcad"):
+                            tmp.update({'value': convert_bytes(value)})
                         else:
                             tmp.update({'value': value})
                         return_result.append(tmp)
@@ -236,12 +269,14 @@ def analyse_memory(ip, start_time):
         app_logger.error(e)
         return {"error": f"{e}"}
 
+
 def convert_bytes(num):
     num = float(num)
     for unit in ['bytes/s', 'KB/s', 'MB/s', 'GB/s', 'TB/s']:
         if num < 1024.0:
             return f"{num:.2f} {unit}"
-        num/= 1024.0
+        num /= 1024.0
+
 
 def analyse_disk(ip, start_time):
     """
@@ -263,7 +298,7 @@ def analyse_disk(ip, start_time):
                 tmp = analyse.get(tele_one)
                 # print(analyse_data.get(tele_one))
                 if analyse_data.get(tele_one) is None:
-                   pass
+                    pass
                 else:
 
                     if tmp.get("对比规则") == "大于":
@@ -430,7 +465,6 @@ def analyse_network(ip, start_time):
                     tmp["对比值"] = convert_bytes(tmp.get("对比值"))
                 tmp.update({'value': value})
                 return_result.append(tmp)
-
 
         return return_result
     # except Exception as e:
