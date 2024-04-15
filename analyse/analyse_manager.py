@@ -147,7 +147,7 @@ def analyse_memory(ip, start_time):
 
                             elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
                                     tmp.get('指标') == "swpcad"):
-                                tmp.update({'value': convert_bytes(value)})
+                                tmp.update({'value': convert_bytes2(value)})
                             else:
                                 tmp.update({'value': value})
                             return_result.append(tmp)
@@ -166,7 +166,7 @@ def analyse_memory(ip, start_time):
 
                             elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
                                     tmp.get('指标') == "swpcad"):
-                                tmp.update({'value': convert_bytes(value)})
+                                tmp.update({'value': convert_bytes2(value)})
                             else:
                                 tmp.update({'value': value})
                             return_result.append(tmp)
@@ -185,7 +185,7 @@ def analyse_memory(ip, start_time):
 
                             elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
                                     tmp.get('指标') == "swpcad"):
-                                tmp.update({'value': convert_bytes(value)})
+                                tmp.update({'value': convert_bytes2(value)})
                             else:
                                 tmp.update({'value': value})
                             return_result.append(tmp)
@@ -204,7 +204,7 @@ def analyse_memory(ip, start_time):
 
                             elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
                                     tmp.get('指标') == "swpcad"):
-                                tmp.update({'value': convert_bytes(value)})
+                                tmp.update({'value': convert_bytes2(value)})
                             else:
                                 tmp.update({'value': value})
                             return_result.append(tmp)
@@ -223,7 +223,7 @@ def analyse_memory(ip, start_time):
 
                             elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
                                     tmp.get('指标') == "swpcad"):
-                                tmp.update({'value': convert_bytes(value)})
+                                tmp.update({'value': convert_bytes2(value)})
                             else:
                                 tmp.update({'value': value})
                             return_result.append(tmp)
@@ -242,7 +242,7 @@ def analyse_memory(ip, start_time):
 
                             elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
                                     tmp.get('指标') == "swpcad"):
-                                tmp.update({'value': convert_bytes(value)})
+                                tmp.update({'value': convert_bytes2(value)})
                             else:
                                 tmp.update({'value': value})
                             return_result.append(tmp)
@@ -259,7 +259,7 @@ def analyse_memory(ip, start_time):
                             tmp["对比值"] = f"{tmp.get('对比值')}%"
 
                         elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (tmp.get('指标') == "swpcad"):
-                            tmp.update({'value': convert_bytes(value)})
+                            tmp.update({'value': convert_bytes2(value)})
                         else:
                             tmp.update({'value': value})
                         return_result.append(tmp)
@@ -273,6 +273,14 @@ def analyse_memory(ip, start_time):
 def convert_bytes(num):
     num = float(num)
     for unit in ['bytes/s', 'KB/s', 'MB/s', 'GB/s', 'TB/s']:
+        if num < 1024.0:
+            return f"{num:.2f} {unit}"
+        num /= 1024.0
+
+
+def convert_bytes2(num):
+    num = float(num)
+    for unit in ['bytes', 'KB', 'MB', 'GB', 'TB']:
         if num < 1024.0:
             return f"{num:.2f} {unit}"
         num /= 1024.0
