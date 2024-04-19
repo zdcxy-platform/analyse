@@ -241,6 +241,7 @@ def result_insert(task_name, runtimes, start_time, node_list):
             }
             perf_run(data)
         duration = task_get_duration(task_name)
+        app_logger.debug(f"sleep {duration}")
         time.sleep(duration)
         for node in node_list:
             result_tmp = analyse_all(node, start_time)
@@ -270,7 +271,6 @@ def result_analyse(data):
         app_logger.info(f"result_analyse")
         task_name = data.get("task_name")
         duration = task_get_duration(task_name)
-        time.sleep(duration)
         time.sleep(duration * 2)
         perf_save_data(data)
         perf_analyse_svg(data)

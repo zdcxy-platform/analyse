@@ -139,7 +139,7 @@ def task_history_insert_db(task_name):
                                 `duration`, `node`, `runtimes`)
                 VALUES ( (%s), (%s), (%s),(%s), (%s),NOW(), (%s),(%s),(%s))"""
         cursor.execute(sql2, (
-            results[0], results[1], results[2], results[3], results[4], results[5], results[6], results[7]))
+            f"{results[0]}", f"{results[1]}", f"{results[2]}", f"{results[3]}", f"{results[4]}", f"{results[5]}", f"{results[6]}", f"{results[7]}"))
         conn.commit()
         cursor.close()
     except Exception as e:
