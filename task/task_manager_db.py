@@ -62,12 +62,16 @@ def task_insert_db(data):
         return e
     # 插入数据
     try:
+        if data.get("duration"):
+            duration = data.get("duration")
+        else:
+            duration = 300
         cursor = conn.cursor()
 
         sql = f"""INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`)
                 VALUES ( (%s), (%s), (%s), 'prepare', NOW(), (%s), (%s), 0)"""
         cursor.execute(sql, (
-            data.get("task_name"), data.get("task_type"), data.get("creator"), "300", f"{data.get('node')}"))
+            data.get("task_name"), data.get("task_type"), data.get("creator"), f"{duration}", f"{data.get('node')}"))
         conn.commit()
         cursor.close()
     except Exception as e:
@@ -176,7 +180,7 @@ def task_select_db(task_name):
         return_result = {
             'task_name': results[0],
             'task_type': results[1],
-            # 'duration': results[2],
+            'duration': results[2],
             'node': results[3],
         }
         return return_result
@@ -426,7 +430,11 @@ def task_update_db(data):
                 WHERE `task_name` = (%s)
                 """
         app_logger.debug(sql)
-        cursor.execute(sql, (data.get("task_type"), "300", f"{data.get('node')}", data["task_name"]))
+        if data.get("duration"):
+            duration = data.get("duration")
+        else:
+            duration = 300
+        cursor.execute(sql, (data.get("task_type"), f"{duration}", f"{data.get('node')}", data["task_name"]))
         conn.commit()
         cursor.close()
         conn.close()
@@ -845,6 +853,46 @@ def task_get_node(task_name):
         app_logger.error(e)
         return {"error": f"{e}"}
 
+
+
+def task_get_duration(task_name):
+    """
+    查询任务运行次数，用于结果的保存
+    :param task_name: 任务名
+    :return: 成功返回{'success': '次数'}，失败返回错误信息{'error': 'error'}
+    """
+
+    try:
+        app_logger.debug(f"获取任务{task_name}的运行节点")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+
+        # 更新数据
+        cursor = conn.cursor()
+        sql = f""" SELECT `node` FROM `tasks` 
+                    where `duration` = (%s)
+                    """
+        cursor.execute(sql, (task_name,))
+        results = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        app_logger.debug(results)
+        if results:
+            duration = int(results[0])
+        else:
+            duration = 300
+        return duration
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return 300
 
 def result_insert_db(data):
     """

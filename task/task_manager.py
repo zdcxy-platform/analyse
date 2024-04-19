@@ -240,7 +240,8 @@ def result_insert(task_name, runtimes, start_time, node_list):
                 'node': node,
             }
             perf_run(data)
-        time.sleep(300)
+        duration = task_get_duration(task_name)
+        time.sleep(duration)
         for node in node_list:
             result_tmp = analyse_all(node, start_time)
             data = {
@@ -334,16 +335,16 @@ def exec_task(task_name):
                 thread.start()
             return {"success": "success"}
         elif task_type == "system":
-            error_node = []
-            for node in node_list:
-                url = f"http://{node}:8000/analyse/start"
-                response = requests.get(url, timeout=10)
-                if response.status_code == 200:
-                    app_logger.debug(response.json())
-                else:
-                    app_logger.error(response.json())
-                    error_node.append(node)
-            app_logger.error(error_node)
+            # error_node = []
+            # for node in node_list:
+            #     url = f"http://{node}:8000/analyse/start"
+            #     response = requests.get(url, timeout=10)
+            #     if response.status_code == 200:
+            #         app_logger.debug(response.json())
+            #     else:
+            #         app_logger.error(response.json())
+            #         error_node.append(node)
+            # app_logger.error(error_node)
 
             task_history_insert_db(task_name)
             task_update_status(task_name=task_name, status=f"running")
@@ -351,16 +352,16 @@ def exec_task(task_name):
             thread.start()
             return {"success": "success"}
         else:
-            error_node = []
-            for node in node_list:
-                url = f"http://{node}:8000/analyse/start"
-                response = requests.get(url, timeout=10)
-                if response.status_code == 200:
-                    app_logger.debug(response.json())
-                else:
-                    app_logger.error(response.json())
-                    error_node.append(node)
-            app_logger.error(error_node)
+            # error_node = []
+            # for node in node_list:
+            #     url = f"http://{node}:8000/analyse/start"
+            #     response = requests.get(url, timeout=10)
+            #     if response.status_code == 200:
+            #         app_logger.debug(response.json())
+            #     else:
+            #         app_logger.error(response.json())
+            #         error_node.append(node)
+            # app_logger.error(error_node)
 
             task_history_insert_db(task_name)
             task_update_status(task_name=task_name, status=f"running")

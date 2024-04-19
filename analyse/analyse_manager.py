@@ -1,4 +1,4 @@
-from analyse.read_db import read_analyse_db, read_optimization_measure_db
+from analyse.read_db import read_analyse_db, read_optimization_measure_db,node_data_insert_db
 from analyse.read_influxdb2 import *
 from task.logmanage import setup_logger
 
@@ -21,6 +21,8 @@ def analyse_cpu(ip, start_time):
         context_switches_info = context_switches_influxdb2(ip, start_time)
         analyse_data = cpu_info
         analyse_data.update(context_switches_info)
+        node_data_insert_db(ip,'CPU',start_time,analyse_data)
+
         return_result = []
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
@@ -128,6 +130,7 @@ def analyse_memory(ip, start_time):
         analyse = read_analyse_db("内存")
         memory_info = memory_influxdb2(ip, start_time)
         analyse_data = memory_info
+        node_data_insert_db(ip, '内存', start_time, analyse_data)
         return_result = []
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
@@ -297,6 +300,7 @@ def analyse_disk(ip, start_time):
         app_logger.debug(f"分析节点{ip}磁盘，时间为：{start_time}")
         analyse = read_analyse_db("存储")
         analyse_data_all = disk_influxdb2(ip, start_time)
+        node_data_insert_db(ip, '存储', start_time, analyse_data_all)
         return_result = []
         for tele_one in analyse:
             value = {}
@@ -392,6 +396,7 @@ def analyse_network(ip, start_time):
         analyse = read_analyse_db("网络")
         # print(analyse)
         analyse_data_all = network_influxdb2(ip, start_time)
+        node_data_insert_db(ip, '网络', start_time, analyse_data_all)
         # print(analyse_data_all)
         return_result = []
         for tele_one in analyse:
@@ -492,6 +497,7 @@ def analyse_os(ip, start_time):
         analyse = read_analyse_db("OS配置")
         os_info = os_influxdb2(ip, start_time)
         analyse_data = os_info
+        node_data_insert_db(ip, 'OS配置', start_time, analyse_data)
         return_result = []
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
