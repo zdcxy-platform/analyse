@@ -3652,3 +3652,120 @@
 2024-03-21 16:14:00,403 - task_manager_db - ERROR - (1054, "Unknown column 'node_type' in 'field list'")
 2024-03-21 16:14:17,536 - task_manager_db - DEBUG - 获取任务f2的运行节点
 2024-03-21 16:14:17,542 - task_manager_db - DEBUG - ('function',)
+2024-03-21 17:14:25,668 - perf_analyse - DEBUG - perf_save_data {'task_name': 'f2', 'runtimes': '3', 'node': '10.10.43.31'}
+2024-03-21 17:14:25,669 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-21 17:14:25,669 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-21 17:15:09,502 - perf_analyse - ERROR - Expecting value: line 1 column 1 (char 0)
+2024-03-21 17:15:49,990 - perf_analyse - DEBUG - perf_save_data {'task_name': 'f2', 'runtimes': '3', 'node': '10.10.43.31'}
+2024-03-21 17:15:49,991 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-21 17:15:49,991 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-21 17:19:39,803 - perf_analyse - DEBUG - perf_save_data {'task_name': 'f2', 'runtimes': '3', 'node': '10.10.43.31'}
+2024-03-21 17:19:39,804 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-21 17:19:39,804 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-21 18:33:13,157 - perf_analyse - DEBUG - perf_analyse_svg {'task_name': 'f2', 'runtimes': '3', 'node': '10.10.43.31'}
+2024-03-21 18:33:13,157 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-21 18:33:13,157 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-21 18:33:13,157 - perf_analyse - ERROR - unsupported operand type(s) for /: 'str' and 'set'
+2024-03-21 18:33:46,367 - perf_analyse - DEBUG - perf_analyse_svg {'task_name': 'f2', 'runtimes': '3', 'node': '10.10.43.31'}
+2024-03-21 18:33:46,368 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-21 18:33:46,368 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-28 13:33:23,913 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-28 13:33:23,914 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-28 13:33:23,914 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-28 13:33:23,914 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-28 13:33:23,917 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-28 13:33:23,917 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-28 13:33:23,918 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-28 13:33:23,918 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-28 13:33:23,941 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-28 13:33:55,225 - task_manager_db - DEBUG - 获取任务wzz_test类型
+2024-03-28 13:33:55,231 - task_manager_db - DEBUG - ('system',)
+2024-03-28 13:33:55,231 - task_manager - DEBUG - result_select
+2024-03-28 13:33:55,231 - task_manager_db - DEBUG - 查询所有任务名
+2024-03-28 13:33:55,239 - task_manager_db - DEBUG - (('d',), ('test21',), ('test1',), ('test2',), ('test3',), ('f1',), ('a1',), ('f2',), ('cewcwecewc',), ('q1',), ('wzz_test',), ('wzz_test2',))
+2024-03-28 13:33:55,239 - task_manager_db - DEBUG - 获取任务wzz_test历史状态
+2024-03-28 13:33:55,243 - task_manager_db - DEBUG -  SELECT `status` FROM `tasks_history` 
+                where `task_name` = (%s) AND `runtimes` = (%s)
+                
+2024-03-28 13:33:55,245 - task_manager_db - DEBUG - ('completed',)
+2024-03-28 13:33:55,245 - task_manager_db - DEBUG - 查询wzz_test任务结果信息
+2024-03-28 13:33:55,258 - task_manager_db - DEBUG - ('{\'error\': "\'str\' object has no attribute \'get\'"}',)
+2024-03-28 13:33:55,258 - task_manager_db - DEBUG - 查询wzz_testperf数据
+2024-03-28 13:33:55,264 - task_manager_db - DEBUG - ('[]',)
+2024-03-28 13:34:44,519 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-28 13:34:44,519 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-28 13:34:44,520 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-28 13:34:44,520 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-28 13:34:44,523 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-28 13:34:44,523 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-28 13:34:44,524 - read_app_config - WARNING - No option 'path' in section: 'analyse'
+2024-03-28 13:34:44,524 - read_app_config - WARNING - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:/home/kylin/PycharmProjects/flaskProject3
+2024-03-28 13:34:44,547 - read_app_config - INFO - {'host': '0.0.0.0', 'port': 5014}
+2024-03-28 13:34:54,211 - task_manager_db - DEBUG - 获取任务wzz_test类型
+2024-03-28 13:34:54,217 - task_manager_db - DEBUG - ('system',)
+2024-03-28 13:34:54,217 - task_manager - DEBUG - result_select
+2024-03-28 13:34:54,217 - task_manager_db - DEBUG - 查询所有任务名
+2024-03-28 13:34:54,222 - task_manager_db - DEBUG - (('d',), ('test21',), ('test1',), ('test2',), ('test3',), ('f1',), ('a1',), ('f2',), ('cewcwecewc',), ('q1',), ('wzz_test',), ('wzz_test2',))
+2024-03-28 13:34:54,223 - task_manager_db - DEBUG - 获取任务wzz_test历史状态
+2024-03-28 13:34:54,231 - task_manager_db - DEBUG -  SELECT `status` FROM `tasks_history` 
+                where `task_name` = (%s) AND `runtimes` = (%s)
+                
+2024-03-28 13:34:54,232 - task_manager_db - DEBUG - ('completed',)
+2024-03-28 13:34:54,233 - task_manager_db - DEBUG - 查询wzz_test任务结果信息
+2024-03-28 13:34:54,238 - task_manager_db - DEBUG - ('{\'error\': "\'str\' object has no attribute \'get\'"}',)
+2024-03-28 13:34:54,239 - task_manager_db - DEBUG - 查询wzz_testperf数据
+2024-03-28 13:34:54,243 - task_manager_db - DEBUG - ('[]',)
+2024-03-28 13:36:15,789 - task_manager_db - DEBUG - 获取任务wzz_test类型
+2024-03-28 13:36:15,794 - task_manager_db - DEBUG - ('system',)
+2024-03-28 13:36:15,794 - task_manager - DEBUG - result_select
+2024-03-28 13:36:15,794 - task_manager_db - DEBUG - 查询所有任务名
+2024-03-28 13:36:15,800 - task_manager_db - DEBUG - (('d',), ('test21',), ('test1',), ('test2',), ('test3',), ('f1',), ('a1',), ('f2',), ('cewcwecewc',), ('q1',), ('wzz_test',), ('wzz_test2',))
+2024-03-28 13:36:15,800 - task_manager_db - DEBUG - 获取任务wzz_test历史状态
+2024-03-28 13:36:15,804 - task_manager_db - DEBUG -  SELECT `status` FROM `tasks_history` 
+                where `task_name` = (%s) AND `runtimes` = (%s)
+                
+2024-03-28 13:36:15,806 - task_manager_db - DEBUG - ('completed',)
+2024-03-28 13:36:15,806 - task_manager_db - DEBUG - 查询wzz_test任务结果信息
+2024-03-28 13:36:15,810 - task_manager_db - DEBUG - ('{\'error\': "\'str\' object has no attribute \'get\'"}',)
+2024-03-28 13:36:15,811 - task_manager_db - DEBUG - 查询wzz_testperf数据
+2024-03-28 13:36:15,817 - task_manager_db - DEBUG - ('[]',)
+2024-03-28 13:38:16,995 - task_manager_db - DEBUG - 获取任务wzz_test类型
+2024-03-28 13:38:17,002 - task_manager_db - DEBUG - ('system',)
+2024-03-28 13:38:17,002 - task_manager - DEBUG - result_select
+2024-03-28 13:38:17,002 - task_manager_db - DEBUG - 查询所有任务名
+2024-03-28 13:38:17,007 - task_manager_db - DEBUG - (('d',), ('test21',), ('test1',), ('test2',), ('test3',), ('f1',), ('a1',), ('f2',), ('cewcwecewc',), ('q1',), ('wzz_test',), ('wzz_test2',))
+2024-03-28 13:38:17,007 - task_manager_db - DEBUG - 获取任务wzz_test历史状态
+2024-03-28 13:38:17,020 - task_manager_db - DEBUG -  SELECT `status` FROM `tasks_history` 
+                where `task_name` = (%s) AND `runtimes` = (%s)
+                
+2024-03-28 13:38:17,021 - task_manager_db - DEBUG - ('running',)
+2024-03-28 13:38:19,428 - task_manager_db - DEBUG - 获取任务wzz_test类型
+2024-03-28 13:38:19,434 - task_manager_db - DEBUG - ('system',)
+2024-03-28 13:38:19,435 - task_manager - DEBUG - result_select
+2024-03-28 13:38:19,435 - task_manager_db - DEBUG - 查询所有任务名
+2024-03-28 13:38:19,442 - task_manager_db - DEBUG - (('d',), ('test21',), ('test1',), ('test2',), ('test3',), ('f1',), ('a1',), ('f2',), ('cewcwecewc',), ('q1',), ('wzz_test',), ('wzz_test2',))
+2024-03-28 13:38:19,443 - task_manager_db - DEBUG - 获取任务wzz_test历史状态
+2024-03-28 13:38:19,449 - task_manager_db - DEBUG -  SELECT `status` FROM `tasks_history` 
+                where `task_name` = (%s) AND `runtimes` = (%s)
+                
+2024-03-28 13:38:19,450 - task_manager_db - DEBUG - ('running',)
+2024-03-28 13:44:38,135 - task_manager_db - DEBUG - 获取任务wzz_test类型
+2024-03-28 13:44:38,140 - task_manager_db - DEBUG - ('system',)
+2024-03-28 13:44:38,141 - task_manager - DEBUG - result_select
+2024-03-28 13:44:38,141 - task_manager_db - DEBUG - 查询所有任务名
+2024-03-28 13:44:38,148 - task_manager_db - DEBUG - (('d',), ('test21',), ('test1',), ('test2',), ('test3',), ('f1',), ('a1',), ('f2',), ('cewcwecewc',), ('q1',), ('wzz_test',), ('wzz_test2',))
+2024-03-28 13:44:38,149 - task_manager_db - DEBUG - 获取任务wzz_test历史状态
+2024-03-28 13:44:38,153 - task_manager_db - DEBUG -  SELECT `status` FROM `tasks_history` 
+                where `task_name` = (%s) AND `runtimes` = (%s)
+                
+2024-03-28 13:44:38,154 - task_manager_db - DEBUG - ('completed',)
+2024-03-28 13:44:38,155 - task_manager_db - DEBUG - 查询wzz_test任务结果信息
+2024-03-28 13:44:38,162 - task_manager_db - DEBUG - ("{'CPU': [{'模块': 'CPU', '分类': 'CPU利用率', '指标': 'context_switches', '指标描述': '每秒自愿上下文切换的次数', '对比值': '500', '对比规则': '大于等于', '优化建议': '1.减少系统任务数\\r\\n2.开启nohz', 'value': 45429.28}], '内存': [{'模块': '内存', '分类': '分页统计', '指标': 'pgfault', '指标描述': '每秒钟系统产生的缺页数即主缺页与次缺页之和(maior + minor)', '对比值': '10000', '对比规则': '大于等于', '优化建议': '1.建议增大Page Size(65536B)\\r\\n2.建议开启大页内存或透明大页', 'value': 18790.33}], '存储': [{'模块': '存储', '分类': '设备消耗', '指标': 'read_bytes', '指标描述': '每秒从设备读取的带宽', '对比值': '0.00 bytes/s', '对比规则': '', '优化建议': '1.顺序读：增加文件预读大小，read_ahead_kb=4096KB\\r\\n2.文件系统挂载时设置noatime', 'value': {'dm-0': '0.00 bytes/s', 'dm-1': '0.00 bytes/s', 'dm-2': '0.00 bytes/s', 'sda': '0.00 bytes/s', 'sdb': '0.00 bytes/s', 'sdc': '0.00 bytes/s', 'sdc1': '0.00 bytes/s', 'sdc2': '0.00 bytes/s', 'sdc3': '0.00 bytes/s'}}, {'模块': '存储', '分类': '设备消耗', '指标': 'write_bytes', '指标描述': '每秒写入到设备的带宽', '对比值': '0.00 bytes/s', '对比规则': '', '优化建议': '1.存储Cache写机制调整为write back\\r\\n2.文件系统挂载时设置nobarrier\\r\\n3.脏页面分配门限（dirty_ratio）：增大将提高写性能，但持续写应降低\\r\\n4.唤醒pdflush进程的脏页面比例（dirty_background_ratio）：增大将提高写性能，但持续写应降低\\r\\n5.唤醒pdflush进程的时间间隔（dirty_writeback_centisecs）：持续写应降低\\r\\n6.脏数据缓存到期时间（dirty_expire_centisecs）：持续写应降低', 'value': {'dm-0': '4.37 MB/s', 'dm-1': '0.00 bytes/s', 'dm-2': '22.85 KB/s', 'sda': '2.83 MB/s', 'sdb': '0.00 bytes/s', 'sdc': '4.39 MB/s', 'sdc1': '0.00 bytes/s', 'sdc2': '0.00 bytes/s', 'sdc3': '4.39 MB/s'}}, {'模块': '存储', '分类': '设备消耗', '指标': 'weighted_io_time', '指标描述': '从请求磁盘操作到系统完成处理，每次请求的平均消耗时间，包括请求队列等待时间', '对比值': '50', '对比规则': '大于', '优化建议': '1.采用高性能盘\\r\\n2.存储Cache写机制调整为write back\\r\\n3.增加物理硬盘\\r\\n4.文件系统挂载时设置nobarrier\\r\\n5.将raid卡级别设置为RAID0/RAID5\\r\\n6.设置Read Policy的配置为Read ahead\\r\\n7.存储Cache写机制调整为write back\\r\\n8.将IO Policy调整为Cached IO', 'value': {'dm-0': 77.82, 'sdc': 76.71, 'sdc3': 76.71}}, {'模块': '存储', '分类': '设备消耗', '指标': 'io_time', '指标描述': '系统处理每次请求的平均时间，不包括在请求队列中消耗的时间', '对比值': '50', '对比规则': '大于', '优化建议': '1.采用高性能盘\\r\\n2.存储Cache写机制调整为write back\\r\\n3.增加物理硬盘\\r\\n4.文件系统挂载时设置nobarrier\\r\\n5.将raid卡级别设置为RAID0/RAID5\\r\\n6.设置Read Policy的配置为Read ahead\\r\\n7.存储Cache写机制调整为write back\\r\\n8.将IO Policy调整为Cached IO', 'value': {'dm-0': 627.69, 'sdc': 628.02, 'sdc3': 628.02}}], '网络': [{'模块': '网络', '分类': '网络IO消耗', '指标': 'bytes_recv', '指标描述': '每秒接收的字节总数', '对比值': '50.00 bytes/s', '对比规则': '大于', '优化建议': '1.中断NUMA绑核\\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\\n4.调大Max Payload Size (512 Byte)\\n5.增加网卡或更换高性能网卡\\n6.分析网络IO操作高的进程,降低网络流量\\n7.增加网口队列\\n8.网口RPS/XPS的绑核', 'value': {'enP1p4s0f0': '285.69 KB/s'}}, {'模块': '网络', '分类': '网络IO消耗', '指标': 'bytes_sent', '指标描述': '每秒发送的字节总数', '对比值': '50.00 bytes/s', '对比规则': '大于', '优化建议': '1.中断NUMA绑核\\r\\n2.调整Offload参数：开启checksumming、TSO、UFO、LRO、GSO、GRO\\r\\n3.调整中断聚合参数，关闭自适应，增大中断时延迟时间和帧个数\\r\\n4.调大Max Payload Size (512 Byte)\\r\\n5.增加网卡或更换高性能网卡\\r\\n6.分析网络IO操作高的进程,降低网络流量\\r\\n7.增加网口队列\\r\\n8.网口RPS/XPS的绑核', 'value': {'enP1p4s0f0': '382.13 KB/s'}}, {'模块': '网络', '分类': '网络IO消耗', '指标': 'bytes_recv_1', '指标描述': '每秒接收的字节总数', '对比值': '50.00 bytes/s', '对比规则': '小于', '优化建议': '1.关闭SMMU\\r\\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\\r\\n3.调大net.ipv4.tcp_wmem参数\\r\\n4.调大net.ipv4.tcp_rmem参数\\r\\n5.调大net.core.wmem_max参数\\r\\n6.调大net.core.rmem_max参数\\r\\n7.调大net.core.r somaxconn参数\\r\\n8.调大net.ipv4.tcp_max_syn_backlog参数\\r\\n9.优化传输网络\\r\\n10.网络IO诊断分析', 'value': {'docker0': '0.00 bytes/s', 'enP1p4s0f1': '25.65 bytes/s', 'enp4s0f0': '11.00 bytes/s', 'enp4s0f1': '0.00 bytes/s', 'flannel.1': '0.00 bytes/s', 'veth1b067d9': '0.00 bytes/s', 'veth3105037': '0.00 bytes/s', 'veth45f417c': '0.00 bytes/s', 'veth4b9ef96': '0.00 bytes/s', 'veth534755b': '0.00 bytes/s', 'veth84cb0f0': '0.00 bytes/s', 'vethd784a05': '0.00 bytes/s'}}, {'模块': '网络', '分类': '网络IO消耗', '指标': 'bytes_sent_1', '指标描述': '每秒发送的字节总数', '对比值': '50.00 bytes/s', '对比规则': '小于', '优化建议': '1.关闭SMMU\\r\\n2.调整网口绑定模式（采用高性能分担模式，需要根据业务模式，可靠性要求\\r\\n3.调大net.ipv4.tcp_wmem参数\\r\\n4.调大net.ipv4.tcp_rmem参数\\r\\n5.调大net.core.wmem_max参数\\r\\n6.调大net.core.rmem_max参数\\r\\n7.调大net.core.r somaxconn参数\\r\\n8.调大net.ipv4.tcp_max_syn_backlog参数\\r\\n9.优化传输网络\\r\\n10.网络IO诊断分析', 'value': {'docker0': '0.00 bytes/s', 'enP1p4s0f1': '0.00 bytes/s', 'enp4s0f0': '0.00 bytes/s', 'enp4s0f1': '0.00 bytes/s', 'flannel.1': '0.00 bytes/s', 'veth1b067d9': '0.00 bytes/s', 'veth3105037': '0.00 bytes/s', 'veth45f417c': '0.00 bytes/s', 'veth4b9ef96': '0.00 bytes/s', 'veth534755b': '0.00 bytes/s', 'veth84cb0f0': '0.00 bytes/s', 'vethd784a05': '0.00 bytes/s'}}], 'OS配置': [{'模块': 'OS配置', '分类': 'OS配置', '指标': 'somaxconn', '指标描述': '服务端能处理数据的最大客户端数量', '对比值': '1024', '对比规则': '不等于', '优化建议': 'listen()的默认参数,挂起请求的最大数量.默认是128.对繁忙的服务器,增加该值有助于网络性能.可调整到8192', 'value': 32768.0}, {'模块': 'OS配置', '分类': 'OS配置', '指标': 'tcp_max_syn_backlog', '指标描述': '能接受SYN同步包的最大客户端数量', '对比值': '8192', '对比规则': '不等于', '优化建议': '进入SYN包的最大请求队列.默认1024.对重负载服务器,增加该值显然有好处.可调整到16384', 'value': 262144.0}, {'模块': 'OS配置', '分类': 'OS配置', '指标': 'tcp_rmem_max', '指标描述': 'TCP接收缓存区的最大值', '对比值': '16777216', '对比规则': '不等于', '优化建议': '第一列表示每个 TCP socket 的最小收包缓冲，这个值用于系统内存紧张时保证最低限度的连接建立，注意指定过 SO_RCVBUF 的 socket 不受此参数限制在 Linux2.4+ 中，此数值默认为4KB，(On Linux 2.4, the default value is 4 kB, lowered to PAGE_SIZE bytes in low-memory systems.) 此处 low memory 指 32bit 系统中的概念，64bit 系统可以认为 low memory 和 high memory 都为 total memory\\r\\n第二列表示每个 TCP socket 的默认收包缓冲，此数值将会覆盖全局参数 net.core.rmem_default （定义了所有协议的接收缓冲），Linux2.4+ 默认值为87380，32位系统为43689\\r\\n第三列表示每个 TCP socket 最大收包缓冲，注意指定过 SO_RCVBUF 的 socket 不受此参数限制此数值 不覆盖 全局参数 net.core.rmem_max，此数值的默认值由 max(87380, min(4 MB, tcp_mem[1]*PAGE_SIZE/128)) 得到，Linux2.4+ 上为87380*2，32位系统为87380', 'value': 6291456.0}, {'模块': 'OS配置', '分类': 'OS配置', '指标': 'tcp_rmem_usual', '指标描述': 'TCP接收缓存区的默认值', '对比值': '65536', '对比规则': '不等于', '优化建议': '第一列表示每个 TCP socket 的最小收包缓冲，这个值用于系统内存紧张时保证最低限度的连接建立，注意指定过 SO_RCVBUF 的 socket 不受此参数限制在 Linux2.4+ 中，此数值默认为4KB，(On Linux 2.4, the default value is 4 kB, lowered to PAGE_SIZE bytes in low-memory systems.) 此处 low memory 指 32bit 系统中的概念，64bit 系统可以认为 low memory 和 high memory 都为 total memory\\r\\n第二列表示每个 TCP socket 的默认收包缓冲，此数值将会覆盖全局参数 net.core.rmem_default （定义了所有协议的接收缓冲），Linux2.4+ 默认值为87380，32位系统为43689\\r\\n第三列表示每个 TCP socket 最大收包缓冲，注意指定过 SO_RCVBUF 的 socket 不受此参数限制此数值 不覆盖 全局参数 net.core.rmem_max，此数值的默认值由 max(87380, min(4 MB, tcp_mem[1]*PAGE_SIZE/128)) 得到，Linux2.4+ 上为87380*2，32位系统为87380', 'value': 87380.0}, {'模块': 'OS配置', '分类': 'OS配置', '指标': 'tcp_wmem_max', '指标描述': 'TCP发送缓冲区（socket send buffer）的最大值', '对比值': '16777216', '对比规则': '不等于', '优化建议': '第一列，指定过 SO_SNDBUF 的 socket 不受此参数限制\\r\\n第二列，此数值会覆盖全局参数 net.core.wmem_default （定义所有协议的发送缓冲），Linux2.4+ 默认值为16KB，\\r\\n第三列，此数值 不覆盖 全局参数 net.core.wmem_max ，此数值的默认值由 max(65536, min(4 MB, tcp_mem[1]*PAGE_SIZE/128)) 得到，Linux2.4+ 上为128KB', 'value': 4194304.0}, {'模块': 'OS配置', '分类': 'OS配置', '指标': 'tcp_wmem_usual', '指标描述': 'TCP发送缓冲区（socket send buffer）默认值', '对比值': '65536', '对比规则': '不等于', '优化建议': '第一列，指定过 SO_SNDBUF 的 socket 不受此参数限制\\r\\n第二列，此数值会覆盖全局参数 net.core.wmem_default （定义所有协议的发送缓冲），Linux2.4+ 默认值为16KB，\\r\\n第三列，此数值 不覆盖 全局参数 net.core.wmem_max ，此数值的默认值由 max(65536, min(4 MB, tcp_mem[1]*PAGE_SIZE/128)) 得到，Linux2.4+ 上为128KB', 'value': 16384.0}, {'模块': 'OS配置', '分类': 'OS配置', '指标': 'vm.dirty_background_ratio', '指标描述': '用于控制当系统开始将脏页（已修改的内存页）写回交换区（swap space）或存储设备的阈值', '对比值': '0', '对比规则': '', '优化建议': '1.提升写磁盘性能，可以增大这个参数\\r\\n2.对于磁盘写入操作为主的业务，可以调小这个值，避免数据积压太多最后成为瓶颈，可以结合业务并通过观察await的时间波动范围来识别', 'value': 10.0}, {'模块': 'OS配置', '分类': 'OS配置', '指标': 'vm.dirty_ratio', '指标描述': '表示脏页面占用总内存最大的比例，超过这个值，系统不会新增加藏页面，文件读写也变为同步模式', '对比值': '30', '对比规则': '', '优化建议': '针对写入为主的业务，可以增加此参数，避免磁盘过早的进去到同步写状态', 'value': 40.0}, {'模块': 'OS配置', '分类': 'OS配置', '指标': 'vm.dirty_writeback_centisecs', '指标描述': '控制内核的脏数据刷新进程pdflush的运行时间，单位是1/100秒缺省值是500，也就是5秒', '对比值': '0', '对比规则': '', '优化建议': '1.如果系统是持续性地写入动作，那么需要降低该值，这样可以把尖峰的写操作削平成多次写操作\\r\\n2.如果系统是短暂地尖峰式的写操作，并且写入数据不大（几十M/次）且内存有比较多富裕，那么应该增大此数值', 'value': 500.0}]}",)
+2024-03-28 13:44:38,165 - task_manager_db - DEBUG - 查询wzz_testperf数据
+2024-03-28 13:44:38,171 - task_manager_db - DEBUG - ('[]',)
+2024-04-19 20:35:00,965 - task_manager_db - DEBUG - 获取任务s111的运行节点
+2024-04-19 20:35:00,970 - task_manager_db - DEBUG - None
+2024-04-19 20:35:06,643 - task_manager_db - DEBUG - 获取任务s111的运行节点
+2024-04-19 20:35:06,648 - task_manager_db - DEBUG - None
+2024-04-19 20:35:27,497 - task_manager_db - DEBUG - 获取任务s111的运行节点
+2024-04-19 20:35:27,511 - task_manager_db - DEBUG - ('60',)

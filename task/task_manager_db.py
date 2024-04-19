@@ -875,8 +875,8 @@ def task_get_duration(task_name):
 
         # 更新数据
         cursor = conn.cursor()
-        sql = f""" SELECT `node` FROM `tasks` 
-                    where `duration` = (%s)
+        sql = f""" SELECT `duration` FROM `tasks` 
+                    where `task_name` = (%s)
                     """
         cursor.execute(sql, (task_name,))
         results = cursor.fetchone()
