@@ -310,7 +310,7 @@ def task_select_runtimes_db(task_name):
                                charset="utf8mb4")
         cursor = conn.cursor()
         sql = f"SELECT `runtimes` from `tasks` WHERE task_name = (%s)"
-        cursor.execute(sql, (task_name,))
+        cursor.execute(sql, (f"{task_name}",))
         results = cursor.fetchone()
         if results:
             return_results = results[0]
@@ -470,19 +470,19 @@ def task_delete_db(task_name):
                 where `task_name` = (%s)
                 """
 
-        cursor.execute(sql, (task_name,))
+        cursor.execute(sql, (f"{task_name}",))
 
         sql2 = f""" DELETE FROM `tasks_history` 
                 where `task_name` = (%s)
                 """
 
-        cursor.execute(sql2, (task_name,))
+        cursor.execute(sql2, (f"{task_name}",))
 
         sql3 = f""" DELETE FROM `results` 
                 where `task_name` = (%s)
                 """
 
-        cursor.execute(sql3, (task_name,))
+        cursor.execute(sql3, (f"{task_name}",))
 
         conn.commit()
         cursor.close()
@@ -519,7 +519,7 @@ def task_get_status(task_name):
                 where `task_name` = (%s)
                 """
         app_logger.debug(sql)
-        cursor.execute(sql, (task_name,))
+        cursor.execute(sql, (f"{task_name}",))
         results = cursor.fetchone()
         cursor.close()
         conn.close()
@@ -557,7 +557,7 @@ def task_get_history_status(task_name, runtimes):
                 where `task_name` = (%s) AND `runtimes` = (%s)
                 """
         app_logger.debug(sql)
-        cursor.execute(sql, (task_name, runtimes))
+        cursor.execute(sql, (f"{task_name}", f"{runtimes}"))
         results = cursor.fetchone()
         cursor.close()
         conn.close()
@@ -597,13 +597,13 @@ def task_update_status(task_name, status):
                 set `status` = (%s)
                 where `task_name` = (%s)
                 """
-        cursor.execute(sql, (status, task_name))
+        cursor.execute(sql, (f"{status}", f"{task_name}"))
         conn.commit()
         sql2 = """ UPDATE `tasks_history` 
                 set `status` = (%s)
                 where `task_name` = (%s) AND `runtimes` = (SELECT runtimes FROM tasks WHERE `task_name` = (%s))
                 """
-        cursor.execute(sql2, (status, task_name, task_name))
+        cursor.execute(sql2, (f"{status}", f"{task_name}", f"{task_name}"))
         conn.commit()
         cursor.close()
         conn.close()
@@ -638,7 +638,7 @@ def task_get_runtimes(task_name):
         sql = f""" SELECT `runtimes` FROM `tasks` 
                     where `task_name` = (%s)
                     """
-        cursor.execute(sql, (task_name,))
+        cursor.execute(sql, (f"{task_name}",))
         results = cursor.fetchone()
         cursor.close()
         conn.close()
@@ -686,7 +686,7 @@ def task_update_runtimes(task_name):
                     where `task_name` = (%s)
                     """
         app_logger.debug(sql)
-        cursor.execute(sql, (runtimes, task_name))
+        cursor.execute(sql, (f"{runtimes}", f"{task_name}"))
         conn.commit()
         cursor.close()
         conn.close()
@@ -721,7 +721,7 @@ def task_get_start_time(task_name):
         sql = f""" SELECT `start_time` FROM `tasks` 
                     where `task_name` = (%s)
                     """
-        cursor.execute(sql, (task_name,))
+        cursor.execute(sql, (f"{task_name}",))
         results = cursor.fetchone()
         cursor.close()
         conn.close()
@@ -771,7 +771,7 @@ def task_update_start_time(task_name):
                     where `task_name` = (%s)
                     """
         app_logger.debug(sql)
-        cursor.execute(sql, (task_name))
+        cursor.execute(sql, (f"{task_name}"))
         conn.commit()
         cursor.close()
         conn.close()
@@ -970,7 +970,7 @@ def result_select_db(task_name, runtimes, node):
                                charset="utf8mb4")
         cursor = conn.cursor()
         sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
-        cursor.execute(sql, (task_name, runtimes, node))
+        cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
         results = cursor.fetchone()
 
         app_logger.debug(results)
@@ -1001,10 +1001,16 @@ def perf_run(data):
 
     try:
         app_logger.debug(f"运行perf")
-        url = f"http://{data.get('node')}:8000/analyse/perf/{data.get('task_name')}/{data.get('runtimes')}"
+        url = f"http://{data.get('node')}:8000/analyse/perf/{data.get('task_name')}/{data.get('runtimes')}/{data.get('duration')}"
         response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
-        result = response.json()
-        app_logger.debug(result)
+        if response == 200:
+            result = response.json()
+            app_logger.debug(result)
+        else:
+            url2 = f"http://{data.get('node')}:8000/analyse/perf/{data.get('task_name')}/{data.get('runtimes')}"
+            response = requests.get(url2, timeout=10, headers={'Content-Type': 'application/json'})
+            result = response.json()
+            app_logger.debug(result)
     except Exception as e:
         app_logger.error(e)
         return {"error": f"{e}"}
@@ -1091,7 +1097,7 @@ def perf_select_db(task_name, runtimes, node):
                                charset="utf8mb4")
         cursor = conn.cursor()
         sql = f"SELECT `result` from `perf` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
-        cursor.execute(sql, (task_name, runtimes, node))
+        cursor.execute(sql, (f"{task_name}", f"{runtimes}", f"{node}"))
         results = cursor.fetchone()
         app_logger.debug(results)
         cursor.close()

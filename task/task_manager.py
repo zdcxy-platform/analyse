@@ -233,16 +233,17 @@ def result_insert(task_name, runtimes, start_time, node_list):
     # print(type(start_time))
     try:
         app_logger.info(f"result_insert")
+        duration = task_get_duration(task_name)
         for node in node_list:
             data = {
                 'task_name': task_name,
                 'runtimes': runtimes,
                 'node': node,
+                'duration': duration
             }
             perf_run(data)
-        duration = task_get_duration(task_name)
         app_logger.debug(f"sleep {duration}")
-        time.sleep(duration)
+        time.sleep(duration + 60)
         for node in node_list:
             result_tmp = analyse_all(node, start_time)
             data = {
@@ -316,6 +317,8 @@ def exec_task(task_name):
 
         task_type = task_get_type(task_name)
         print(task_type)
+
+        duration = task_get_duration(task_name)
         if task_type == "function":
             task_history_insert_db(task_name)
             task_update_status(task_name=task_name, status=f"running")
@@ -323,7 +326,8 @@ def exec_task(task_name):
                 data = {
                     'task_name': task_name,
                     'runtimes': runtimes,
-                    'node': node
+                    'node': node,
+                    'duration': duration
                 }
                 perf_g_run(data)
 
@@ -331,7 +335,8 @@ def exec_task(task_name):
                 data = {
                     'task_name': task_name,
                     'runtimes': runtimes,
-                    'node': node
+                    'node': node,
+                    'duration': duration
                 }
 
                 thread = threading.Thread(target=result_analyse, args=(data,))

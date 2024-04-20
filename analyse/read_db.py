@@ -134,7 +134,7 @@ def node_data_insert_db(ip,type,start_time,data):
         # print(results)
         sql = f"""INSERT INTO `node_data` (`ip`, `type`, `start_time`, `data`)
                 VALUES ( (%s), (%s), (%s),(%s))"""
-        cursor.execute(sql2, (ip,type,start_time,data))
+        cursor.execute(sql2, (f"{ip}",f"{type}",f"{start_time}",f"{data}"))
         conn.commit()
         cursor.close()
     except Exception as e:
