@@ -1003,7 +1003,7 @@ def perf_run(data):
         app_logger.debug(f"运行perf")
         url = f"http://{data.get('node')}:8000/analyse/perf/{data.get('task_name')}/{data.get('runtimes')}/{data.get('duration')}"
         response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
-        if response == 200:
+        if response.status_code == 200:
             result = response.json()
             app_logger.debug(result)
         else:
