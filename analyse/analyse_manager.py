@@ -1,4 +1,4 @@
-from analyse.read_db import read_analyse_db, read_optimization_measure_db,node_data_insert_db
+from analyse.read_db import read_analyse_db, read_optimization_measure_db, node_data_insert_db
 from analyse.read_influxdb2 import *
 from task.logmanage import setup_logger
 
@@ -21,7 +21,7 @@ def analyse_cpu(ip, start_time):
         context_switches_info = context_switches_influxdb2(ip, start_time)
         analyse_data = cpu_info
         analyse_data.update(context_switches_info)
-        node_data_insert_db(ip,'CPU',start_time,analyse_data)
+        node_data_insert_db(ip, 'CPU', start_time, analyse_data)
 
         return_result = []
         for tele_one in analyse_data:
@@ -493,7 +493,7 @@ def analyse_os(ip, start_time):
     :return:
     """
     try:
-    # if True:
+        # if True:
         app_logger.debug(f"分析节点{ip}系统配置，时间为：{start_time}")
         analyse = read_analyse_db("OS配置")
         os_info = os_influxdb2(ip, start_time)

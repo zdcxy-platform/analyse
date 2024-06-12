@@ -2,6 +2,7 @@ import os
 import subprocess
 
 import requests
+
 from task.logmanage import setup_logger, get_app_path
 
 app_logger = setup_logger("perf_analyse", "./logs/app.log")
@@ -17,7 +18,6 @@ def perf_g_run(data):
         app_logger.debug(f"perf_g_run {data}")
 
         url = f"http://{data.get('node')}:8000/analyse/perfg/{data.get('task_name')}/{data.get('runtimes')}/{data.get('duration')}"
-
 
         response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
         if response.status_code == 200:
@@ -67,7 +67,7 @@ def perf_analyse_svg(data):
     :return:
     """
     try:
-    # if True:
+        # if True:
         print(data)
         app_logger.debug(f"perf_analyse_svg {data}")
         path = get_app_path()

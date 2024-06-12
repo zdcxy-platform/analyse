@@ -154,7 +154,6 @@ def memory_influxdb2(ip, start_time):
             for table in tables2:
 
                 for record in table.records:
-
                     return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
             # 关闭连接
             client.close()
@@ -206,7 +205,7 @@ def disk_influxdb2(ip, start_time):
                     if return_result.get(f"{name}"):
                         return_result[f"{name}"][f'{record.get_field()}'] = round(record.get_value(), 2)
                     else:
-                        return_result[f"{name}"]={}
+                        return_result[f"{name}"] = {}
                         return_result[f"{name}"][f'{record.get_field()}'] = round(record.get_value(), 2)
             # 关闭连接
             client.close()
@@ -275,7 +274,7 @@ def os_influxdb2(ip, start_time):
     :return:{'context_switches': 34814.35}
     """
     try:
-    # if True:
+        # if True:
         app_logger.debug(f"os_influxdb2")
         # 获取influxdb2配置
         influxdb_conf = read_influxdb2_config()

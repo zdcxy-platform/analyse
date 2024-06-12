@@ -1,5 +1,6 @@
-from task.logmanage import setup_logger, read_db_config
 import pymysql
+
+from task.logmanage import setup_logger, read_db_config
 
 app_logger = setup_logger("read_analyse_db", "./logs/app.log")
 
@@ -95,7 +96,7 @@ def read_optimization_measure_db(metric_name):
         return {"error": f"{e}"}
 
 
-def node_data_insert_db(ip,type,start_time,data):
+def node_data_insert_db(ip, type, start_time, data):
     """
     插入任务数据
     :param task_name:
@@ -134,7 +135,7 @@ def node_data_insert_db(ip,type,start_time,data):
         # print(results)
         sql = f"""INSERT INTO `node_data` (`ip`, `type`, `start_time`, `data`)
                 VALUES ( (%s), (%s), (%s),(%s))"""
-        cursor.execute(sql2, (f"{ip}",f"{type}",f"{start_time}",f"{data}"))
+        cursor.execute(sql2, (f"{ip}", f"{type}", f"{start_time}", f"{data}"))
         conn.commit()
         cursor.close()
     except Exception as e:
