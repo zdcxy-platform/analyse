@@ -493,9 +493,11 @@ def analyse_os(ip, start_time):
     :return:
     """
     try:
+    # if True:
         app_logger.debug(f"分析节点{ip}系统配置，时间为：{start_time}")
         analyse = read_analyse_db("OS配置")
         os_info = os_influxdb2(ip, start_time)
+        # print(os_info)
         analyse_data = os_info
         node_data_insert_db(ip, 'OS配置', start_time, analyse_data)
         return_result = []

@@ -275,6 +275,7 @@ def os_influxdb2(ip, start_time):
     :return:{'context_switches': 34814.35}
     """
     try:
+    # if True:
         app_logger.debug(f"os_influxdb2")
         # 获取influxdb2配置
         influxdb_conf = read_influxdb2_config()
@@ -286,6 +287,7 @@ def os_influxdb2(ip, start_time):
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')
+        # print(bucket)
         # 建立连接
         with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
                             org=influxdb_conf.get('orange')) as client:
@@ -298,6 +300,7 @@ def os_influxdb2(ip, start_time):
                             """
             return_result = {}
             tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            # print(tables)
             interface = ""
             for table in tables:
                 for record in table.records:
