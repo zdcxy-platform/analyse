@@ -992,6 +992,71 @@ def result_select_db(task_name, runtimes, node):
         return {"error": f"{e}"}
 
 
+def data_select_db(task_name, runtimes, node):
+    """
+
+    :param task_name:
+    :param runtimes:
+    :param node:
+    :return:
+    """
+
+    try:
+        app_logger.debug(f"查询{task_name}任务结果信息")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+        cursor = conn.cursor()
+        sql = f"SELECT `data` from `node_data` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s) AND type = (%s)"
+        cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "CPU"))
+        result1 = cursor.fetchone()
+
+        cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "内存"))
+        result2 = cursor.fetchone()
+
+        cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "存储"))
+        result3 = cursor.fetchone()
+
+        cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "存储"))
+        result4 = cursor.fetchone()
+
+        cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "OS配置"))
+        result5 = cursor.fetchone()
+
+        results = {
+            "CPU": result1,
+            "内存": result2,
+            "存储": result3,
+            "存储": result4,
+            "OS配置": result5,
+        }
+
+
+        app_logger.debug(results)
+        cursor.close()
+        conn.close()
+        return_result = {
+            'task_name': task_name,
+            'runtimes': runtimes,
+            'node': node,
+            'result': results
+            # 'result': json.loads(result.replace("'", "\"")),
+        }
+        # print(return_result)
+        return return_result
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return {"error": f"{e}"}
+
+
+
 def perf_run(data):
     """
     插入任务信息

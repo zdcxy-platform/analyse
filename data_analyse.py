@@ -177,6 +177,49 @@ def url_result_get(name, number, ip):
             return return_result
 
 
+
+@app.route("/data/<name>/<number>/<ip>", methods=['GET'])
+@siwa.doc(tags=["result"], group="result")
+def url_data_get(name, number, ip):
+    task_type = task_get_type(name)
+    if task_type == "function":
+        path = f"{get_app_path()}/data/{name}/{number}/{ip}/out.svg"
+        with open(path, 'rb') as f:
+            svg = f.read()
+
+        return send_file(io.BytesIO(svg),mimetype='image/svg+xml')
+    elif task_type == "system":
+        return_result1 = result_data_select(name, number, ip)
+
+        return_result = return_result1
+
+        if isinstance(return_result, dict):
+            if return_result.get("error"):
+                return return_result, 400
+            else:
+                return_result['result'] = f"{return_result1['result']}"
+                return return_result
+        else:
+            return_result['result'] = f"{return_result1['result']}"
+            return return_result
+    else:
+        return_result1 = result_data_select(name, number, ip)
+
+        return_result = return_result1
+
+        if isinstance(return_result, dict):
+            if return_result.get("error"):
+                return return_result, 400
+            else:
+                return_result['result'] = f"{return_result1['result']}"
+                return return_result
+        else:
+            return_result['result'] = f"{return_result1['result']}"
+            return return_result
+
+
+
+
 @app.route("/result/<name>", methods=['GET'])
 @siwa.doc(tags=["result"], group="result")
 def url_read_optimization_measure(name):

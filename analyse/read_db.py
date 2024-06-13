@@ -14,13 +14,13 @@ def read_analyse_db(module):
     try:
         app_logger.debug(f"read_analyse_db")
         db_config = read_db_config()
-        ip = db_config['ip']
+        mysql_ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
 
-        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+        conn = pymysql.connect(host=mysql_ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
         cursor = conn.cursor()
         sql = f"""SELECT `module`, `category`, `metric_name`, `metric_description`,`comparison_value`, `matching_rule`,
@@ -51,7 +51,7 @@ def read_analyse_db(module):
     except Exception as e:
         if 'conn' in locals():
             conn.close()
-        app_logger.error(f"An error occurred: {str(e)}")
+        app_logger.error(f"read_analyse_db: {str(e)}")
         return {"error": f"{e}"}
 
 
@@ -64,13 +64,13 @@ def read_optimization_measure_db(metric_name):
     try:
         app_logger.debug(f"read_optimization_measure_db")
         db_config = read_db_config()
-        ip = db_config['ip']
+        mysql_ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
 
-        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+        conn = pymysql.connect(host=mysql_ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
         cursor = conn.cursor()
         sql = f"""SELECT `optimization_measure`,`optimization_suggestion`
@@ -92,14 +92,16 @@ def read_optimization_measure_db(metric_name):
     except Exception as e:
         if 'conn' in locals():
             conn.close()
-        app_logger.error(f"An error occurred: {str(e)}")
+        app_logger.error(f"read_optimization_measure_db: {str(e)}")
         return {"error": f"{e}"}
 
 
-def node_data_insert_db(ip, type, start_time, data):
+def node_data_insert_db(node, type, start_time, data, duration, task_name, runtimes):
     """
     插入任务数据
-    :param task_name:
+    :param node:
+    :param type:
+    :param start_time:
     :param data: 任务信息
     :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
     """
@@ -108,34 +110,40 @@ def node_data_insert_db(ip, type, start_time, data):
     try:
         app_logger.debug(f"任务信息插入历史数据库")
         db_config = read_db_config()
-        ip = db_config['ip']
+        mysql_ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
-        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+        conn = pymysql.connect(host=mysql_ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
 
         cursor = conn.cursor()
-        sql2 = f"""CREATE TABLE  IF NOT EXISTS  node_data (
-                        id INT AUTO_INCREMENT PRIMARY KEY,
-                        ip VARCHAR(255),
-                        type VARCHAR(255),
-                        start_time DATETIME,
-                        data TEXT
-                    );"""
+        sql2 = f"""CREATE TABLE IF NOT EXISTS `node_data` (
+                      `id` int(11) NOT NULL AUTO_INCREMENT,
+                      `node` varchar(255) DEFAULT NULL,
+                      `type` varchar(255) DEFAULT NULL,
+                      `duration` int(11) DEFAULT NULL,
+                      `task_name` varchar(255) DEFAULT NULL,
+                      `runtimes` int(11) DEFAULT NULL,
+                      `start_time` datetime DEFAULT NULL,
+                      `data` text,
+                      PRIMARY KEY (`id`),
+                      UNIQUE KEY `runtimes_task_name_type_node` (`runtimes`,`task_name`,`type`,`node`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+                    """
         cursor.execute(sql2)
     except Exception as e:
         if 'conn' in locals():
             conn.close()
-        app_logger.error(f"An error occurred: {str(e)}")
+        app_logger.error(f"任务信息插入历史数据库: {str(e)}")
         return {"error": f"{e}"}
     # 插入数据
     try:
         # print(results)
-        sql = f"""INSERT INTO `node_data` (`ip`, `type`, `start_time`, `data`)
-                VALUES ( (%s), (%s), (%s),(%s))"""
-        cursor.execute(sql2, (f"{ip}", f"{type}", f"{start_time}", f"{data}"))
+        sql = f"""INSERT INTO `node_data` (`node`, `type`, `start_time`, `data`, `duration`, `task_name`, `runtimes`)
+                VALUES ( (%s), (%s), (%s),(%s), (%s), (%s),(%s))"""
+        cursor.execute(sql, (f"{node}", f"{type}", f"{start_time}", f"{data}", f"{duration}", f"{task_name}", f"{runtimes}"))
         conn.commit()
         cursor.close()
     except Exception as e:
@@ -143,7 +151,7 @@ def node_data_insert_db(ip, type, start_time, data):
         # 确认关闭连接
         if 'conn' in locals():
             conn.close()
-        app_logger.error(e)
+        app_logger.error(f"任务信息插入历史数据库:{e}")
         return {"error": f"{e}"}
     conn.close()
     return {"success": "success"}

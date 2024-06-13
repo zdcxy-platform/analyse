@@ -5,7 +5,7 @@ from task.logmanage import setup_logger
 app_logger = setup_logger("analyse_manager", "./logs/app.log")
 
 
-def analyse_cpu(ip, start_time):
+def analyse_cpu(ip, start_time, duration, task_name, runtimes):
     """
 
     :param ip:
@@ -17,11 +17,11 @@ def analyse_cpu(ip, start_time):
     try:
         app_logger.debug(f"分析节点{ip}CPU，时间为：{start_time}")
         analyse = read_analyse_db("CPU")
-        cpu_info = cpu_influxdb2(ip, start_time)
-        context_switches_info = context_switches_influxdb2(ip, start_time)
+        cpu_info = cpu_influxdb2(ip, start_time,duration)
+        context_switches_info = context_switches_influxdb2(ip, start_time, duration)
         analyse_data = cpu_info
         analyse_data.update(context_switches_info)
-        node_data_insert_db(ip, 'CPU', start_time, analyse_data)
+        node_data_insert_db(ip, 'CPU', start_time, analyse_data, duration, task_name, runtimes)
 
         return_result = []
         for tele_one in analyse_data:
@@ -116,7 +116,7 @@ def analyse_cpu(ip, start_time):
         return {"error": f"{e}"}
 
 
-def analyse_memory(ip, start_time):
+def analyse_memory(ip, start_time, duration, task_name, runtimes):
     """
 
     :param ip:
@@ -128,9 +128,9 @@ def analyse_memory(ip, start_time):
     try:
         app_logger.debug(f"分析节点{ip}内存，时间为：{start_time}")
         analyse = read_analyse_db("内存")
-        memory_info = memory_influxdb2(ip, start_time)
+        memory_info = memory_influxdb2(ip, start_time, duration)
         analyse_data = memory_info
-        node_data_insert_db(ip, '内存', start_time, analyse_data)
+        node_data_insert_db(ip, '内存', start_time, analyse_data, duration, task_name, runtimes)
         return_result = []
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
@@ -289,7 +289,7 @@ def convert_bytes2(num):
         num /= 1024.0
 
 
-def analyse_disk(ip, start_time):
+def analyse_disk(ip, start_time, duration, task_name, runtimes):
     """
 
     :param ip:
@@ -299,8 +299,8 @@ def analyse_disk(ip, start_time):
     try:
         app_logger.debug(f"分析节点{ip}磁盘，时间为：{start_time}")
         analyse = read_analyse_db("存储")
-        analyse_data_all = disk_influxdb2(ip, start_time)
-        node_data_insert_db(ip, '存储', start_time, analyse_data_all)
+        analyse_data_all = disk_influxdb2(ip, start_time, duration)
+        node_data_insert_db(ip, '存储', start_time, analyse_data_all, duration, task_name, runtimes)
         return_result = []
         for tele_one in analyse:
             value = {}
@@ -383,20 +383,20 @@ def analyse_disk(ip, start_time):
         return {"error": f"{e}"}
 
 
-def analyse_network(ip, start_time):
+def analyse_network(ip, start_time, duration, task_name, runtimes):
     """
 
     :param ip:
     :param start_time:
     :return:
     """
-    # try:
-    if True:
+    try:
+    # if True:
         app_logger.debug(f"分析节点{ip}网络，时间为：{start_time}")
         analyse = read_analyse_db("网络")
         # print(analyse)
-        analyse_data_all = network_influxdb2(ip, start_time)
-        node_data_insert_db(ip, '网络', start_time, analyse_data_all)
+        analyse_data_all = network_influxdb2(ip, start_time, duration)
+        node_data_insert_db(ip, '网络', start_time, analyse_data_all, duration, task_name, runtimes)
         # print(analyse_data_all)
         return_result = []
         for tele_one in analyse:
@@ -480,12 +480,12 @@ def analyse_network(ip, start_time):
                 return_result.append(tmp)
 
         return return_result
-    # except Exception as e:
-    #     app_logger.error(e)
-    #     return {"error": f"{e}"}
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
 
 
-def analyse_os(ip, start_time):
+def analyse_os(ip, start_time, duration, task_name, runtimes):
     """
 
     :param ip: 10.10.43.31
@@ -496,10 +496,10 @@ def analyse_os(ip, start_time):
         # if True:
         app_logger.debug(f"分析节点{ip}系统配置，时间为：{start_time}")
         analyse = read_analyse_db("OS配置")
-        os_info = os_influxdb2(ip, start_time)
+        os_info = os_influxdb2(ip, start_time, duration)
         # print(os_info)
         analyse_data = os_info
-        node_data_insert_db(ip, 'OS配置', start_time, analyse_data)
+        node_data_insert_db(ip, 'OS配置', start_time, analyse_data, duration, task_name, runtimes)
         return_result = []
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
@@ -537,7 +537,7 @@ def analyse_os(ip, start_time):
         return {"error": f"{e}"}
 
 
-def analyse_all(ip, start_time):
+def analyse_all(ip, start_time, duration, task_name, runtimes):
     """
     分析所以的指标
     :param ip: 10.10.43.31
@@ -552,11 +552,11 @@ def analyse_all(ip, start_time):
     """
     try:
         app_logger.debug(f"分析节点{ip} all，时间为：{start_time}")
-        cpu_analyse_info = analyse_cpu(ip, start_time)
-        memory_analyse_info = analyse_memory(ip, start_time)
-        disk_analyse_info = analyse_disk(ip, start_time)
-        network_analyse_info = analyse_network(ip, start_time)
-        os_info = analyse_os(ip, start_time)
+        cpu_analyse_info = analyse_cpu(ip, start_time, duration, task_name, runtimes)
+        memory_analyse_info = analyse_memory(ip, start_time, duration, task_name, runtimes)
+        disk_analyse_info = analyse_disk(ip, start_time, duration, task_name, runtimes)
+        network_analyse_info = analyse_network(ip, start_time, duration, task_name, runtimes)
+        os_info = analyse_os(ip, start_time, duration, task_name, runtimes)
         return {
             'CPU': cpu_analyse_info,
             '内存': memory_analyse_info,

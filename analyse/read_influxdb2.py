@@ -5,7 +5,7 @@ from influxdb_client import InfluxDBClient
 app_logger = setup_logger("read_influxdb2", "./logs/app.log")
 
 
-def cpu_influxdb2(ip, start_time):
+def cpu_influxdb2(ip, start_time, duration):
     """
 
     :param ip:
@@ -29,7 +29,8 @@ def cpu_influxdb2(ip, start_time):
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
-        time_utc_end = time_utc + timedelta(minutes=5)
+        # time_utc_end = time_utc + timedelta(seconds=duration)
+        time_utc_end = time_utc + timedelta(seconds=duration)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')
@@ -58,7 +59,7 @@ def cpu_influxdb2(ip, start_time):
         return {"error": f"{e}"}
 
 
-def context_switches_influxdb2(ip, start_time):
+def context_switches_influxdb2(ip, start_time, duration):
     """
 
     :param ip:
@@ -73,7 +74,7 @@ def context_switches_influxdb2(ip, start_time):
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
-        time_utc_end = time_utc + timedelta(minutes=5)
+        time_utc_end = time_utc + timedelta(seconds=duration)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')
@@ -103,7 +104,7 @@ def context_switches_influxdb2(ip, start_time):
         return {"error": f"{e}"}
 
 
-def memory_influxdb2(ip, start_time):
+def memory_influxdb2(ip, start_time, duration):
     """
 
     :param ip:
@@ -118,7 +119,7 @@ def memory_influxdb2(ip, start_time):
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
-        time_utc_end = time_utc + timedelta(minutes=5)
+        time_utc_end = time_utc + timedelta(seconds=duration)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')
@@ -164,7 +165,7 @@ def memory_influxdb2(ip, start_time):
         return {"error": f"{e}"}
 
 
-def disk_influxdb2(ip, start_time):
+def disk_influxdb2(ip, start_time, duration):
     """
 
     :param ip:
@@ -179,7 +180,7 @@ def disk_influxdb2(ip, start_time):
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
-        time_utc_end = time_utc + timedelta(minutes=5)
+        time_utc_end = time_utc + timedelta(seconds=duration)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')
@@ -215,7 +216,7 @@ def disk_influxdb2(ip, start_time):
         return {"error": f"{e}"}
 
 
-def network_influxdb2(ip, start_time):
+def network_influxdb2(ip, start_time, duration):
     """
 
     :param ip:
@@ -230,7 +231,7 @@ def network_influxdb2(ip, start_time):
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
-        time_utc_end = time_utc + timedelta(minutes=5)
+        time_utc_end = time_utc + timedelta(seconds=duration)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')
@@ -266,7 +267,7 @@ def network_influxdb2(ip, start_time):
         return {"error": f"{e}"}
 
 
-def os_influxdb2(ip, start_time):
+def os_influxdb2(ip, start_time, duration):
     """
 
     :param ip:
@@ -282,7 +283,7 @@ def os_influxdb2(ip, start_time):
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
-        time_utc_end = time_utc + timedelta(minutes=5)
+        time_utc_end = time_utc + timedelta(seconds=duration)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')
