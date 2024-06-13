@@ -484,6 +484,13 @@ def task_delete_db(task_name):
 
         cursor.execute(sql3, (f"{task_name}",))
 
+
+        sql4 = f""" DELETE FROM `node_data` 
+                where `task_name` = (%s)
+                """
+
+        cursor.execute(sql4, (f"{task_name}",))
+
         conn.commit()
         cursor.close()
         conn.close()
@@ -1044,7 +1051,7 @@ def data_select_db(task_name, runtimes, node):
             'task_name': task_name,
             'runtimes': runtimes,
             'node': node,
-            'result': results
+            'result': ast.literal_eval(f"{results}")
             # 'result': json.loads(result.replace("'", "\"")),
         }
         # print(return_result)
