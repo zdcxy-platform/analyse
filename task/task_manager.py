@@ -432,7 +432,7 @@ def result_data_select(task_name, runtimes, node):
         if status.get("success") == 'running':
             return {"error": "任务运行中"}
         return_result = data_select_db(task_name, runtimes, node)
-        print(return_result)
+        # print(return_result)
         # perf_result = perf_select_db(task_name, runtimes, node)
         # return_result['result']['perf'] = (perf_result)
         return return_result

@@ -1019,7 +1019,7 @@ def data_select_db(task_name, runtimes, node):
         cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "内存"))
         result2 = cursor.fetchone()
 
-        cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "存储"))
+        cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "网络"))
         result3 = cursor.fetchone()
 
         cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "存储"))
@@ -1029,11 +1029,11 @@ def data_select_db(task_name, runtimes, node):
         result5 = cursor.fetchone()
 
         results = {
-            "CPU": result1,
-            "内存": result2,
-            "存储": result3,
-            "存储": result4,
-            "OS配置": result5,
+            "CPU": ast.literal_eval(result1[0]),
+            "内存": ast.literal_eval(result2[0]),
+            "网络": ast.literal_eval(result3[0]),
+            "存储": ast.literal_eval(result4[0]),
+            "OS配置": ast.literal_eval(result5[0]),
         }
 
 
