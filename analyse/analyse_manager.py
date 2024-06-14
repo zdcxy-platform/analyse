@@ -25,6 +25,8 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
         analyse_data.update(context_switches_info)
 
         return_result = []
+        if analyse_data.get('error'):
+            return []
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
             if (tmp):
@@ -183,6 +185,8 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
         memory_info = memory_influxdb2(ip, start_time, duration)
         analyse_data = memory_info
         return_result = []
+        if analyse_data.get('error'):
+            return []
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
             if (tmp):
@@ -386,6 +390,8 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
         analyse = read_analyse_db("存储")
         analyse_data_all = disk_influxdb2(ip, start_time, duration)
         return_result = []
+        if analyse_data_all.get('error'):
+            return []
         for tele_one in analyse:
             value = {}
             tmp = {}
@@ -552,6 +558,8 @@ def analyse_network(ip, start_time, duration, task_name, runtimes):
         analyse_data_all = network_influxdb2(ip, start_time, duration)
         # print(analyse_data_all)
         return_result = []
+        if analyse_data_all.get('error'):
+            return []
         for tele_one in analyse:
             conture = 0
             value = {}
@@ -737,6 +745,8 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
         # print(os_info)
         analyse_data = os_info
         return_result = []
+        if analyse_data.get('error'):
+            return []
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
             if (tmp):
