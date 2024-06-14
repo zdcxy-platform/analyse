@@ -155,3 +155,5 @@ def node_data_insert_db(node, type, start_time, data, duration, task_name, runti
         return {"error": f"{e}"}
     conn.close()
     return {"success": "success"}
+
+

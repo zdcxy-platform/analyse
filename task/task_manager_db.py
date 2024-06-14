@@ -926,7 +926,8 @@ def result_insert_db(data):
                         task_name VARCHAR(255),
                         runtimes VARCHAR(255),
                         node VARCHAR(255),
-                        result TEXT
+                        result TEXT,
+                        result_data TEXT
                     );"""
         cursor.execute(sql)
     except Exception as e:
@@ -938,10 +939,10 @@ def result_insert_db(data):
     try:
         cursor = conn.cursor()
 
-        sql = f"""INSERT INTO `results` (`task_name`,`runtimes`, `node`, `result`)
-                VALUES ( (%s), (%s), (%s),  (%s))"""
+        sql = f"""INSERT INTO `results` (`task_name`,`runtimes`, `node`, `result`,`result_data`)
+                VALUES ( (%s), (%s), (%s),  (%s), (%s))"""
         cursor.execute(sql, (
-            data.get("task_name"), f"{data.get('runtimes')}", data.get("node"), f"{data.get('result')}"))
+            data.get("task_name"), f"{data.get('runtimes')}", data.get("node"), f"{data.get('result')}", f"{data.get('result_data')}"))
         conn.commit()
         cursor.close()
     except Exception as e:
@@ -1019,6 +1020,50 @@ def data_select_db(task_name, runtimes, node):
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
         cursor = conn.cursor()
+        sql = f"SELECT `result_data` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
+        cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
+        results = cursor.fetchone()
+
+        app_logger.debug(results)
+        cursor.close()
+        conn.close()
+        result = results[0]
+        return_result = {
+            'task_name': task_name,
+            'runtimes': runtimes,
+            'node': node,
+            'result': ast.literal_eval(result)
+            # 'result': json.loads(result.replace("'", "\"")),
+        }
+        return return_result
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return {"error": f"{e}"}
+
+
+def source_data_select_db(task_name, runtimes, node):
+    """
+
+    :param task_name:
+    :param runtimes:
+    :param node:
+    :return:
+    """
+
+    try:
+    # if True:
+        app_logger.debug(f"查询{task_name}任务结果信息")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+        cursor = conn.cursor()
         sql = f"SELECT `data` from `node_data` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s) AND type = (%s)"
         cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "CPU"))
         result1 = cursor.fetchone()
@@ -1059,7 +1104,7 @@ def data_select_db(task_name, runtimes, node):
     except Exception as e:
         if 'conn' in locals():
             conn.close()
-        app_logger.error(f"An error occurred: {str(e)}")
+        app_logger.error(f"data_select_db: {str(e)}")
         return {"error": f"{e}"}
 
 

@@ -29,8 +29,8 @@ def cpu_influxdb2(ip, start_time, duration):
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
-        # time_utc_end = time_utc + timedelta(seconds=duration)
-        time_utc_end = time_utc + timedelta(seconds=duration)
+        # time_utc_end = time_utc + timedelta(seconds=duration+30)
+        time_utc_end = time_utc + timedelta(seconds=duration+30)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')
@@ -74,7 +74,7 @@ def context_switches_influxdb2(ip, start_time, duration):
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
-        time_utc_end = time_utc + timedelta(seconds=duration)
+        time_utc_end = time_utc + timedelta(seconds=duration+30)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')
@@ -119,7 +119,7 @@ def memory_influxdb2(ip, start_time, duration):
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
-        time_utc_end = time_utc + timedelta(seconds=duration)
+        time_utc_end = time_utc + timedelta(seconds=duration+30)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')
@@ -180,7 +180,7 @@ def disk_influxdb2(ip, start_time, duration):
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
-        time_utc_end = time_utc + timedelta(seconds=duration)
+        time_utc_end = time_utc + timedelta(seconds=duration+30)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')
@@ -231,7 +231,7 @@ def network_influxdb2(ip, start_time, duration):
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
-        time_utc_end = time_utc + timedelta(seconds=duration)
+        time_utc_end = time_utc + timedelta(seconds=duration+30)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')
@@ -283,7 +283,7 @@ def os_influxdb2(ip, start_time, duration):
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
-        time_utc_end = time_utc + timedelta(seconds=duration)
+        time_utc_end = time_utc + timedelta(seconds=duration+30)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
         bucket = influxdb_conf.get('bucket')

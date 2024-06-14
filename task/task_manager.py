@@ -6,7 +6,7 @@ import requests
 from task.input import *
 from task.logmanage import *
 from task.task_manager_db import *
-from analyse.analyse_manager import analyse_all
+from analyse.analyse_manager import analyse_all, analyse_all_data
 from analyse.perf_analyse import perf_analyse_svg, perf_save_data, perf_g_run
 
 app_logger = setup_logger("task_manager", "./logs/app.log")
@@ -246,11 +246,13 @@ def result_insert(task_name, runtimes, start_time, node_list):
         time.sleep(duration + 60)
         for node in node_list:
             result_tmp = analyse_all(node, start_time, duration, task_name, runtimes)
+            result_data_tmp = analyse_all_data(node, start_time, duration, task_name, runtimes)
             data = {
                 'task_name': task_name,
                 'runtimes': runtimes,
                 'node': node,
-                'result': result_tmp
+                'result': result_tmp,
+                'result_data': result_data_tmp
             }
             result_insert_db(data)
             perf_insert_db(data)
