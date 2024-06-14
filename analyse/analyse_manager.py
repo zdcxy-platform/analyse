@@ -140,12 +140,13 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
 
 
         analyse_all_data = []
-        for tele_one in analyse_data:
+        for tele_one in analyse:
             tmp = analyse.get(tele_one)
+            tmp_all = {}
             if (tmp):
                 value = analyse_data.get(tele_one)
                 if value is None:
-                    tmp_all.update({'采集值': "未采集"})
+                    tmp.update({'采集值': "未采集"})
                 else:
                     if tmp.get('指标') == "context_switches":
                         tmp.update({'采集值': value})
@@ -157,6 +158,8 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
                 analyse_all_data.append(tmp_all)
+            else:
+                analyse_data
         # print(analyse_all_data)
         return analyse_all_data
     except Exception as e:
@@ -320,12 +323,13 @@ def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
 
         analyse_all_data = []
         return_result = []
-        for tele_one in analyse_data:
+        for tele_one in analyse:
             tmp = analyse.get(tele_one)
+            tmp_all = {}
             if (tmp):
                 value = analyse_data.get(tele_one)
                 if value is None:
-                    tmp_all.update({'采集值': "未采集"})
+                    tmp.update({'采集值': "未采集"})
                 else:
 
                     if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
@@ -475,6 +479,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
     :return:
     """
     try:
+    # if True:
         app_logger.debug(f"分析节点{ip}磁盘，时间为：{start_time}")
         analyse = read_analyse_db("存储")
         analyse_data_all = disk_influxdb2(ip, start_time, duration)
@@ -482,12 +487,23 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
         node_data_insert_db(ip, '存储', start_time, analyse_data_all, duration, task_name, runtimes)
 
         analyse_all_data_all = []
-        return_result = []
+        if analyse_data_all.get('error'):
+            for tele_one in analyse:
+                tmp = analyse.get(tele_one)
+                tmp_all = copy.deepcopy(tmp)
+                del tmp_all["对比值"]
+                del tmp_all["对比规则"]
+                del tmp_all["优化建议"]
+                tmp_all.update({'采集值': "未采集"})
+                analyse_all_data_all.append(tmp_all)
+            return analyse_all_data_all
         for tele_one in analyse:
             value = {}
             tmp = {}
+            tmp_all = {}
             for device_name in analyse_data_all:
                 analyse_data = analyse_data_all[f'{device_name}']
+                # print(analyse_data)
                 # analyse_data.get(tele_one)
                 tmp = analyse.get(tele_one)
                 # print(tmp)
@@ -641,9 +657,21 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
         node_data_insert_db(ip, '网络', start_time, analyse_data_all, duration, task_name, runtimes)
         analyse_all_data_all = []
         return_result = []
+        if analyse_data_all.get('error'):
+            for tele_one in analyse:
+                tmp = analyse.get(tele_one)
+                tmp_all = copy.deepcopy(tmp)
+                del tmp_all["对比值"]
+                del tmp_all["对比规则"]
+                del tmp_all["优化建议"]
+                tmp_all.update({'采集值': "未采集"})
+                analyse_all_data_all.append(tmp_all)
+            return analyse_all_data_all
         for tele_one in analyse:
             conture = 0
             value = {}
+            tmp = {}
+            tmp_all = {}
             for device_name in analyse_data_all:
                 if device_name == "all":
                     break
@@ -763,7 +791,7 @@ def analyse_os_data(ip, start_time, duration, task_name, runtimes):
         node_data_insert_db(ip, 'OS配置', start_time, analyse_data, duration, task_name, runtimes)
 
         analyse_all_data = []
-        for tele_one in analyse_data:
+        for tele_one in analyse:
             tmp = analyse.get(tele_one)
             if (tmp):
                 value = analyse_data.get(tele_one)
