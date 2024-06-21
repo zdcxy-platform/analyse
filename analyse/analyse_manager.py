@@ -34,11 +34,11 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                         if value is None:
                             pass
                         else:
-                            if tmp.get('指标') == "context_switches":
-                                tmp.update({'采集值': value})
-                            else:
+                            if 'usage' in tmp.get('指标'):
                                 tmp.update({'采集值': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
+                            else:
+                                tmp.update({'采集值': value})
                             return_result.append(tmp)
                 elif tmp.get("对比规则") == "大于等于":
                     if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
@@ -46,11 +46,11 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                         if value is None:
                             pass
                         else:
-                            if tmp.get('指标') == "context_switches":
-                                tmp.update({'采集值': value})
-                            else:
+                            if 'usage' in tmp.get('指标'):
                                 tmp.update({'采集值': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
+                            else:
+                                tmp.update({'采集值': value})
                             return_result.append(tmp)
                 elif tmp.get("对比规则") == "小于":
                     if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
@@ -58,11 +58,11 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                         if value is None:
                             pass
                         else:
-                            if tmp.get('指标') == "context_switches":
-                                tmp.update({'采集值': value})
-                            else:
+                            if 'usage' in tmp.get('指标'):
                                 tmp.update({'采集值': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
+                            else:
+                                tmp.update({'采集值': value})
                             return_result.append(tmp)
                 elif tmp.get("对比规则") == "小于等于":
                     if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
@@ -70,11 +70,11 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                         if value is None:
                             pass
                         else:
-                            if tmp.get('指标') == "context_switches":
-                                tmp.update({'采集值': value})
-                            else:
+                            if 'usage' in tmp.get('指标'):
                                 tmp.update({'采集值': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
+                            else:
+                                tmp.update({'采集值': value})
                             return_result.append(tmp)
                 elif tmp.get("对比规则") == "等于":
                     if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
@@ -82,11 +82,11 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                         if value is None:
                             pass
                         else:
-                            if tmp.get('指标') == "context_switches":
-                                tmp.update({'采集值': value})
-                            else:
+                            if 'usage' in tmp.get('指标'):
                                 tmp.update({'采集值': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
+                            else:
+                                tmp.update({'采集值': value})
                             return_result.append(tmp)
                 elif tmp.get("对比规则") == "不等于":
                     if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
@@ -94,23 +94,22 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                         if value is None:
                             pass
                         else:
-                            if tmp.get('指标') == "context_switches":
-                                tmp.update({'采集值': value})
-                            else:
+                            if 'usage' in tmp.get('指标'):
                                 tmp.update({'采集值': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
-                            return_result.append(tmp)
+                            else:
+                                tmp.update({'采集值': value})
                 elif tmp.get("对比规则") == "所有":
 
                     value = analyse_data.get(tele_one)
                     if value is None:
                         pass
                     else:
-                        if tmp.get('指标') == "context_switches":
-                            tmp.update({'采集值': value})
-                        else:
+                        if 'usage' in tmp.get('指标'):
                             tmp.update({'采集值': f"{value}%"})
                             tmp["对比值"] = f"{tmp.get('对比值')}%"
+                        else:
+                            tmp.update({'采集值': value})
                         return_result.append(tmp)
                 else:
                     pass
@@ -146,11 +145,11 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
                 if value is None:
                     tmp.update({'采集值': "未采集"})
                 else:
-                    if tmp.get('指标') == "context_switches":
-                        tmp.update({'采集值': value})
-                    else:
+                    if 'usage' in tmp.get('指标'):
                         tmp.update({'采集值': f"{value}%"})
                         tmp["对比值"] = f"{tmp.get('对比值')}%"
+                    else:
+                        tmp.update({'采集值': value})
                 tmp_all = copy.deepcopy(tmp)
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
@@ -704,10 +703,17 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                 else:
                     tmp = analyse.get(tele_one)
                 if tmp:
-                    if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                        value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                    # print(tmp)
+                    device_value = analyse_data.get(tele_one)
+                    if device_value is None:
+                        value.update({f"{device_name}": "未采集"})
                     else:
-                        value.update({f"{device_name}": analyse_data.get(tele_one)})
+                        if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                            value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                        else:
+                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                    # else:
+                    #     value.update({f"{device_name}":  "未采集"})
                 else:
                     value.update({f"{device_name}": "未采集"})
             if value:
@@ -965,12 +971,14 @@ def analyse_all_data(ip, start_time, duration, task_name, runtimes):
         disk_analyse_info = analyse_disk_data(ip, start_time, duration, task_name, runtimes)
         network_analyse_info = analyse_network_data(ip, start_time, duration, task_name, runtimes)
         os_info = analyse_os_data(ip, start_time, duration, task_name, runtimes)
+        analyse_pcie = analyse_pcie_data(ip, start_time, duration, task_name, runtimes)
         return {
             'CPU': cpu_analyse_info,
             '内存': memory_analyse_info,
             '存储': disk_analyse_info,
             '网络': network_analyse_info,
             'OS配置': os_info,
+            'pcie': analyse_pcie
         }
     except Exception as e:
         app_logger.error(e)
