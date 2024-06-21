@@ -20,9 +20,7 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
         app_logger.debug(f"分析节点{ip}CPU，时间为：{start_time}")
         analyse = read_analyse_db("CPU")
         cpu_info = cpu_influxdb2(ip, start_time,duration)
-        context_switches_info = context_switches_influxdb2(ip, start_time, duration)
         analyse_data = cpu_info
-        analyse_data.update(context_switches_info)
 
         return_result = []
         if analyse_data.get('error'):
@@ -135,9 +133,7 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
         app_logger.debug(f"分析节点{ip}CPU，时间为：{start_time}")
         analyse = read_analyse_db("CPU")
         cpu_info = cpu_influxdb2(ip, start_time, duration)
-        context_switches_info = context_switches_influxdb2(ip, start_time, duration)
         analyse_data = cpu_info
-        analyse_data.update(context_switches_info)
         node_data_insert_db(ip, 'CPU', start_time, analyse_data, duration, task_name, runtimes)
 
 
@@ -388,9 +384,12 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
     try:
         app_logger.debug(f"分析节点{ip}磁盘，时间为：{start_time}")
         analyse = read_analyse_db("存储")
-        analyse_data_all = disk_influxdb2(ip, start_time, duration)
+        analyse_data_all_tmp = disk_influxdb2(ip, start_time, duration)
+        analyse_data_all = analyse_data_all_tmp.get('io')
         return_result = []
-        if analyse_data_all.get('error'):
+        if analyse_data_all:
+            pass
+        else:
             return []
         for tele_one in analyse:
             value = {}
@@ -488,12 +487,15 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
     # if True:
         app_logger.debug(f"分析节点{ip}磁盘，时间为：{start_time}")
         analyse = read_analyse_db("存储")
-        analyse_data_all = disk_influxdb2(ip, start_time, duration)
+        analyse_data_all_tmp = disk_influxdb2(ip, start_time, duration)
+        analyse_data_all = analyse_data_all_tmp.get('io')
         # print(analyse_data_all)
-        node_data_insert_db(ip, '存储', start_time, analyse_data_all, duration, task_name, runtimes)
+        node_data_insert_db(ip, '存储', start_time, analyse_data_all_tmp, duration, task_name, runtimes)
 
         analyse_all_data_all = []
-        if analyse_data_all.get('error'):
+        if analyse_data_all:
+            pass
+        else:
             for tele_one in analyse:
                 tmp = analyse.get(tele_one)
                 tmp_all = copy.deepcopy(tmp)
@@ -555,10 +557,13 @@ def analyse_network(ip, start_time, duration, task_name, runtimes):
         app_logger.debug(f"分析节点{ip}网络，时间为：{start_time}")
         analyse = read_analyse_db("网络")
         # print(analyse)
-        analyse_data_all = network_influxdb2(ip, start_time, duration)
+        analyse_data_all_tmp = network_influxdb2(ip, start_time, duration)
+        analyse_data_all = analyse_data_all_tmp.get('io')
         # print(analyse_data_all)
         return_result = []
-        if analyse_data_all.get('error'):
+        if analyse_data_all:
+            pass
+        else:
             return []
         for tele_one in analyse:
             conture = 0
@@ -660,12 +665,15 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
         app_logger.debug(f"分析节点{ip}网络，时间为：{start_time}")
         analyse = read_analyse_db("网络")
         # print(analyse)
-        analyse_data_all = network_influxdb2(ip, start_time, duration)
+        analyse_data_all_tmp = network_influxdb2(ip, start_time, duration)
+        analyse_data_all = analyse_data_all_tmp.get('io')
         # print(analyse_data_all)
-        node_data_insert_db(ip, '网络', start_time, analyse_data_all, duration, task_name, runtimes)
+        node_data_insert_db(ip, '网络', start_time, analyse_data_all_tmp, duration, task_name, runtimes)
         analyse_all_data_all = []
         return_result = []
-        if analyse_data_all.get('error'):
+        if analyse_data_all:
+            pass
+        else:
             for tele_one in analyse:
                 tmp = analyse.get(tele_one)
                 tmp_all = copy.deepcopy(tmp)
@@ -823,6 +831,86 @@ def analyse_os_data(ip, start_time, duration, task_name, runtimes):
     except Exception as e:
         app_logger.error(e)
         return {"error": f"{e}"}
+
+
+
+
+def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
+    """
+
+    :param ip:
+    :param start_time:
+    :return:
+    """
+    try:
+        # if True:
+        app_logger.debug(f"分析节点{ip}网络，时间为：{start_time}")
+        analyse = read_analyse_db("pcie")
+        # print(analyse)
+        analyse_data_all_tmp = pcie_influxdb2(ip, start_time, duration)
+
+        analyse_data_all = analyse_data_all_tmp
+        # print(analyse_data_all)
+        node_data_insert_db(ip, '网络', start_time, analyse_data_all_tmp, duration, task_name, runtimes)
+        analyse_all_data_all = []
+        return_result = []
+        if analyse_data_all:
+            pass
+        else:
+            for tele_one in analyse:
+                tmp = analyse.get(tele_one)
+                tmp_all = copy.deepcopy(tmp)
+                del tmp_all["对比值"]
+                del tmp_all["对比规则"]
+                del tmp_all["优化建议"]
+                tmp_all.update({'采集值': "未采集"})
+                analyse_all_data_all.append(tmp_all)
+            return analyse_all_data_all
+        for tele_one in analyse:
+            conture = 0
+            value = {}
+            tmp = {}
+            tmp_all = {}
+            for device_name in analyse_data_all:
+
+                analyse_data = analyse_data_all[f'{device_name}']
+
+                tmp = analyse.get(tele_one)
+                if tmp:
+                    if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                        value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                    else:
+                        value.update({f"{device_name}": analyse_data.get(tele_one)})
+                else:
+                    value.update({f"{device_name}": "未采集"})
+            if value:
+                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                    tmp["对比值"] = convert_bytes(tmp.get("对比值"))
+                tmp.update({'采集值': value})
+                return_result.append(tmp)
+                tmp_all = copy.deepcopy(tmp)
+                del tmp_all["对比值"]
+                del tmp_all["对比规则"]
+                del tmp_all["优化建议"]
+                analyse_all_data_all.append(tmp_all)
+            else:
+                tmp_all = copy.deepcopy(tmp)
+
+                del tmp_all["对比值"]
+                del tmp_all["对比规则"]
+                del tmp_all["优化建议"]
+                tmp_all.update({'采集值': "未采集"})
+                analyse_all_data_all.append(tmp_all)
+
+
+        # print(analyse_all_data_all)
+
+        return analyse_all_data_all
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
 
 
 def analyse_all(ip, start_time, duration, task_name, runtimes):

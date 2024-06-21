@@ -1,6 +1,8 @@
-from task.logmanage import read_influxdb2_config, setup_logger
 from datetime import datetime, timedelta
+
 from influxdb_client import InfluxDBClient
+
+from task.logmanage import read_influxdb2_config, setup_logger
 
 app_logger = setup_logger("read_influxdb2", "./logs/app.log")
 
@@ -10,20 +12,11 @@ def cpu_influxdb2(ip, start_time, duration):
 
     :param ip:
     :param start_time:
-    :return:{
-        'usage_guest': 0.0,
-        'usage_guest_nice': 0.0,
-        'usage_idle': 95.35,
-        'usage_iowait': 0.01,
-        'usage_irq': 0.0,
-        'usage_nice': 0.0,
-        'usage_softirq': 0.03,
-        'usage_steal': 0.0,
-        'usage_system': 2.12,
-        'usage_user': 2.49}
+    :return:{'usage_guest': 0.0, 'usage_guest_nice': 0.0, 'usage_idle': 90.74, 'usage_iowait': 0.03, 'usage_irq': 0.0, 'usage_nice': 0.0, 'usage_softirq': 0.05, 'usage_steal': 0.0, 'usage_system': 2.2, 'usage_user': 6.97, 'plist': 4133.5, 'runq-sz': 19.0, 'context_switches': 133235452144.53, 'blocked': 0.0, 'paging': 0.0, 'sleeping': 625.53, 'unknown': 0.0, 'zombies': 0.0, 'load1': 11.7, 'load15': 12.96, 'load5': 11.77, 'n_cpus': 128.0, 'cpu_type': {'"CPU01"': 'Phytium_S2500/64', '"CPU02"': 'Phytium_S2500/64'}, 'MHz': {'"CPU01"': '2100MHz', '"CPU02"': '2100MHz'}, 'core_sum': '128', 'cpu_model': 'Phytium_S2500/64'}
     """
     # 获取influxdb2配置
     try:
+        # if True:
         app_logger.debug(f"cpu_influxdb2")
         influxdb_conf = read_influxdb2_config()
         # 格式化时间
@@ -37,122 +30,110 @@ def cpu_influxdb2(ip, start_time, duration):
         # 建立连接
         with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
                             org=influxdb_conf.get('orange')) as client:
-            query = f"""
-                from(bucket: "{bucket}")
-                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                      |> filter(fn: (r) => r["_measurement"] == "cpu")
-                      |> filter(fn: (r) => r["IP"] == "{ip}")
-                      |> filter(fn: (r) => r["cpu"] == "cpu-total")
-                      |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
-                      |> yield(name: "mean")
-                            """
+
             return_result = {}
+
+            query = f"""
+                    from(bucket: "{bucket}")
+                      |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                          |> filter(fn: (r) => r["_measurement"] == "cpu")
+                          |> filter(fn: (r) => r["IP"] == "{ip}")
+                          |> filter(fn: (r) => r["cpu"] == "cpu-total")
+                          |> filter(fn: (r) => r["_field"] == "usage_user" or r["_field"] == "usage_nice" 
+                            or r["_field"] == "usage_system" or r["_field"] == "usage_iowait" 
+                            or r["_field"] == "usage_irq"
+                            or r["_field"] == "usage_softirq" or r["_field"] == "usage_guest" 
+                            or r["_field"] == "usage_guest_nice"
+                            or r["_field"] == "usage_steal" or r["_field"] == "usage_idle" 
+                           )
+                          |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
+                          |> yield(name: "mean")
+
+                                """
             tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
             for table in tables:
                 for record in table.records:
+                    # print(record)
                     return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
-            # 关闭连接
-            client.close()
-        return return_result
-    except Exception as e:
-        app_logger.error(e)
-        return {"error": f"{e}"}
 
-
-def cpu_influxdb2_test(ip, start_time, duration):
-    """
-
-    :param ip:
-    :param start_time:
-    :return:{
-        'usage_guest': 0.0,
-        'usage_guest_nice': 0.0,
-        'usage_idle': 95.35,
-        'usage_iowait': 0.01,
-        'usage_irq': 0.0,
-        'usage_nice': 0.0,
-        'usage_softirq': 0.03,
-        'usage_steal': 0.0,
-        'usage_system': 2.12,
-        'usage_user': 2.49}
-    """
-    # 获取influxdb2配置
-    try:
-        app_logger.debug(f"cpu_influxdb2")
-        influxdb_conf = read_influxdb2_config()
-        # 格式化时间
-        time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
-        time_utc = time_obj - timedelta(hours=8)
-        # time_utc_end = time_utc + timedelta(seconds=duration)
-        time_utc_end = time_utc + timedelta(seconds=duration)
-        start_iso_time = time_utc.isoformat()
-        end_iso_time = time_utc_end.isoformat()
-        bucket = influxdb_conf.get('bucket')
-        # 建立连接
-        with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
-                            org=influxdb_conf.get('orange')) as client:
             query = f"""
-                from(bucket: "{bucket}")
-                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                      |> filter(fn: (r) => r["_measurement"] == "cpu")
-                      |> filter(fn: (r) => r["IP"] == "{ip}")
-                      |> filter(fn: (r) => r["_field"] == "cpu_model")
-                      |> distinct()
-                            """
-            print(query)
-            return_result = {}
+                    from(bucket: "{bucket}")
+                      |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                          |> filter(fn: (r) => r["_measurement"] == "system" 
+                          or r["_measurement"] == "processes" or r["_measurement"] == "cpu" 
+                          or r["_measurement"] == "kernel")
+                          |> filter(fn: (r) => r["IP"] == "{ip}")
+                          |> filter(fn: (r) => r["_field"] == "runq-sz" 
+                            or r["_field"] == "plist" or r["_field"] == "load1" or r["_field"] == "load5" 
+                            or r["_field"] == "load15" or r["_field"] == "n_cpus" or r["_field"] == "blocked" 
+                            or r["_field"] == "paging" or r["_field"] == "context_switches"
+                            or r["_field"] == "sleeping" or r["_field"] == "unknown" or r["_field"] == "zombies"
+                            or r["_field"] == "runq-sz" or r["_field"] == "plist" 
+                           )
+                          |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
+                          |> yield(name: "mean")
+
+                                            """
             tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
             for table in tables:
                 for record in table.records:
-                    print(record.get_value())
+                    # print(record)
+                    return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
+
+            query = f"""
+                    from(bucket: "{bucket}")
+                      |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                          |> filter(fn: (r) => r["_measurement"] == "cpu")
+                          |> filter(fn: (r) => r["IP"] == "{ip}")
+                          |> filter(fn: (r) => r["_field"] == "cpu_type")
+                          |> distinct()
+                                """
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            cpu_info = {}
+            for table in tables:
+                # print(table)
+                for record in table.records:
+                    cpu_name = record['cpu_name']
+                    cpu_field = record.get_value()
+                    cpu_info[cpu_name] = cpu_field
+            return_result[f'cpu_type'] = cpu_info
+
+            query = f"""
+                                from(bucket: "{bucket}")
+                                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                                      |> filter(fn: (r) => r["_measurement"] == "cpu")
+                                      |> filter(fn: (r) => r["IP"] == "{ip}")
+                                      |> filter(fn: (r) => r["_field"] == "MHz")
+                                      |> distinct()
+                                            """
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            cpu_info = {}
+            for table in tables:
+                # print(table)
+                for record in table.records:
+                    cpu_name = record['cpu_name']
+                    cpu_field = record.get_value()
+                    cpu_info[cpu_name] = cpu_field
+            return_result[f'MHz'] = cpu_info
+
+            # 关闭连接
+            query = f"""
+                    from(bucket: "{bucket}")
+                      |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                          |> filter(fn: (r) => r["_measurement"] == "c_inter" or r["_measurement"] == "cpu" 
+                          or r["_measurement"] == "ana" )
+                          |> filter(fn: (r) => r["IP"] == "{ip}")
+                          |> filter(fn: (r) => r["_field"] == "blocked" or r["_field"] == "paging" 
+                          or r["_field"] == "sleeping" or r["_field"] == "unknown" or r["_field"] == "zombies" 
+                          or r["_field"] == "cpu_model" or r["_field"] == "core_sum")
+                          |> distinct()
+                                """
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            for table in tables:
+                for record in table.records:
+                    # print(record)
                     return_result[f'{record.get_field()}'] = record.get_value()
-            # 关闭连接
-            client.close()
-        return return_result
-    except Exception as e:
-        app_logger.error(e)
-        return {"error": f"{e}"}
 
-
-
-def context_switches_influxdb2(ip, start_time, duration):
-    """
-
-    :param ip:
-    :param start_time:
-    :return:{'context_switches': 34814.35}
-    """
-    try:
-        app_logger.debug(f"context_switches_influxdb2")
-        # 获取influxdb2配置
-        influxdb_conf = read_influxdb2_config()
-
-        # 格式化时间
-        time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
-        time_utc = time_obj - timedelta(hours=8)
-        time_utc_end = time_utc + timedelta(seconds=duration)
-        start_iso_time = time_utc.isoformat()
-        end_iso_time = time_utc_end.isoformat()
-        bucket = influxdb_conf.get('bucket')
-        # 建立连接
-        with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
-                            org=influxdb_conf.get('orange')) as client:
-            query = f"""
-                from(bucket: "{bucket}")
-                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                      |> filter(fn: (r) => r["_measurement"] == "kernel")
-                      |> filter(fn: (r) => r["IP"] == "{ip}")
-                      |> filter(fn: (r) => r["_field"] == "context_switches")
-                      |> derivative(unit: 1s, nonNegative: true)
-                      |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
-                      |> yield(name: "mean")
-                            """
-            return_result = {}
-            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
-            for table in tables:
-                for record in table.records:
-                    return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
-            # 关闭连接
             client.close()
         return return_result
     except Exception as e:
@@ -185,9 +166,20 @@ def memory_influxdb2(ip, start_time, duration):
             query = f"""
                 from(bucket: "{bucket}")
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                      |> filter(fn: (r) => r["_measurement"] == "context" or r["_measurement"] == "kernel_vmstat")
+                      |> filter(fn: (r) => r["_measurement"] == "context" or r["_measurement"] == "kernel_vmstat"
+                      or  r["_measurement"] == "swap100" or r["_measurement"] == "mem"
+                      )
                       |> filter(fn: (r) => r["IP"] == "{ip}")
-                      |> derivative(unit: 1s, nonNegative: false)
+                      |> filter(fn: (r) => r["_field"] == "total"
+                      or r["_field"] == "free" or  r["_field"] == "used"
+                      or r["_field"] == "used_percent" or r["_field"] == "available"
+                      or r["_field"] == "buffered" or  r["_field"] == "cached"
+                      or r["_field"] == "huge_pages_free" or  r["_field"] == "huge_page_size"
+                      or r["_field"] == "pgpgin" or  r["_field"] == "pgpgout"
+                      or r["_field"] == "swap_cached"  or  r["_field"] == "swap_total"  
+                      or r["_field"] == "swap_free"  
+                      or r["_field"] == "pswpin" or  r["_field"] == "pswpout"
+                      )
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
                             """
@@ -198,19 +190,26 @@ def memory_influxdb2(ip, start_time, duration):
                 for record in table.records:
                     # print(record)
                     return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
+            query = f"""
+                    from(bucket: "{bucket}")
+                      |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                          |> filter(fn: (r) => r["_measurement"] == "kernel_vmstat"
+                          )
+                          |> filter(fn: (r) => r["IP"] == "{ip}")
+                          |> filter(fn: (r) => r["_field"] == "numa_hit" or  r["_field"] == "numa_miss"
+                          or r["_field"] == "numa_foreign" or  r["_field"] == "numa_interleave"
+                          or r["_field"] == "numa_local" or  r["_field"] == "numa_other"
 
-            query2 = f"""
-                            from(bucket: "{bucket}")
-                              |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                                  |> filter(fn: (r) => r["_measurement"] == "swap" or r["_measurement"] == "swap100" or r["_measurement"] == "mem")
-                                  |> filter(fn: (r) => r["IP"] == "{ip}")
-                                  |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
-                                  |> yield(name: "mean")
-                                        """
-            tables2 = client.query_api().query(org=influxdb_conf.get('orange'), query=query2)
-            for table in tables2:
-
+                          )
+                          |> derivative(unit: 1s, nonNegative: false)
+                          |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
+                          |> yield(name: "mean")
+                                """
+            # print(query)
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            for table in tables:
                 for record in table.records:
+                    # print(record)
                     return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
             # 关闭连接
             client.close()
@@ -243,29 +242,106 @@ def disk_influxdb2(ip, start_time, duration):
         # 建立连接
         with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
                             org=influxdb_conf.get('orange')) as client:
+            return_result = {}
+            result_io = {}
             query = f"""
                 from(bucket: "{bucket}")
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                       |> filter(fn: (r) => r["_measurement"] == "diskio" or r["_measurement"] == "io")
                       |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> filter(fn: (r) => r["_field"] == "read_bytes" or  r["_field"] == "write_bytes"
+                      or r["_field"] == "weighted_io_time" or  r["_field"] == "io_time")
                       |> derivative(unit: 1s, nonNegative: false)
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
                             """
-            return_result = {}
+
             tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
             name = ""
             for table in tables:
                 for record in table.records:
                     # print(record)
                     name = record["name"]
-                    if return_result.get(f"{name}"):
-                        return_result[f"{name}"][f'{record.get_field()}'] = round(record.get_value(), 2)
+                    if result_io.get(f"{name}"):
+                        result_io[f"{name}"][f'{record.get_field()}'] = round(record.get_value(), 2)
                     else:
-                        return_result[f"{name}"] = {}
-                        return_result[f"{name}"][f'{record.get_field()}'] = round(record.get_value(), 2)
+                        result_io[f"{name}"] = {}
+                        result_io[f"{name}"][f'{record.get_field()}'] = round(record.get_value(), 2)
+
+            result_hard = {}
+            query = f"""
+                    from(bucket: "{bucket}")
+                      |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                          |> filter(fn: (r) => r["_measurement"] == "harddisk")
+                          |> filter(fn: (r) => r["IP"] == "{ip}")
+                          |> filter(fn: (r) => r["_field"] == "disk_size" or  r["_field"] == "disk_type"
+                          or r["_field"] == "disk_product" or  r["_field"] == "read_ahead_kb"
+                          or r["_field"] == "scheduler" or  r["_field"] == "rq_affinity"
+                          or r["_field"] == "nr_requests" or  r["_field"] == "queue_depth"
+                          )
+                          |> distinct()
+                                        """
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            name = ""
+            for table in tables:
+                for record in table.records:
+                    # print(record)
+                    name = record["disk_name"]
+                    if result_hard.get(f"{name}"):
+                        result_hard[f"{name}"][f'{record.get_field()}'] = record.get_value()
+                    else:
+                        result_hard[f"{name}"] = {}
+                        result_hard[f"{name}"][f'{record.get_field()}'] = record.get_value()
+
+            result_raid = {}
+            query = f"""
+                    from(bucket: "{bucket}")
+                      |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                          |> filter(fn: (r) => r["_measurement"] == "raid")
+                          |> filter(fn: (r) => r["IP"] == "{ip}")
+                          |> filter(fn: (r) => r["_field"] == "vendor_model" or  r["_field"] == "cache"
+                          or r["_field"] == "firmware" or  r["_field"] == "driver_name"
+                          or r["_field"] == "driver_version" or  r["_field"] == "pci_address"
+                          or r["_field"] == "SN"
+                          )
+                          |> distinct()
+                                        """
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            for table in tables:
+                for record in table.records:
+                    # print(record)
+                    result_raid[f'{record.get_field()}'] = record.get_value()
+            result_fs = {}
+            query = f"""
+                    from(bucket: "{bucket}")
+                      |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                          |> filter(fn: (r) => r["_measurement"] == "fs")
+                          |> filter(fn: (r) => r["IP"] == "{ip}")
+                          |> filter(fn: (r) => r["_field"] == "mount" or  r["_field"] == "Mount_Parameter"
+                          or r["_field"] == "file_type" or  r["_field"] == "name"
+                          or r["_field"] == "lvm" 
+                          )
+                          |> distinct()
+                                        """
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            for table in tables:
+                for record in table.records:
+                    # print(record)
+                    name = record["filesystem"]
+                    if result_fs.get(f"{name}"):
+                        result_fs[f"{name}"][f'{record.get_field()}'] = record.get_value()
+                    else:
+                        result_fs[f"{name}"] = {}
+                        result_fs[f"{name}"][f'{record.get_field()}'] = record.get_value()
             # 关闭连接
             client.close()
+        return_result = {
+            'hard': result_hard,
+            'io': result_io,
+            'raid': result_raid,
+            'fs': result_fs,
+
+        }
         return return_result
     except Exception as e:
         app_logger.error(e)
@@ -280,6 +356,7 @@ def network_influxdb2(ip, start_time, duration):
     :return:{'context_switches': 34814.35}
     """
     try:
+        # if True:
         app_logger.debug(f"network_influxdb2")
         # 获取influxdb2配置
         influxdb_conf = read_influxdb2_config()
@@ -294,29 +371,70 @@ def network_influxdb2(ip, start_time, duration):
         # 建立连接
         with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
                             org=influxdb_conf.get('orange')) as client:
+            return_result = {}
+
+            result_io = {}
             query = f"""
                 from(bucket: "{bucket}")
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                       |> filter(fn: (r) => r["_measurement"] == "net")
                       |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> filter(fn: (r) => r["_field"] == "packets_recv" or  r["_field"] == "packets_sent"
+                      or r["_field"] == "bytes_recv" or  r["_field"] == "bytes_sent"
+                      or r["_field"] == "err_in" or  r["_field"] == "err_out"
+                      or r["_field"] == "drop_in" or  r["_field"] == "drop_out"
+                      )
                       |> derivative(unit: 1s, nonNegative: true)
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
                             """
-            return_result = {}
             tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
             interface = ""
             for table in tables:
                 for record in table.records:
                     interface = record["interface"]
-                    if return_result.get(interface):
-                        return_result[f"{interface}"][f'{record.get_field()}'] = round(record.get_value(), 2)
+                    if result_io.get(interface):
+                        result_io[f"{interface}"][f'{record.get_field()}'] = round(record.get_value(), 2)
                     else:
-                        return_result[f"{interface}"] = {}
-                        return_result[f"{interface}"][f'{record.get_field()}'] = round(record.get_value(), 2)
-
+                        result_io[f"{interface}"] = {}
+                        result_io[f"{interface}"][f'{record.get_field()}'] = round(record.get_value(), 2)
+            query = f"""
+                    from(bucket: "{bucket}")
+                      |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                          |> filter(fn: (r) => r["_measurement"] == "netzz")
+                          |> filter(fn: (r) => r["IP"] == "{ip}")
+                          |> filter(fn: (r) => r["_field"] == "status" or  r["_field"] == "ipv4"
+                          or r["_field"] == "ipv6" or  r["_field"] == "Supported_Ports"
+                          or r["_field"] == "Speed" or  r["_field"] == "Duplex"
+                          or r["_field"] == "driver" or  r["_field"] == "adaptive-rx"
+                          or r["_field"] == "adaptive-tx" or  r["_field"] == "rx-usecs"
+                          or r["_field"] == "tx-usecs" or  r["_field"] == "rx-framcs"
+                          or r["_field"] == "tx_framcs" or  r["_field"] == "rx-checksuming"
+                          or r["_field"] == "tx-checksuming" or  r["_field"] == "scatter-gatter"
+                          or r["_field"] == "TSO" or  r["_field"] == "LRO"
+                          or r["_field"] == "GSO" or  r["_field"] == "GRO"
+                          or r["_field"] == "cmobined_channels" or  r["_field"] == "ring_buffer_tx"
+                          or r["_field"] == "ring_buffer_rx" 
+                          )
+                          |> distinct()
+                                """
+            result_hard = {}
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            interface = ""
+            for table in tables:
+                for record in table.records:
+                    interface = record["ethernet"]
+                    if result_hard.get(interface):
+                        result_hard[f"{interface}"][f'{record.get_field()}'] = record.get_value()
+                    else:
+                        result_hard[f"{interface}"] = {}
+                        result_hard[f"{interface}"][f'{record.get_field()}'] = record.get_value()
             # 关闭连接
             client.close()
+        return_result = {
+            'io': result_io,
+            'hard': result_hard,
+        }
         return return_result
     except Exception as e:
         app_logger.error(e)
@@ -352,6 +470,16 @@ def os_influxdb2(ip, start_time, duration):
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                       |> filter(fn: (r) => r["_measurement"] == "os")
                       |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> filter(fn: (r) => r["_field"] == "Glibc_version" or  r["_field"] == "SMMU"
+                      or r["_field"] == "PAGESIZE" or  r["_field"] == "transparent_hugepage"
+                      or r["_field"] == "vm.dirty_expire_centisecs" or  r["_field"] == "vm.dirty_background_ratio"
+                      or r["_field"] == "vm.dirty_ratio" or  r["_field"] == "vm.dirty_writeback_centisecs"
+                      or r["_field"] == "vm.swappiness" or  r["_field"] == "HZ"
+                      or r["_field"] == "nohz" or  r["_field"] == "tcp_wmem"
+                      or r["_field"] == "tcp_rmem" or  r["_field"] == "rmem_max"
+                      or r["_field"] == "wmem_max" or  r["_field"] == "somaxconn"
+                      or r["_field"] == "tcp_max_syn_backlog" 
+                      )
                       |> limit(n: 1)
                             """
             return_result = {}
@@ -365,6 +493,59 @@ def os_influxdb2(ip, start_time, duration):
 
             # 关闭连接
             client.close()
+        return return_result
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+def pcie_influxdb2(ip, start_time, duration):
+    """
+
+    :param ip:
+    :param start_time:
+    :return:{'context_switches': 34814.35}
+    """
+    try:
+        app_logger.debug(f"disk_influxdb2")
+        # 获取influxdb2配置
+        influxdb_conf = read_influxdb2_config()
+
+        # 格式化时间
+        time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
+        time_utc = time_obj - timedelta(hours=8)
+        time_utc_end = time_utc + timedelta(seconds=duration)
+        start_iso_time = time_utc.isoformat()
+        end_iso_time = time_utc_end.isoformat()
+        bucket = influxdb_conf.get('bucket')
+        # 建立连接
+        with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
+                            org=influxdb_conf.get('orange')) as client:
+            return_result = {}
+            query = f"""
+                from(bucket: "{bucket}")
+                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                      |> filter(fn: (r) => r["_measurement"] == "pcie" or r["_measurement"] == "io")
+                      |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> filter(fn: (r) => r["_field"] == "device_name" or  r["_field"] == "device_speed"
+                      or r["_field"] == "device_width" or  r["_field"] == "timeout"
+                      or r["_field"] == "prefetch_off" 
+                      )
+                      |>  distinct()
+                            """
+
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            name = ""
+            for table in tables:
+                for record in table.records:
+                    # print(record)
+                    name = record["pcie_id"]
+                    if return_result.get(f"{name}"):
+                        return_result[f"{name}"][f'{record.get_field()}'] = record.get_value()
+                    else:
+                        return_result[f"{name}"] = {}
+                        return_result[f"{name}"][f'{record.get_field()}'] = record.get_value()
+
         return return_result
     except Exception as e:
         app_logger.error(e)
