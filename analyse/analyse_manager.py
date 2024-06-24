@@ -488,7 +488,9 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
         analyse = read_analyse_db("存储")
         analyse_data_all_tmp = disk_influxdb2(ip, start_time, duration)
         analyse_data_all_io = analyse_data_all_tmp.get('io')
+
         analyse_data_all_hard = analyse_data_all_tmp.get('hard')
+
         analyse_data_all_raid = analyse_data_all_tmp.get('raid')
         analyse_data_all_fs = analyse_data_all_tmp.get('fs')
         # print(analyse_data_all)
@@ -508,52 +510,69 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                 analyse_all_data_all.append(tmp_all)
             return analyse_all_data_all
         for tele_one in analyse:
-            # print(analyse)
+
             if analyse.get(tele_one).get('分类') == '设备消耗':
                 value = {}
                 tmp = {}
                 tmp_all = {}
-                for device_name in analyse_data_all_io:
-                    analyse_data = analyse_data_all_io[f'{device_name}']
-                    # print(analyse_data)
-                    # analyse_data.get(tele_one)
-                    tmp = analyse.get(tele_one)
-                    # print(tmp)
-                    # print(analyse_data)
-                    # print(tele_one)
-                    if analyse_data.get(tele_one) is None:
-                        value.update({f"{device_name}": "未采集"})
-                    else:
-                        if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                if analyse_data_all_io:
+                    for device_name in analyse_data_all_io:
+                        analyse_data = analyse_data_all_io[f'{device_name}']
+                        # analyse_data.get(tele_one)
+                        tmp = analyse.get(tele_one)
+                        # print(tmp)
+                        # print(analyse_data)
+                        # print(tele_one)
+                        if analyse_data.get(tele_one) is None:
+                            value.update({f"{device_name}": "未采集"})
                         else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+                        tmp_all = copy.deepcopy(tmp)
+                        del tmp_all["对比值"]
+                        del tmp_all["对比规则"]
+                        del tmp_all["优化建议"]
+                        tmp_all.update({'采集值': value})
+                else:
+                    tmp = analyse.get(tele_one)
                     tmp_all = copy.deepcopy(tmp)
                     del tmp_all["对比值"]
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
-                    tmp_all.update({'采集值': value})
+                    tmp_all.update({'采集值': "未采集"})
+
                 analyse_all_data_all.append(tmp_all)
             elif analyse.get(tele_one).get('分类') == '硬盘信息':
                 value = {}
                 tmp = {}
                 tmp_all = {}
-                for device_name in analyse_data_all_hard:
-                    analyse_data = analyse_data_all_hard[f'{device_name}']
-                    # print(analyse_data)
-                    # analyse_data.get(tele_one)
+                if analyse_data_all_hard:
+                    for device_name in analyse_data_all_hard:
+                        analyse_data = analyse_data_all_hard[f'{device_name}']
+                        # print(analyse_data)
+                        # analyse_data.get(tele_one)
+                        tmp = analyse.get(tele_one)
+                        # print(tmp)
+                        # print(analyse_data.get(tele_one))
+                        if analyse_data.get(tele_one) is None:
+                            value.update({f"{device_name}": "未采集"})
+                        else:
+                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                        tmp_all = copy.deepcopy(tmp)
+                        del tmp_all["对比值"]
+                        del tmp_all["对比规则"]
+                        del tmp_all["优化建议"]
+                        tmp_all.update({'采集值': value})
+                else:
                     tmp = analyse.get(tele_one)
-                    # print(tmp)
-                    # print(analyse_data.get(tele_one))
-                    if analyse_data.get(tele_one) is None:
-                        value.update({f"{device_name}": "未采集"})
-                    else:
-                        value.update({f"{device_name}": analyse_data.get(tele_one)})
                     tmp_all = copy.deepcopy(tmp)
                     del tmp_all["对比值"]
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
-                    tmp_all.update({'采集值': value})
+                    tmp_all.update({'采集值': "未采集"})
+
                 analyse_all_data_all.append(tmp_all)
             elif analyse.get(tele_one).get('分类') == 'raid卡信息':
                 # print(tele_one)
@@ -572,22 +591,30 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                 value = {}
                 tmp = {}
                 tmp_all = {}
-                for device_name in analyse_data_all_fs:
-                    analyse_data = analyse_data_all_fs[f'{device_name}']
-                    # print(analyse_data)
-                    # analyse_data.get(tele_one)
+                if analyse_data_all_fs:
+                    for device_name in analyse_data_all_fs:
+                        analyse_data = analyse_data_all_fs[f'{device_name}']
+                        # print(analyse_data)
+                        # analyse_data.get(tele_one)
+                        tmp = analyse.get(tele_one)
+                        # print(tmp)
+                        # print(analyse_data.get(tele_one))
+                        if analyse_data.get(tele_one) is None:
+                            value.update({f"{device_name}": "未采集"})
+                        else:
+                            value.update({f"{device_name}": analyse_data.get(tele_one)})
+                        tmp_all = copy.deepcopy(tmp)
+                        del tmp_all["对比值"]
+                        del tmp_all["对比规则"]
+                        del tmp_all["优化建议"]
+                        tmp_all.update({'采集值': value})
+                else:
                     tmp = analyse.get(tele_one)
-                    # print(tmp)
-                    # print(analyse_data.get(tele_one))
-                    if analyse_data.get(tele_one) is None:
-                        value.update({f"{device_name}": "未采集"})
-                    else:
-                        value.update({f"{device_name}": analyse_data.get(tele_one)})
                     tmp_all = copy.deepcopy(tmp)
                     del tmp_all["对比值"]
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
-                    tmp_all.update({'采集值': value})
+                    tmp_all.update({'采集值': "未采集"})
                 analyse_all_data_all.append(tmp_all)
         # print(analyse_all_data_all)
         return analyse_all_data_all
@@ -713,7 +740,7 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
     :return:
     """
     try:
-        # if True:
+    # if True:
         app_logger.debug(f"分析节点{ip}网络，时间为：{start_time}")
         analyse = read_analyse_db("网络")
         # print(analyse)
@@ -736,90 +763,109 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                 tmp_all.update({'采集值': "未采集"})
                 analyse_all_data_all.append(tmp_all)
             return analyse_all_data_all
+        # print(analyse)
         for tele_one in analyse:
             conture = 0
             value = {}
-            tmp = {}
-            tmp_all = {}
             if analyse.get(tele_one).get('分类') == '网络IO消耗':
-                for device_name in analyse_data_all_io:
-                    if device_name == "all":
-                        break
-                    analyse_data = analyse_data_all_io[f'{device_name}']
+                if analyse_data_all_io:
 
-                    if (tele_one == "bytes_recv_1") | ((conture == 1) & (tele_one == "bytes_recv")):
-                        conture = 1
-                        tmp = analyse.get("bytes_recv_1")
-                        tele_one = "bytes_recv"
-                    elif (tele_one == "bytes_sent_1") | ((conture == 1) & (tele_one == "bytes_sent")):
-                        conture = 1
-                        tmp = analyse.get("bytes_sent_1")
-                        tele_one = "bytes_sent"
-                    else:
-                        tmp = analyse.get(tele_one)
-                    if tmp:
-                        # print(tmp)
-                        device_value = analyse_data.get(tele_one)
-                        if device_value is None:
-                            value.update({f"{device_name}": "未采集"})
+                    for device_name in analyse_data_all_io:
+                        tmp = {}
+                        tmp_all = {}
+                        # print(device_name)
+                        if device_name == "all":
+                            break
+                        analyse_data = analyse_data_all_io[f'{device_name}']
+
+                        if (tele_one == "bytes_recv_1") | ((conture == 1) & (tele_one == "bytes_recv")):
+                            conture = 1
+                            tmp = analyse.get("bytes_recv_1")
+                            tele_one = "bytes_recv"
+                        elif (tele_one == "bytes_sent_1") | ((conture == 1) & (tele_one == "bytes_sent")):
+                            conture = 1
+                            tmp = analyse.get("bytes_sent_1")
+                            tele_one = "bytes_sent"
                         else:
-                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                            tmp = analyse.get(tele_one)
+                        if tmp:
+                            # print(tmp)
+                            device_value = analyse_data.get(tele_one)
+                            if device_value is None:
+                                value.update({f"{device_name}": "未采集"})
                             else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
-                        # else:
-                        #     value.update({f"{device_name}":  "未采集"})
+                                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            # else:
+                            #     value.update({f"{device_name}":  "未采集"})
+                        else:
+                            value.update({f"{device_name}": "未采集"})
+                    if value:
+                        tmp.update({'采集值': value})
+                        return_result.append(tmp)
+                        tmp_all = copy.deepcopy(tmp)
+                        del tmp_all["对比值"]
+                        del tmp_all["对比规则"]
+                        del tmp_all["优化建议"]
+                        analyse_all_data_all.append(tmp_all)
                     else:
-                        value.update({f"{device_name}": "未采集"})
-                if value:
-                    if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                        tmp["对比值"] = convert_bytes(tmp.get("对比值"))
-                    tmp.update({'采集值': value})
-                    return_result.append(tmp)
-                    tmp_all = copy.deepcopy(tmp)
-                    del tmp_all["对比值"]
-                    del tmp_all["对比规则"]
-                    del tmp_all["优化建议"]
-                    analyse_all_data_all.append(tmp_all)
+                        tmp_all = copy.deepcopy(tmp)
+                        # print(tmp_all)
+                        del tmp_all["对比值"]
+                        del tmp_all["对比规则"]
+                        del tmp_all["优化建议"]
+                        tmp_all.update({'采集值': "未采集"})
+                        analyse_all_data_all.append(tmp_all)
                 else:
+                    tmp = analyse.get(tele_one)
                     tmp_all = copy.deepcopy(tmp)
-
                     del tmp_all["对比值"]
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
                     tmp_all.update({'采集值': "未采集"})
                     analyse_all_data_all.append(tmp_all)
             elif analyse.get(tele_one).get('分类') == '网口信息':
-                for device_name in analyse_data_all_hard:
-                    analyse_data = analyse_data_all_hard[f'{device_name}']
-                    tmp = analyse.get(tele_one)
-                    if tmp:
-                        # print(tmp)
-                        device_value = analyse_data.get(tele_one)
-                        if device_value is None:
-                            value.update({f"{device_name}": "未采集"})
-                        else:
-                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                if analyse_data_all_hard:
+                    for device_name in analyse_data_all_hard:
+                        analyse_data = analyse_data_all_hard[f'{device_name}']
+                        tmp = analyse.get(tele_one)
+                        if tmp:
+                            # print(tmp)
+                            device_value = analyse_data.get(tele_one)
+                            if device_value is None:
+                                value.update({f"{device_name}": "未采集"})
                             else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
-                        # else:
-                        #     value.update({f"{device_name}":  "未采集"})
+                                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+                            # else:
+                            #     value.update({f"{device_name}":  "未采集"})
+                        else:
+                            value.update({f"{device_name}": "未采集"})
+                    if value:
+                        if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+                            tmp["对比值"] = convert_bytes(tmp.get("对比值"))
+                        tmp.update({'采集值': value})
+                        return_result.append(tmp)
+                        tmp_all = copy.deepcopy(tmp)
+                        del tmp_all["对比值"]
+                        del tmp_all["对比规则"]
+                        del tmp_all["优化建议"]
+                        analyse_all_data_all.append(tmp_all)
                     else:
-                        value.update({f"{device_name}": "未采集"})
-                if value:
-                    if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                        tmp["对比值"] = convert_bytes(tmp.get("对比值"))
-                    tmp.update({'采集值': value})
-                    return_result.append(tmp)
-                    tmp_all = copy.deepcopy(tmp)
-                    del tmp_all["对比值"]
-                    del tmp_all["对比规则"]
-                    del tmp_all["优化建议"]
-                    analyse_all_data_all.append(tmp_all)
-                else:
-                    tmp_all = copy.deepcopy(tmp)
+                        tmp_all = copy.deepcopy(tmp)
 
+                        del tmp_all["对比值"]
+                        del tmp_all["对比规则"]
+                        del tmp_all["优化建议"]
+                        tmp_all.update({'采集值': "未采集"})
+                        analyse_all_data_all.append(tmp_all)
+                else:
+                    tmp = analyse.get(tele_one)
+                    tmp_all = copy.deepcopy(tmp)
                     del tmp_all["对比值"]
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
