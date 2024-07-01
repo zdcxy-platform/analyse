@@ -18,7 +18,7 @@ app.config['SIWA_PASSWORD'] = "root"
 @app.route("/")
 @siwa.doc(tags=["task"], group="task")
 def url_analyse():
-    return "analyse"
+    return "analyse V1.0.0"
 
 
 class Task(BaseModel):
