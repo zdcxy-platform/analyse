@@ -173,10 +173,11 @@ def cpu_influxdb2(ip, start_time, duration):
             query = f"""
                                 from(bucket: "{bucket}")
                                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                                      |> filter(fn: (r) => r["_measurement"] == "numa" )
+                                      |> filter(fn: (r) => r["_measurement"] == "numa" or r["_measurement"] == "ana" )
                                       |> filter(fn: (r) => r["IP"] == "{ip}")
                                       |> filter(fn: (r) => r["_field"] == "cpu_core" or r["_field"] == "memtotal" 
-                                      or r["_field"] == "memfree" 
+                                      or r["_field"] == "memfree"  or r["_field"] == "L1d"  or r["_field"] == "L1i"  
+                                      or r["_field"] == "L2"  or r["_field"] == "L3"  
                                       )
                                       |> distinct()
                                             """
