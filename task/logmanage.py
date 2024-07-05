@@ -9,7 +9,7 @@ def setup_logger(name, log_file):
     config.read(f'./config/app.ini', encoding='utf-8')
     # 从配置文件中获取 MySQL 连接信息
     log_level = config.get('analyse', 'log_level')
-    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(levelname)s - %(message)s')
     handler = logging.FileHandler(log_file, encoding='utf-8')
     handler.setFormatter(formatter)
     logger = logging.getLogger(name)
