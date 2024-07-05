@@ -34,6 +34,32 @@ def cpu_influxdb2(ip, start_time, duration):
             return_result = {}
 
             query = f"""
+                from(bucket: "{bucket}")
+                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                      |> filter(fn: (r) => r["_measurement"] == "c_inter")
+                      |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> distinct()
+
+                            """
+            tmp_var = []
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            for table in tables:
+                for record in table.records:
+                    try:
+                        field = record.get_field()
+                        if field not in tmp_var:
+                            # print(field)
+                            tmp_var.append(field)
+                            return_result[f'{field}'] = []
+                        if record.get_value() is None:
+                            return_result[f'{field}'].append({f'{record["cpu_interrupt_number"]}': '未采集'})
+                        else:
+                            return_result[f'{field}'].append({f'{record["cpu_interrupt_number"]}': record.get_value()})
+                    except Exception as e:
+                        app_logger.error(e)
+
+
+            query = f"""
                     from(bucket: "{bucket}")
                       |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                           |> filter(fn: (r) => r["_measurement"] == "cpu")
