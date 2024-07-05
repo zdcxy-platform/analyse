@@ -5,6 +5,7 @@ import pymysql
 import requests
 from task.logmanage import setup_logger, read_db_config
 from analyse.perf_analyse import perf_analyse_svg, perf_save_data, perf_g_run
+
 app_logger = setup_logger("task_manager_db", "./logs/app.log")
 
 
@@ -139,7 +140,8 @@ def task_history_insert_db(task_name):
                                 `duration`, `node`, `runtimes`)
                 VALUES ( (%s), (%s), (%s),(%s), (%s),NOW(), (%s),(%s),(%s))"""
         cursor.execute(sql2, (
-            f"{results[0]}", f"{results[1]}", f"{results[2]}", f"{results[3]}", f"{results[4]}", f"{results[5]}", f"{results[6]}", f"{results[7]}"))
+            f"{results[0]}", f"{results[1]}", f"{results[2]}", f"{results[3]}", f"{results[4]}", f"{results[5]}",
+            f"{results[6]}", f"{results[7]}"))
         conn.commit()
         cursor.close()
     except Exception as e:
@@ -484,7 +486,6 @@ def task_delete_db(task_name):
 
         cursor.execute(sql3, (f"{task_name}",))
 
-
         sql4 = f""" DELETE FROM `node_data` 
                 where `task_name` = (%s)
                 """
@@ -789,6 +790,7 @@ def task_update_start_time(task_name):
         app_logger.error(e)
         return {"error": f"{e}"}
 
+
 def task_get_type(task_name):
     """
     查询任务运行次数，用于结果的保存
@@ -861,7 +863,6 @@ def task_get_node(task_name):
         return {"error": f"{e}"}
 
 
-
 def task_get_duration(task_name):
     """
     查询任务运行次数，用于结果的保存
@@ -900,6 +901,7 @@ def task_get_duration(task_name):
             conn.close()
         app_logger.error(e)
         return 300
+
 
 def result_insert_db(data):
     """
@@ -942,7 +944,8 @@ def result_insert_db(data):
         sql = f"""INSERT INTO `results` (`task_name`,`runtimes`, `node`, `result`,`result_data`)
                 VALUES ( (%s), (%s), (%s),  (%s), (%s))"""
         cursor.execute(sql, (
-            data.get("task_name"), f"{data.get('runtimes')}", data.get("node"), f"{data.get('result')}", f"{data.get('result_data')}"))
+            data.get("task_name"), f"{data.get('runtimes')}", data.get("node"), f"{data.get('result')}",
+            f"{data.get('result_data')}"))
         conn.commit()
         cursor.close()
     except Exception as e:
@@ -1043,6 +1046,63 @@ def data_select_db(task_name, runtimes, node):
         return {"error": f"{e}"}
 
 
+def data_select_db_format(task_name, runtimes, node):
+    """
+
+    :param task_name:
+    :param runtimes:
+    :param node:
+    :return:
+    """
+
+    try:
+        app_logger.debug(f"查询{task_name}任务结果信息")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+        cursor = conn.cursor()
+        sql = f"SELECT `result_data` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
+        cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
+        results = cursor.fetchone()
+
+        app_logger.debug(results)
+        cursor.close()
+        conn.close()
+        result = results[0]
+        result_tmp = ast.literal_eval(result)
+        result_info = {}
+        for i in result_tmp:
+            info_farmat = {}
+            result_one = result_tmp[f"{i}"]
+            class_cpu = []
+            for one_info in result_one:
+                if one_info['分类'] not in class_cpu:
+                    class_cpu.append(one_info['分类'])
+                    info_farmat[f"{one_info['分类']}"] = []
+                else:
+                    info_farmat[f"{one_info['分类']}"].append(one_info)
+            result_info[f"{i}"] = info_farmat
+        # print(result_info)
+        return_result = {
+            'task_name': task_name,
+            'runtimes': runtimes,
+            'node': node,
+            'result': result_info
+            # 'result': json.loads(result.replace("'", "\"")),
+        }
+        return return_result
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"An error occurred: {str(e)}")
+        return {"error": f"{e}"}
+
+
 def source_data_select_db(task_name, runtimes, node):
     """
 
@@ -1053,7 +1113,7 @@ def source_data_select_db(task_name, runtimes, node):
     """
 
     try:
-    # if True:
+        # if True:
         app_logger.debug(f"查询{task_name}任务结果信息")
         db_config = read_db_config()
         ip = db_config['ip']
@@ -1088,7 +1148,6 @@ def source_data_select_db(task_name, runtimes, node):
             "OS配置": ast.literal_eval(result5[0]),
         }
 
-
         app_logger.debug(results)
         cursor.close()
         conn.close()
@@ -1106,7 +1165,6 @@ def source_data_select_db(task_name, runtimes, node):
             conn.close()
         app_logger.error(f"data_select_db: {str(e)}")
         return {"error": f"{e}"}
-
 
 
 def perf_run(data):

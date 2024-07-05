@@ -441,6 +441,39 @@ def result_data_select(task_name, runtimes, node):
     except Exception as e:
         app_logger.error(e)
         return {"result_data_select": f"{e}"}
+# data_select_db_format
+
+
+def result_data_select_format(task_name, runtimes, node):
+    """
+
+    :param task_name:
+    :param runtimes:
+    :param node:
+    :return:
+    """
+    try:
+    # if True:
+        app_logger.debug("result_data_select")
+        all_name = task_select_all_name_db()
+        if task_name not in all_name:
+            return {"error": f"任务{task_name}不存在"}
+        status = task_get_history_status(task_name, runtimes)
+        # print(status)
+        if status.get('error'):
+            return status
+        if status.get("success") == 'running':
+            return {"error": "任务运行中"}
+        return_result = data_select_db_format(task_name, runtimes, node)
+        # print(return_result)
+        # perf_result = perf_select_db(task_name, runtimes, node)
+        # return_result['result']['perf'] = (perf_result)
+        return return_result
+    except Exception as e:
+        app_logger.error(e)
+        return {"result_data_select": f"{e}"}
+
+
 
 
 def perf_select(task_name, runtimes, node):
