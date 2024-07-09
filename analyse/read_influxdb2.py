@@ -164,11 +164,16 @@ def cpu_influxdb2(ip, start_time, duration):
                     from(bucket: "{bucket}")
                       |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                           |> filter(fn: (r) => r["_measurement"] == "c_inter" or r["_measurement"] == "cpu" 
-                          or r["_measurement"] == "ana" or r["_measurement"] == "numa" )
+                          or r["_measurement"] == "ana" or r["_measurement"] == "numa"  or r["_measurement"] == "ana")
                           |> filter(fn: (r) => r["IP"] == "{ip}")
-                          |> filter(fn: (r) => r["_field"] == "blocked" or r["_field"] == "paging" 
-                          or r["_field"] == "sleeping" or r["_field"] == "unknown" or r["_field"] == "zombies" 
-                          or r["_field"] == "cpu_model" or r["_field"] == "core_sum" or r["_field"] == "numa"
+                          |> filter(fn: (r) => r["_field"] == "blocked" 
+                          or r["_field"] == "paging" 
+                          or r["_field"] == "sleeping" 
+                          or r["_field"] == "unknown" 
+                          or r["_field"] == "zombies" 
+                          or r["_field"] == "cpu_model" 
+                          or r["_field"] == "core_sum" 
+                          or r["_field"] == "numa"
                           or r["_field"] == "numa_count" 
                           or r["_field"] == "microarchitecture_cycles" 
                           or r["_field"] == "microarchitecture_introduction" 
@@ -184,6 +189,10 @@ def cpu_influxdb2(ip, start_time, duration):
                           or r["_field"] == "dTLB_load_misses"
                           or r["_field"] == "iTLB_loads"
                           or r["_field"] == "iTLB_loads_misses"
+                          or r["_field"] == "L1d"  
+                          or r["_field"] == "L1i"  
+                          or r["_field"] == "L2"  
+                          or r["_field"] == "L3"  
                           )
                           |> distinct()
                                 """
@@ -199,11 +208,10 @@ def cpu_influxdb2(ip, start_time, duration):
             query = f"""
                                 from(bucket: "{bucket}")
                                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
-                                      |> filter(fn: (r) => r["_measurement"] == "numa" or r["_measurement"] == "ana" )
+                                      |> filter(fn: (r) => r["_measurement"] == "numa" )
                                       |> filter(fn: (r) => r["IP"] == "{ip}")
                                       |> filter(fn: (r) => r["_field"] == "cpu_core" or r["_field"] == "memtotal" 
-                                      or r["_field"] == "memfree"  or r["_field"] == "L1d"  or r["_field"] == "L1i"  
-                                      or r["_field"] == "L2"  or r["_field"] == "L3"  
+                                      or r["_field"] == "memfree" 
                                       )
                                       |> distinct()
                                             """

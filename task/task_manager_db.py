@@ -981,26 +981,44 @@ def result_select_db(task_name, runtimes, node):
                                charset="utf8mb4")
         cursor = conn.cursor()
         sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
-        cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
+        try:
+            cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
+        except Exception as e:
+            pass
         results = cursor.fetchone()
 
         app_logger.debug(results)
         cursor.close()
         conn.close()
-        result = results[0]
+        if results:
+            result = results[0]
+            return_result = {
+                'task_name': task_name,
+                'runtimes': runtimes,
+                'node': node,
+                'result': ast.literal_eval(result)
+                # 'result': json.loads(result.replace("'", "\"")),
+            }
+        else:
+
+            return_result = {
+                'task_name': task_name,
+                'runtimes': runtimes,
+                'node': node,
+                'result': {}
+                # 'result': json.loads(result.replace("'", "\"")),
+           }
+        return return_result
+    except Exception as e:
+        app_logger.error(f"An error occurred: {str(e)}")
         return_result = {
             'task_name': task_name,
             'runtimes': runtimes,
             'node': node,
-            'result': ast.literal_eval(result)
+            'result': {}
             # 'result': json.loads(result.replace("'", "\"")),
         }
         return return_result
-    except Exception as e:
-        if 'conn' in locals():
-            conn.close()
-        app_logger.error(f"An error occurred: {str(e)}")
-        return {"error": f"{e}"}
 
 
 def data_select_db(task_name, runtimes, node):
@@ -1030,20 +1048,34 @@ def data_select_db(task_name, runtimes, node):
         app_logger.debug(results)
         cursor.close()
         conn.close()
-        result = results[0]
+        if results:
+            result = results[0]
+            return_result = {
+                'task_name': task_name,
+                'runtimes': runtimes,
+                'node': node,
+                'result': ast.literal_eval(result)
+                # 'result': json.loads(result.replace("'", "\"")),
+            }
+        else:
+            return_result = {
+                'task_name': task_name,
+                'runtimes': runtimes,
+                'node': node,
+                'result': {}
+                # 'result': json.loads(result.replace("'", "\"")),
+            }
+        return return_result
+    except Exception as e:
+        app_logger.error(f"An error occurred: {str(e)}")
         return_result = {
             'task_name': task_name,
             'runtimes': runtimes,
             'node': node,
-            'result': ast.literal_eval(result)
+            'result': {}
             # 'result': json.loads(result.replace("'", "\"")),
         }
         return return_result
-    except Exception as e:
-        if 'conn' in locals():
-            conn.close()
-        app_logger.error(f"An error occurred: {str(e)}")
-        return {"error": f"{e}"}
 
 
 def data_select_db_format(task_name, runtimes, node):
@@ -1097,10 +1129,15 @@ def data_select_db_format(task_name, runtimes, node):
         }
         return return_result
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"An error occurred: {str(e)}")
-        return {"error": f"{e}"}
+        return_result = {
+            'task_name': task_name,
+            'runtimes': runtimes,
+            'node': node,
+            'result': {}
+            # 'result': json.loads(result.replace("'", "\"")),
+        }
+        return return_result
 
 
 def source_data_select_db(task_name, runtimes, node):
@@ -1164,7 +1201,14 @@ def source_data_select_db(task_name, runtimes, node):
         if 'conn' in locals():
             conn.close()
         app_logger.error(f"data_select_db: {str(e)}")
-        return {"error": f"{e}"}
+        return_result = {
+            'task_name': task_name,
+            'runtimes': runtimes,
+            'node': node,
+            'result': {}
+            # 'result': json.loads(result.replace("'", "\"")),
+        }
+        return return_result
 
 
 def perf_run(data):

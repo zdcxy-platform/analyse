@@ -394,6 +394,7 @@ def result_select(task_name, runtimes, node):
     :return:
     """
     try:
+    # if True:
         app_logger.debug("result_select")
         all_name = task_select_all_name_db()
         if task_name not in all_name:

@@ -994,7 +994,7 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
 
         analyse_data_all = analyse_data_all_tmp
         # print(analyse_data_all)
-        node_data_insert_db(ip, '网络', start_time, analyse_data_all_tmp, duration, task_name, runtimes)
+        node_data_insert_db(ip, 'PCIe', start_time, analyse_data_all_tmp, duration, task_name, runtimes)
         analyse_all_data_all = []
         return_result = []
         if analyse_data_all:
