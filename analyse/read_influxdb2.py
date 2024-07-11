@@ -593,12 +593,12 @@ def os_influxdb2(ip, start_time, duration):
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                       |> filter(fn: (r) => r["_measurement"] == "os")
                       |> filter(fn: (r) => r["IP"] == "{ip}")
-                      |> filter(fn: (r) => r["_field"] == "Glibc_version" or  r["_field"] == "SMMU"
-                      or r["_field"] == "PAGESIZE" or  r["_field"] == "transparent_hugepage"
+                      |> filter(fn: (r) => r["_field"] == "Glibc_version" or  r["_field"] == "smmu_value"
+                      or r["_field"] == "pagesize" or  r["_field"] == "hugepage"
                       or r["_field"] == "vm.dirty_expire_centisecs" or  r["_field"] == "vm.dirty_background_ratio"
                       or r["_field"] == "vm.dirty_ratio" or  r["_field"] == "vm.dirty_writeback_centisecs"
                       or r["_field"] == "vm.swappiness" or  r["_field"] == "HZ"
-                      or r["_field"] == "nohz" or  r["_field"] == "tcp_wmem"
+                      or r["_field"] == "nohz_value" or  r["_field"] == "tcp_wmem"
                       or r["_field"] == "tcp_rmem" or  r["_field"] == "rmem_max"
                       or r["_field"] == "wmem_max" or  r["_field"] == "somaxconn"
                       or r["_field"] == "tcp_max_syn_backlog" 
