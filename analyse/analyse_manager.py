@@ -901,35 +901,45 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
             if (tmp):
-                if tmp.get("对比规则") == "大于":
-                    if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
+                try:
+                    if tmp.get("对比规则") == "大于":
+                        if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
+                            tmp.update({'采集值': analyse_data.get(tele_one)})
+                            return_result.append(tmp)
+                    elif tmp.get("对比规则") == "大于等于":
+                        if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
+                            tmp.update({'采集值': analyse_data.get(tele_one)})
+                            return_result.append(tmp)
+                    elif tmp.get("对比规则") == "小于":
+                        if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
+                            tmp.update({'采集值': analyse_data.get(tele_one)})
+                            return_result.append(tmp)
+                    elif tmp.get("对比规则") == "小于等于":
+                        if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
+                            tmp.update({'采集值': analyse_data.get(tele_one)})
+                            return_result.append(tmp)
+                    elif tmp.get("对比规则") == "等于":
+                        if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
+                            tmp.update({'采集值': analyse_data.get(tele_one)})
+                            return_result.append(tmp)
+                    elif tmp.get("对比规则") == "不等于":
+                        if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
+                            tmp.update({'采集值': analyse_data.get(tele_one)})
+                            return_result.append(tmp)
+                    elif tmp.get("对比规则") == "所有":
                         tmp.update({'采集值': analyse_data.get(tele_one)})
                         return_result.append(tmp)
-                elif tmp.get("对比规则") == "大于等于":
-                    if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
-                        tmp.update({'采集值': analyse_data.get(tele_one)})
-                        return_result.append(tmp)
-                elif tmp.get("对比规则") == "小于":
-                    if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
-                        tmp.update({'采集值': analyse_data.get(tele_one)})
-                        return_result.append(tmp)
-                elif tmp.get("对比规则") == "小于等于":
-                    if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
-                        tmp.update({'采集值': analyse_data.get(tele_one)})
-                        return_result.append(tmp)
-                elif tmp.get("对比规则") == "等于":
-                    if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
-                        tmp.update({'采集值': analyse_data.get(tele_one)})
-                        return_result.append(tmp)
-                elif tmp.get("对比规则") == "不等于":
-                    if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
-                        tmp.update({'采集值': analyse_data.get(tele_one)})
-                        return_result.append(tmp)
-                elif tmp.get("对比规则") == "所有":
-                    tmp.update({'采集值': analyse_data.get(tele_one)})
-                    return_result.append(tmp)
-                else:
-                    pass
+                    else:
+                        pass
+                except Exception as e:
+                    try:
+                        if tmp.get("对比规则") == "等于":
+                            if analyse_data.get(tele_one) == tmp.get("对比值"):
+                                tmp.update({'采集值': analyse_data.get(tele_one)})
+                                return_result.append(tmp)
+
+                    except Exception as e:
+                        app_logger.error(e)
         return return_result
     except Exception as e:
         app_logger.error(e)
@@ -987,7 +997,7 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
     """
     try:
         # if True:
-        app_logger.debug(f"分析节点{ip}网络，时间为：{start_time}")
+        app_logger.debug(f"分析节点{ip} PCIe，时间为：{start_time}")
         analyse = read_analyse_db("pcie")
         # print(analyse)
         analyse_data_all_tmp = pcie_influxdb2(ip, start_time, duration)
