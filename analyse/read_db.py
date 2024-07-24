@@ -52,7 +52,7 @@ def read_analyse_db(module):
         if 'conn' in locals():
             conn.close()
         app_logger.error(f"read_analyse_db: {str(e)}")
-        return {"error": f"{e}"}
+        return []
 
 
 def read_optimization_measure_db(metric_name):
@@ -93,7 +93,7 @@ def read_optimization_measure_db(metric_name):
         if 'conn' in locals():
             conn.close()
         app_logger.error(f"read_optimization_measure_db: {str(e)}")
-        return {"error": f"{e}"}
+        return {}
 
 
 def node_data_insert_db(node, type, start_time, data, duration, task_name, runtimes):
