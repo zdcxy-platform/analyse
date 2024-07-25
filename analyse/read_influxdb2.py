@@ -260,31 +260,69 @@ def memory_influxdb2(ip, start_time, duration):
         # 建立连接
         with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
                             org=influxdb_conf.get('orange')) as client:
+
+            return_result = {}
+
+            query = f"""
+                from(bucket: "{bucket}")
+                  |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
+                      |> filter(fn: (r) => r["_measurement"] == "mem")
+                      |> filter(fn: (r) => r["IP"] == "{ip}")
+                      |> filter(fn: (r) => r["_field"] == "DIMM" or r["_field"] == "bandwidth"
+                          or r["_field"] == "channel" or r["_field"] == "datawidth"
+                          or r["_field"] == "gb" or r["_field"] == "man" 
+                          or r["_field"] == "socket" or r["_field"] == "speed" 
+                          )
+                      |> distinct()
+
+                            """
+            tmp_var = []
+            tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
+            for table in tables:
+                for record in table.records:
+                    try:
+                        field = record.get_field()
+                        if field not in tmp_var:
+                            # print(field)
+                            tmp_var.append(field)
+                            return_result[f'{field}'] = []
+
+                        if record.get_value() is None:
+                            return_result[f'{field}'].append({f'{record["id"]}': '未采集'})
+                        else:
+                            # print()
+                            return_result[f'{field}'].append({f'{record["id"]}': record.get_value()})
+                    except Exception as e:
+                        app_logger.error(e)
+            # return return_result
             query = f"""
                 from(bucket: "{bucket}")
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                       |> filter(fn: (r) => r["_measurement"] == "context" or r["_measurement"] == "kernel_vmstat"
-                      or  r["_measurement"] == "swap100" or r["_measurement"] == "mem"
+                      or r["_measurement"] == "swap100" or r["_measurement"] == "mem"
                       )
                       |> filter(fn: (r) => r["IP"] == "{ip}")
                       |> filter(fn: (r) => r["_field"] == "total"
-                      or r["_field"] == "free" or  r["_field"] == "used"
+                      or r["_field"] == "free" or r["_field"] == "used"
                       or r["_field"] == "used_percent" or r["_field"] == "available"
                       or r["_field"] == "available_percent"
-                      or r["_field"] == "buffered" or  r["_field"] == "cached"
-                      or r["_field"] == "huge_pages_free" or  r["_field"] == "huge_page_size"
+                      or r["_field"] == "buffered" or r["_field"] == "cached"
+                      or r["_field"] == "huge_pages_free" 
+                      or r["_field"] == "huge_pages_size"
+                      or r["_field"] == "hugused" 
                       or r["_field"] == "pgfault" or r["_field"] == "majflt" 
-                      or r["_field"] == "pgpgin" or  r["_field"] == "pgpgout"
-                      or r["_field"] == "swap_cached"  or  r["_field"] == "swap_total"  
+                      or r["_field"] == "pgpgin" or r["_field"] == "pgpgout"
+                      or r["_field"] == "swap_cached"  or r["_field"] == "swap_total"  
                       or r["_field"] == "swap_free"  or r["_field"] == "swapused"  
                       or r["_field"] == "swpcad" or r["_field"] == "swpcad100" 
-                      or r["_field"] == "pswpin" or  r["_field"] == "pswpout"
+                      or r["_field"] == "pswpin" or r["_field"] == "pswpout"
+                      
                       )
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
                             """
             # print(query)
-            return_result = {}
+
             tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
             for table in tables:
                 for record in table.records:
@@ -299,9 +337,9 @@ def memory_influxdb2(ip, start_time, duration):
                           |> filter(fn: (r) => r["_measurement"] == "kernel_vmstat"
                           )
                           |> filter(fn: (r) => r["IP"] == "{ip}")
-                          |> filter(fn: (r) => r["_field"] == "numa_hit" or  r["_field"] == "numa_miss"
-                          or r["_field"] == "numa_foreign" or  r["_field"] == "numa_interleave"
-                          or r["_field"] == "numa_local" or  r["_field"] == "numa_other"
+                          |> filter(fn: (r) => r["_field"] == "numa_hit" or r["_field"] == "numa_miss"
+                          or r["_field"] == "numa_foreign" or r["_field"] == "numa_interleave"
+                          or r["_field"] == "numa_local" or r["_field"] == "numa_other"
 
                           )
                           |> derivative(unit: 1s, nonNegative: false)
@@ -317,6 +355,7 @@ def memory_influxdb2(ip, start_time, duration):
                         return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
                     except Exception as e:
                         app_logger.error(e)
+
             # 关闭连接
             client.close()
         # print(return_result)
@@ -355,8 +394,8 @@ def disk_influxdb2(ip, start_time, duration):
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                       |> filter(fn: (r) => r["_measurement"] == "diskio" or r["_measurement"] == "io")
                       |> filter(fn: (r) => r["IP"] == "{ip}")
-                      |> filter(fn: (r) => r["_field"] == "read_bytes" or  r["_field"] == "write_bytes"
-                      or r["_field"] == "weighted_io_time" or  r["_field"] == "io_time")
+                      |> filter(fn: (r) => r["_field"] == "read_bytes" or r["_field"] == "write_bytes"
+                      or r["_field"] == "weighted_io_time" or r["_field"] == "io_time")
                       |> derivative(unit: 1s, nonNegative: false)
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
@@ -382,10 +421,10 @@ def disk_influxdb2(ip, start_time, duration):
                       |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                           |> filter(fn: (r) => r["_measurement"] == "harddisk")
                           |> filter(fn: (r) => r["IP"] == "{ip}")
-                          |> filter(fn: (r) => r["_field"] == "disk_size" or  r["_field"] == "disk_type"
-                          or r["_field"] == "disk_product" or  r["_field"] == "read_ahead_kb"
-                          or r["_field"] == "scheduler" or  r["_field"] == "rq_affinity"
-                          or r["_field"] == "nr_requests" or  r["_field"] == "queue_depth"
+                          |> filter(fn: (r) => r["_field"] == "disk_size" or r["_field"] == "disk_type"
+                          or r["_field"] == "disk_product" or r["_field"] == "read_ahead_kb"
+                          or r["_field"] == "scheduler" or r["_field"] == "rq_affinity"
+                          or r["_field"] == "nr_requests" or r["_field"] == "queue_depth"
                           )
                           |> distinct()
                                         """
@@ -410,9 +449,9 @@ def disk_influxdb2(ip, start_time, duration):
                       |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                           |> filter(fn: (r) => r["_measurement"] == "raid")
                           |> filter(fn: (r) => r["IP"] == "{ip}")
-                          |> filter(fn: (r) => r["_field"] == "vendor_model" or  r["_field"] == "cache"
-                          or r["_field"] == "firmware" or  r["_field"] == "driver_name"
-                          or r["_field"] == "driver_version" or  r["_field"] == "pci_address"
+                          |> filter(fn: (r) => r["_field"] == "vendor_model" or r["_field"] == "cache"
+                          or r["_field"] == "firmware" or r["_field"] == "driver_name"
+                          or r["_field"] == "driver_version" or r["_field"] == "pci_address"
                           or r["_field"] == "SN"
                           )
                           |> distinct()
@@ -431,8 +470,8 @@ def disk_influxdb2(ip, start_time, duration):
                       |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                           |> filter(fn: (r) => r["_measurement"] == "fs")
                           |> filter(fn: (r) => r["IP"] == "{ip}")
-                          |> filter(fn: (r) => r["_field"] == "mount" or  r["_field"] == "Mount_Parameter"
-                          or r["_field"] == "file_type" or  r["_field"] == "name"
+                          |> filter(fn: (r) => r["_field"] == "mount" or r["_field"] == "Mount_Parameter"
+                          or r["_field"] == "file_type" or r["_field"] == "name"
                           or r["_field"] == "lvm" 
                           )
                           |> distinct()
@@ -496,10 +535,10 @@ def network_influxdb2(ip, start_time, duration):
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                       |> filter(fn: (r) => r["_measurement"] == "net")
                       |> filter(fn: (r) => r["IP"] == "{ip}")
-                      |> filter(fn: (r) => r["_field"] == "packets_recv" or  r["_field"] == "packets_sent"
-                      or r["_field"] == "bytes_recv" or  r["_field"] == "bytes_sent"
-                      or r["_field"] == "err_in" or  r["_field"] == "err_out"
-                      or r["_field"] == "drop_in" or  r["_field"] == "drop_out"
+                      |> filter(fn: (r) => r["_field"] == "packets_recv" or r["_field"] == "packets_sent"
+                      or r["_field"] == "bytes_recv" or r["_field"] == "bytes_sent"
+                      or r["_field"] == "err_in" or r["_field"] == "err_out"
+                      or r["_field"] == "drop_in" or r["_field"] == "drop_out"
                       )
                       |> derivative(unit: 1s, nonNegative: true)
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
@@ -523,17 +562,17 @@ def network_influxdb2(ip, start_time, duration):
                       |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                           |> filter(fn: (r) => r["_measurement"] == "netzz")
                           |> filter(fn: (r) => r["IP"] == "{ip}")
-                          |> filter(fn: (r) => r["_field"] == "status" or  r["_field"] == "ipv4"
-                          or r["_field"] == "ipv6" or  r["_field"] == "Supported_Ports"
-                          or r["_field"] == "Speed" or  r["_field"] == "Duplex"
-                          or r["_field"] == "driver" or  r["_field"] == "adaptive-rx"
-                          or r["_field"] == "adaptive-tx" or  r["_field"] == "rx-usecs"
-                          or r["_field"] == "tx-usecs" or  r["_field"] == "rx-framcs"
-                          or r["_field"] == "tx_framcs" or  r["_field"] == "rx-checksuming"
-                          or r["_field"] == "tx-checksuming" or  r["_field"] == "scatter-gatter"
-                          or r["_field"] == "TSO" or  r["_field"] == "LRO"
-                          or r["_field"] == "GSO" or  r["_field"] == "GRO"
-                          or r["_field"] == "cmobined_channels" or  r["_field"] == "ring_buffer_tx"
+                          |> filter(fn: (r) => r["_field"] == "status" or r["_field"] == "ipv4"
+                          or r["_field"] == "ipv6" or r["_field"] == "Supported_Ports"
+                          or r["_field"] == "Speed" or r["_field"] == "Duplex"
+                          or r["_field"] == "driver" or r["_field"] == "adaptive-rx"
+                          or r["_field"] == "adaptive-tx" or r["_field"] == "rx-usecs"
+                          or r["_field"] == "tx-usecs" or r["_field"] == "rx-framcs"
+                          or r["_field"] == "tx_framcs" or r["_field"] == "rx-checksuming"
+                          or r["_field"] == "tx-checksuming" or r["_field"] == "scatter-gatter"
+                          or r["_field"] == "TSO" or r["_field"] == "LRO"
+                          or r["_field"] == "GSO" or r["_field"] == "GRO"
+                          or r["_field"] == "cmobined_channels" or r["_field"] == "ring_buffer_tx"
                           or r["_field"] == "ring_buffer_rx" 
                           )
                           |> distinct()
@@ -593,15 +632,31 @@ def os_influxdb2(ip, start_time, duration):
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                       |> filter(fn: (r) => r["_measurement"] == "os")
                       |> filter(fn: (r) => r["IP"] == "{ip}")
-                      |> filter(fn: (r) => r["_field"] == "Glibc_version" or  r["_field"] == "smmu_value"
-                      or r["_field"] == "pagesize" or  r["_field"] == "hugepage"
-                      or r["_field"] == "vm.dirty_expire_centisecs" or  r["_field"] == "vm.dirty_background_ratio"
-                      or r["_field"] == "vm.dirty_ratio" or  r["_field"] == "vm.dirty_writeback_centisecs"
-                      or r["_field"] == "vm.swappiness" or  r["_field"] == "HZ"
-                      or r["_field"] == "nohz_value" or  r["_field"] == "tcp_wmem"
-                      or r["_field"] == "tcp_rmem" or  r["_field"] == "rmem_max"
-                      or r["_field"] == "wmem_max" or  r["_field"] == "somaxconn"
+                      |> filter(fn: (r) => r["_field"] == "Glibc_version"
+                      or r["_field"] == "hz"
+                      or r["_field"] == "nohz_value"
+                      or r["_field"] == "pagesize" 
+                      or r["_field"] == "smmu_value"
+                      or r["_field"] == "pagesize" 
+                      or r["_field"] == "hugepage"
+                      or r["_field"] == "dirty_writeback_centisecs"
+                      or r["_field"] == "swappiness"                       
+                      or r["_field"] == "tcp_wmem"
+                      or r["_field"] == "tcp_rmem" 
+                      or r["_field"] == "rmem_max"
+                      or r["_field"] == "wmem_max" 
+                      or r["_field"] == "somaxconn"
+                      or r["_field"] == "tcp_rmem_max" 
                       or r["_field"] == "tcp_max_syn_backlog" 
+                      or r["_field"] == "tcp_rmem_min" 
+                      or r["_field"] == "dirty_background_ration"
+                      or r["_field"] == "dirty_expire_centiseconds" 
+                      or r["_field"] == "dirty_ration"
+                      or r["_field"] == "tcp_rmem_usual"
+                      or r["_field"] == "tcp_wmem_max" 
+                      or r["_field"] == "tcp_wmem_min"
+                      or r["_field"] == "tcp_wmem_usual" 
+                     
                       )
                       |> limit(n: 1)
                             """
@@ -653,8 +708,8 @@ def pcie_influxdb2(ip, start_time, duration):
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
                       |> filter(fn: (r) => r["_measurement"] == "pcie" or r["_measurement"] == "io")
                       |> filter(fn: (r) => r["IP"] == "{ip}")
-                      |> filter(fn: (r) => r["_field"] == "device_name" or  r["_field"] == "device_speed"
-                      or r["_field"] == "device_width" or  r["_field"] == "timeout"
+                      |> filter(fn: (r) => r["_field"] == "device_name" or r["_field"] == "device_speed"
+                      or r["_field"] == "device_width" or r["_field"] == "timeout"
                       or r["_field"] == "prefetch_off" 
                       )
                       |>  distinct()
