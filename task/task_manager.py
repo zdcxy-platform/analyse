@@ -1,13 +1,11 @@
-import json
 import threading
 import time
 
-import requests
+from analyse.analyse_manager import analyse_all, analyse_all_data
+from analyse.read_db import node_data_insert_db
 from task.input import *
 from task.logmanage import *
 from task.task_manager_db import *
-from analyse.analyse_manager import analyse_all, analyse_all_data
-from analyse.perf_analyse import perf_analyse_svg, perf_save_data, perf_g_run
 
 app_logger = setup_logger("task_manager", "./logs/app.log")
 
@@ -284,6 +282,81 @@ def result_analyse(data):
         task_update_status(task_name=data.get("task_name"), status=f"error:{e}")
         return {"error": f"{e}"}
 
+
+def process_analyse_pid_run(task_name, runtimes, duration, node, pid):
+    try:
+
+        url = f"http://{node}:8000/analyse/process/{task_name}/{runtimes}/{pid}/{duration}"
+        response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+        if response.status_code == 200:
+            result = response.json()
+            app_logger.debug(result)
+        return {"success": "success"}
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+def process_analyse_pid(task_name, runtimes, duration, node, pid):
+    """
+    根据进程pid进行进程分析
+    """
+    try:
+        result_data_tmp = {}
+        thread = threading.Thread(target=process_analyse_pid_run, args=(task_name, runtimes, duration, node, pid))
+        thread.start()
+        time.sleep(30)
+        time.sleep(int(duration))
+        try:
+            url = f"http://{node}:8000/analyse/process/{task_name}/{runtimes}/{pid}"
+            # print(url)
+            response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+            if response.status_code == 200:
+                # print(response.json())
+                result = response.json()
+                # print(result)
+                # print(json.loads(result))
+                result_data_tmp[f"{node}"] = result
+            else:
+                result_data_tmp[f"{node}"] = {}
+
+        except Exception as e:
+            app_logger.error(e)
+            result_data_tmp[f"{node}"] = {}
+            return {"error": f"{e}"}
+
+
+        start_time = task_get_start_time(task_name)
+        node_data_insert_db(node, 'process', start_time, result_data_tmp, duration, task_name, runtimes)
+
+        data = {
+            'task_name': task_name,
+            'runtimes': runtimes,
+            'node': node,
+            'result': result_data_tmp,
+            'result_data': result_data_tmp
+        }
+
+        result_insert_db(data)
+        task_update_status(task_name=task_name, status=f"completed")
+        return data
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+def process_analyse_command(task_name, runtimes, duration, node, command):
+    """
+
+    """
+    try:
+        pass
+        return {"success": "success"}
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
 def exec_task(task_name):
     """
     执行任务
@@ -345,33 +418,33 @@ def exec_task(task_name):
                 thread.start()
             return {"success": "success"}
         elif task_type == "system":
-            # error_node = []
-            # for node in node_list:
-            #     url = f"http://{node}:8000/analyse/start"
-            #     response = requests.get(url, timeout=10)
-            #     if response.status_code == 200:
-            #         app_logger.debug(response.json())
-            #     else:
-            #         app_logger.error(response.json())
-            #         error_node.append(node)
-            # app_logger.error(error_node)
 
             task_history_insert_db(task_name)
             task_update_status(task_name=task_name, status=f"running")
             thread = threading.Thread(target=result_insert, args=(task_name, runtimes, start_time, node_list))
             thread.start()
             return {"success": "success"}
+        elif task_type == "process":
+            pid = task_get_pid(task_name)
+            command = task_get_command(task_name)
+            if pid:
+
+                task_history_insert_db(task_name)
+                task_update_status(task_name=task_name, status=f"running")
+                thread = threading.Thread(target=process_analyse_pid,
+                                          args=(task_name, runtimes, duration, node_list, pid))
+                thread.start()
+            elif command:
+                # task_history_insert_db(task_name)
+                # task_update_status(task_name=task_name, status=f"running")
+                # thread = threading.Thread(target=process_analyse_command,
+                #                           args=(task_name, runtimes, duration, node_list, command))
+                # thread.start()
+                return {"error": "暂不支持"}
+            else:
+                return {"error": "没有pid"}
+            return {"success": "success"}
         else:
-            # error_node = []
-            # for node in node_list:
-            #     url = f"http://{node}:8000/analyse/start"
-            #     response = requests.get(url, timeout=10)
-            #     if response.status_code == 200:
-            #         app_logger.debug(response.json())
-            #     else:
-            #         app_logger.error(response.json())
-            #         error_node.append(node)
-            # app_logger.error(error_node)
 
             task_history_insert_db(task_name)
             task_update_status(task_name=task_name, status=f"running")
@@ -394,7 +467,7 @@ def result_select(task_name, runtimes, node):
     :return:
     """
     try:
-    # if True:
+        # if True:
         app_logger.debug("result_select")
         all_name = task_select_all_name_db()
         if task_name not in all_name:
@@ -406,8 +479,9 @@ def result_select(task_name, runtimes, node):
         if status.get("success") == 'running':
             return {"error": "任务运行中"}
         return_result = result_select_db(task_name, runtimes, node)
-        perf_result = perf_select_db(task_name, runtimes, node)
-        return_result['result']['perf'] = (perf_result)
+        if task_get_type(task_name) == 'system':
+            perf_result = perf_select_db(task_name, runtimes, node)
+            return_result['result']['perf'] = (perf_result)
         return return_result
     except Exception as e:
         app_logger.error(e)
@@ -423,7 +497,7 @@ def result_data_select(task_name, runtimes, node):
     :return:
     """
     try:
-    # if True:
+        # if True:
         app_logger.debug("result_data_select")
         all_name = task_select_all_name_db()
         if task_name not in all_name:
@@ -442,6 +516,8 @@ def result_data_select(task_name, runtimes, node):
     except Exception as e:
         app_logger.error(e)
         return {"result_data_select": f"{e}"}
+
+
 # data_select_db_format
 
 
@@ -454,7 +530,7 @@ def result_data_select_format(task_name, runtimes, node):
     :return:
     """
     try:
-    # if True:
+        # if True:
         app_logger.debug("result_data_select")
         all_name = task_select_all_name_db()
         if task_name not in all_name:
@@ -473,8 +549,6 @@ def result_data_select_format(task_name, runtimes, node):
     except Exception as e:
         app_logger.error(e)
         return {"result_data_select": f"{e}"}
-
-
 
 
 def perf_select(task_name, runtimes, node):
