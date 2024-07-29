@@ -111,6 +111,7 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
                             else:
                                 tmp.update({'采集值': value})
+                            del tmp["模块"]
                             return_result.append(tmp)
                     else:
                         pass
@@ -159,7 +160,12 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["优化建议"]
                 analyse_all_data.append(tmp_all)
             else:
-                analyse_data
+                tmp.update({'采集值': "未采集"})
+                tmp_all = copy.deepcopy(tmp)
+                del tmp_all["对比值"]
+                del tmp_all["对比规则"]
+                del tmp_all["优化建议"]
+                analyse_all_data.append(tmp_all)
         # print(analyse_all_data)
         return analyse_all_data
     except Exception as e:
