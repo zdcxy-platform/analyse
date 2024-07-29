@@ -36,7 +36,7 @@ def read_analyse_db(module):
         results_data = {}
         for result in results:
             results_data[f'{result[2]}'] = {
-                "模块": f"{result[0]}",
+                # "模块": f"{result[0]}",
                 "分类": f"{result[1]}",
                 "指标": f"{result[2]}",
                 "指标描述": f"{result[3]}",
