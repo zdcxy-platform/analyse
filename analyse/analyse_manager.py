@@ -28,95 +28,98 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
             if (tmp):
-                if tmp.get("对比规则") == "大于":
-                    if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
-                        value = analyse_data.get(tele_one)
-                        if value is None:
-                            pass
-                        else:
-                            if 'usage' in tmp.get('指标'):
-                                tmp.update({'采集值': f"{value}%"})
-                                tmp["对比值"] = f"{tmp.get('对比值')}%"
+                try:
+                    if tmp.get("对比规则") == "大于":
+                        if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
+                            value = analyse_data.get(tele_one)
+                            if value is None:
+                                pass
                             else:
-                                tmp.update({'采集值': value})
-                            return_result.append(tmp)
-                elif tmp.get("对比规则") == "大于等于":
-                    if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
-                        value = analyse_data.get(tele_one)
-                        if value is None:
-                            pass
-                        else:
-                            if 'usage' in tmp.get('指标'):
-                                tmp.update({'采集值': f"{value}%"})
-                                tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                if 'usage' in tmp.get('指标'):
+                                    tmp.update({'采集值': f"{value}%"})
+                                    tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                else:
+                                    tmp.update({'采集值': value})
+                                return_result.append(tmp)
+                    elif tmp.get("对比规则") == "大于等于":
+                        if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
+                            value = analyse_data.get(tele_one)
+                            if value is None:
+                                pass
                             else:
-                                tmp.update({'采集值': value})
-                            return_result.append(tmp)
-                elif tmp.get("对比规则") == "小于":
-                    if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
-                        value = analyse_data.get(tele_one)
-                        if value is None:
-                            pass
-                        else:
-                            if 'usage' in tmp.get('指标'):
-                                tmp.update({'采集值': f"{value}%"})
-                                tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                if 'usage' in tmp.get('指标'):
+                                    tmp.update({'采集值': f"{value}%"})
+                                    tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                else:
+                                    tmp.update({'采集值': value})
+                                return_result.append(tmp)
+                    elif tmp.get("对比规则") == "小于":
+                        if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
+                            value = analyse_data.get(tele_one)
+                            if value is None:
+                                pass
                             else:
-                                tmp.update({'采集值': value})
-                            return_result.append(tmp)
-                elif tmp.get("对比规则") == "小于等于":
-                    if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
-                        value = analyse_data.get(tele_one)
-                        if value is None:
-                            pass
-                        else:
-                            if 'usage' in tmp.get('指标'):
-                                tmp.update({'采集值': f"{value}%"})
-                                tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                if 'usage' in tmp.get('指标'):
+                                    tmp.update({'采集值': f"{value}%"})
+                                    tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                else:
+                                    tmp.update({'采集值': value})
+                                return_result.append(tmp)
+                    elif tmp.get("对比规则") == "小于等于":
+                        if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
+                            value = analyse_data.get(tele_one)
+                            if value is None:
+                                pass
                             else:
-                                tmp.update({'采集值': value})
-                            return_result.append(tmp)
-                elif tmp.get("对比规则") == "等于":
-                    if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
-                        value = analyse_data.get(tele_one)
-                        if value is None:
-                            pass
-                        else:
-                            if 'usage' in tmp.get('指标'):
-                                tmp.update({'采集值': f"{value}%"})
-                                tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                if 'usage' in tmp.get('指标'):
+                                    tmp.update({'采集值': f"{value}%"})
+                                    tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                else:
+                                    tmp.update({'采集值': value})
+                                return_result.append(tmp)
+                    elif tmp.get("对比规则") == "等于":
+                        if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
+                            value = analyse_data.get(tele_one)
+                            if value is None:
+                                pass
                             else:
-                                tmp.update({'采集值': value})
-                            return_result.append(tmp)
-                elif tmp.get("对比规则") == "不等于":
-                    if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
-                        value = analyse_data.get(tele_one)
-                        if value is None:
-                            pass
-                        else:
-                            if 'usage' in tmp.get('指标'):
-                                tmp.update({'采集值': f"{value}%"})
-                                tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                if 'usage' in tmp.get('指标'):
+                                    tmp.update({'采集值': f"{value}%"})
+                                    tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                else:
+                                    tmp.update({'采集值': value})
+                                return_result.append(tmp)
+                    elif tmp.get("对比规则") == "不等于":
+                        if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
+                            value = analyse_data.get(tele_one)
+                            if value is None:
+                                pass
                             else:
-                                tmp.update({'采集值': value})
-                elif tmp.get("对比规则") == "所有":
+                                if 'usage' in tmp.get('指标'):
+                                    tmp.update({'采集值': f"{value}%"})
+                                    tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                else:
+                                    tmp.update({'采集值': value})
+                    elif tmp.get("对比规则") == "所有":
 
-                    value = analyse_data.get(tele_one)
-                    if value is None:
-                        pass
-                    else:
-                        if 'usage' in tmp.get('指标'):
-                            tmp.update({'采集值': f"{value}%"})
-                            tmp["对比值"] = f"{tmp.get('对比值')}%"
+                        value = analyse_data.get(tele_one)
+                        if value is None:
+                            pass
                         else:
-                            tmp.update({'采集值': value})
-                        return_result.append(tmp)
-                else:
-                    pass
+                            if 'usage' in tmp.get('指标'):
+                                tmp.update({'采集值': f"{value}%"})
+                                tmp["对比值"] = f"{tmp.get('对比值')}%"
+                            else:
+                                tmp.update({'采集值': value})
+                            return_result.append(tmp)
+                    else:
+                        pass
+                except Exception as e:
+                    app_logger.error(e)
         return return_result
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return []
 
 
 def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
@@ -161,7 +164,7 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
         return analyse_all_data
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return []
 
 
 
@@ -189,67 +192,99 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
                 if value is None:
                     pass
                 else:
-                    if tmp.get("对比规则") == "大于":
-                        if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
-                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
-                                    tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
-                                    tmp.get('指标') == "swapused"):
-                                tmp.update({'采集值': f"{value}%"})
-                                tmp["对比值"] = f"{tmp.get('对比值')}%"
+                    try:
+                        if tmp.get("对比规则") == "大于":
+                            if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
+                                if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                        tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                        tmp.get('指标') == "swapused"):
+                                    tmp.update({'采集值': f"{value}%"})
+                                    tmp["对比值"] = f"{tmp.get('对比值')}%"
 
-                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
-                                    tmp.get('指标') == "swpcad"):
-                                tmp.update({'采集值': convert_bytes2(value)})
-                            else:
-                                tmp.update({'采集值': value})
-                            return_result.append(tmp)
-                    elif tmp.get("对比规则") == "大于等于":
-                        if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
-                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
-                                    tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
-                                    tmp.get('指标') == "swapused"):
+                                elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                                        tmp.get('指标') == "swpcad"):
+                                    tmp.update({'采集值': convert_bytes2(value)})
+                                else:
+                                    tmp.update({'采集值': value})
+                                return_result.append(tmp)
+                        elif tmp.get("对比规则") == "大于等于":
+                            if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
+                                if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                        tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                        tmp.get('指标') == "swapused"):
 
-                                tmp.update({'采集值': f"{value}%"})
-                                tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                    tmp.update({'采集值': f"{value}%"})
+                                    tmp["对比值"] = f"{tmp.get('对比值')}%"
 
-                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
-                                    tmp.get('指标') == "swpcad"):
-                                tmp.update({'采集值': convert_bytes2(value)})
-                            else:
-                                tmp.update({'采集值': value})
-                            return_result.append(tmp)
-                    elif tmp.get("对比规则") == "小于":
-                        if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
-                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
-                                    tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
-                                    tmp.get('指标') == "swapused"):
+                                elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                                        tmp.get('指标') == "swpcad"):
+                                    tmp.update({'采集值': convert_bytes2(value)})
+                                else:
+                                    tmp.update({'采集值': value})
+                                return_result.append(tmp)
+                        elif tmp.get("对比规则") == "小于":
+                            if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
+                                if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                        tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                        tmp.get('指标') == "swapused"):
 
-                                tmp.update({'采集值': f"{value}%"})
-                                tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                    tmp.update({'采集值': f"{value}%"})
+                                    tmp["对比值"] = f"{tmp.get('对比值')}%"
 
-                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
-                                    tmp.get('指标') == "swpcad"):
-                                tmp.update({'采集值': convert_bytes2(value)})
-                            else:
-                                tmp.update({'采集值': value})
-                            return_result.append(tmp)
-                    elif tmp.get("对比规则") == "小于等于":
-                        if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
-                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
-                                    tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
-                                    tmp.get('指标') == "swapused"):
+                                elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                                        tmp.get('指标') == "swpcad"):
+                                    tmp.update({'采集值': convert_bytes2(value)})
+                                else:
+                                    tmp.update({'采集值': value})
+                                return_result.append(tmp)
+                        elif tmp.get("对比规则") == "小于等于":
+                            if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
+                                if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                        tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                        tmp.get('指标') == "swapused"):
 
-                                tmp.update({'采集值': f"{value}%"})
-                                tmp["对比值"] = f"{tmp.get('对比值')}%"
+                                    tmp.update({'采集值': f"{value}%"})
+                                    tmp["对比值"] = f"{tmp.get('对比值')}%"
 
-                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
-                                    tmp.get('指标') == "swpcad"):
-                                tmp.update({'采集值': convert_bytes2(value)})
-                            else:
-                                tmp.update({'采集值': value})
-                            return_result.append(tmp)
-                    elif tmp.get("对比规则") == "等于":
-                        if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
+                                elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                                        tmp.get('指标') == "swpcad"):
+                                    tmp.update({'采集值': convert_bytes2(value)})
+                                else:
+                                    tmp.update({'采集值': value})
+                                return_result.append(tmp)
+                        elif tmp.get("对比规则") == "等于":
+                            if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
+                                # value = analyse_data.get(tele_one)
+
+                                if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                        tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                        tmp.get('指标') == "swapused"):
+
+                                    tmp.update({'采集值': f"{value}%"})
+                                    tmp["对比值"] = f"{tmp.get('对比值')}%"
+
+                                elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                                        tmp.get('指标') == "swpcad"):
+                                    tmp.update({'采集值': convert_bytes2(value)})
+                                else:
+                                    tmp.update({'采集值': value})
+                                return_result.append(tmp)
+                        elif tmp.get("对比规则") == "不等于":
+                            if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
+                                if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
+                                        tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
+                                        tmp.get('指标') == "swapused"):
+
+                                    tmp.update({'采集值': f"{value}%"})
+                                    tmp["对比值"] = f"{tmp.get('对比值')}%"
+
+                                elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                                        tmp.get('指标') == "swpcad"):
+                                    tmp.update({'采集值': convert_bytes2(value)})
+                                else:
+                                    tmp.update({'采集值': value})
+                                return_result.append(tmp)
+                        elif tmp.get("对比规则") == "所有":
                             # value = analyse_data.get(tele_one)
 
                             if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
@@ -259,49 +294,20 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
                                 tmp.update({'采集值': f"{value}%"})
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
 
-                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
-                                    tmp.get('指标') == "swpcad"):
+                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (tmp.get('指标') == "swpcad"):
                                 tmp.update({'采集值': convert_bytes2(value)})
                             else:
                                 tmp.update({'采集值': value})
                             return_result.append(tmp)
-                    elif tmp.get("对比规则") == "不等于":
-                        if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
-                            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
-                                    tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
-                                    tmp.get('指标') == "swapused"):
-
-                                tmp.update({'采集值': f"{value}%"})
-                                tmp["对比值"] = f"{tmp.get('对比值')}%"
-
-                            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
-                                    tmp.get('指标') == "swpcad"):
-                                tmp.update({'采集值': convert_bytes2(value)})
-                            else:
-                                tmp.update({'采集值': value})
-                            return_result.append(tmp)
-                    elif tmp.get("对比规则") == "所有":
-                        # value = analyse_data.get(tele_one)
-
-                        if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
-                                tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
-                                tmp.get('指标') == "swapused"):
-
-                            tmp.update({'采集值': f"{value}%"})
-                            tmp["对比值"] = f"{tmp.get('对比值')}%"
-
-                        elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (tmp.get('指标') == "swpcad"):
-                            tmp.update({'采集值': convert_bytes2(value)})
                         else:
-                            tmp.update({'采集值': value})
-                        return_result.append(tmp)
-                    else:
-                        pass
+                            pass
+                    except Exception as e:
+                        app_logger.error(e)
 
         return return_result
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return []
 
 
 def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
@@ -353,7 +359,7 @@ def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
         return analyse_all_data
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return []
 
 
 
@@ -400,68 +406,69 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
                 if analyse_data.get(tele_one) is None:
                     pass
                 else:
+                    try:
+                        if tmp.get("对比规则") == "大于":
+                            if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
+                                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
 
-                    if tmp.get("对比规则") == "大于":
-                        if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+                        elif tmp.get("对比规则") == "大于等于":
+
+                            if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
+                                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+
+                        elif tmp.get("对比规则") == "小于":
+
+                            if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
+                                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+
+                        elif tmp.get("对比规则") == "小于等于":
+
+                            if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
+                                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+
+                        elif tmp.get("对比规则") == "等于":
+
+                            if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
+                                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+
+                        elif tmp.get("对比规则") == "不等于":
+
+                            if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
+                                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+
+                        elif tmp.get("对比规则") == "所有":
+
                             if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
-                    elif tmp.get("对比规则") == "大于等于":
-
-                        if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
-                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                            else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                    elif tmp.get("对比规则") == "小于":
-
-                        if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
-                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                            else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                    elif tmp.get("对比规则") == "小于等于":
-
-                        if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
-                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                            else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                    elif tmp.get("对比规则") == "等于":
-
-                        if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
-                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                            else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                    elif tmp.get("对比规则") == "不等于":
-
-                        if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
-                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                            else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                    elif tmp.get("对比规则") == "所有":
-
-                        if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                            value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                         else:
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
-                    else:
-                        pass
-
+                            pass
+                    except Exception as e:
+                        app_logger.error(e)
             if value:
                 if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
                     tmp["对比值"] = convert_bytes(tmp.get("对比值"))
@@ -472,7 +479,7 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
         return return_result
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return []
 
 
 def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
@@ -620,7 +627,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
         return analyse_all_data_all
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return []
 
 
 
@@ -663,63 +670,65 @@ def analyse_network(ip, start_time, duration, task_name, runtimes):
                 else:
                     tmp = analyse.get(tele_one)
                 if tmp:
+                    try:
+                        if tmp.get("对比规则") == "大于":
 
-                    if tmp.get("对比规则") == "大于":
+                            if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
+                                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
 
-                        if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+                        elif tmp.get("对比规则") == "大于等于":
+                            if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
+                                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+
+                        elif tmp.get("对比规则") == "小于":
+                            if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
+                                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+
+                        elif tmp.get("对比规则") == "小于等于":
+                            if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
+                                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+
+                        elif tmp.get("对比规则") == "等于":
+                            if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
+                                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+
+                        elif tmp.get("对比规则") == "不等于":
+                            if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
+                                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+
+                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                else:
+                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+
+                        elif tmp.get("对比规则") == "所有":
                             if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
 
                                 value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                             else:
                                 value.update({f"{device_name}": analyse_data.get(tele_one)})
-                    elif tmp.get("对比规则") == "大于等于":
-                        if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
-                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                            else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                    elif tmp.get("对比规则") == "小于":
-                        if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
-                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                            else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                    elif tmp.get("对比规则") == "小于等于":
-                        if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
-                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                            else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                    elif tmp.get("对比规则") == "等于":
-                        if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
-                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                            else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                    elif tmp.get("对比规则") == "不等于":
-                        if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
-                            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                            else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                    elif tmp.get("对比规则") == "所有":
-                        if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-
-                            value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
                         else:
-                            value.update({f"{device_name}": analyse_data.get(tele_one)})
-                    else:
-                        pass
+                            pass
+                    except Exception as e:
+                        app_logger.error(e)
             if value:
                 if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
                     tmp["对比值"] = convert_bytes(tmp.get("对比值"))
@@ -729,7 +738,7 @@ def analyse_network(ip, start_time, duration, task_name, runtimes):
         return return_result
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return []
 
 
 def analyse_network_data(ip, start_time, duration, task_name, runtimes):
@@ -878,7 +887,7 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
         return analyse_all_data_all
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return []
 
 
 def analyse_os(ip, start_time, duration, task_name, runtimes):
@@ -943,7 +952,7 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
         return return_result
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return []
 
 def analyse_os_data(ip, start_time, duration, task_name, runtimes):
     """
@@ -983,7 +992,7 @@ def analyse_os_data(ip, start_time, duration, task_name, runtimes):
         return analyse_all_data
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return []
 
 
 
@@ -1061,7 +1070,7 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
         return analyse_all_data_all
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return []
 
 
 
@@ -1095,7 +1104,7 @@ def analyse_all(ip, start_time, duration, task_name, runtimes):
         }
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return []
 
 
 def analyse_all_data(ip, start_time, duration, task_name, runtimes):
@@ -1129,7 +1138,7 @@ def analyse_all_data(ip, start_time, duration, task_name, runtimes):
         }
     except Exception as e:
         app_logger.error(e)
-        return {"error": f"{e}"}
+        return {}
 
 def read_optimization_measure(metric_name):
     """
