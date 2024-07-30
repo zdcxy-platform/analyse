@@ -1116,8 +1116,10 @@ def data_select_db_format(task_name, runtimes, node):
                 if one_info['分类'] not in class_cpu:
                     class_cpu.append(one_info['分类'])
                     info_farmat[f"{one_info['分类']}"] = []
+                    del one_info["分类"]
                     info_farmat[f"{one_info['分类']}"].append(one_info)
                 else:
+                    del one_info["分类"]
                     info_farmat[f"{one_info['分类']}"].append(one_info)
             result_info[f"{i}"] = info_farmat
         # print(result_info)
