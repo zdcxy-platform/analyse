@@ -40,6 +40,8 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                                     tmp["对比值"] = f"{tmp.get('对比值')}%"
                                 else:
                                     tmp.update({'采集值': value})
+                                del tmp["对比值"]
+                                del tmp["对比规则"]
                                 return_result.append(tmp)
                     elif tmp.get("对比规则") == "大于等于":
                         if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
@@ -52,6 +54,8 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                                     tmp["对比值"] = f"{tmp.get('对比值')}%"
                                 else:
                                     tmp.update({'采集值': value})
+                                del tmp["对比值"]
+                                del tmp["对比规则"]
                                 return_result.append(tmp)
                     elif tmp.get("对比规则") == "小于":
                         if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
@@ -64,6 +68,8 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                                     tmp["对比值"] = f"{tmp.get('对比值')}%"
                                 else:
                                     tmp.update({'采集值': value})
+                                del tmp["对比值"]
+                                del tmp["对比规则"]
                                 return_result.append(tmp)
                     elif tmp.get("对比规则") == "小于等于":
                         if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
@@ -76,6 +82,8 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                                     tmp["对比值"] = f"{tmp.get('对比值')}%"
                                 else:
                                     tmp.update({'采集值': value})
+                                del tmp["对比值"]
+                                del tmp["对比规则"]
                                 return_result.append(tmp)
                     elif tmp.get("对比规则") == "等于":
                         if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
@@ -88,6 +96,8 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                                     tmp["对比值"] = f"{tmp.get('对比值')}%"
                                 else:
                                     tmp.update({'采集值': value})
+                                del tmp["对比值"]
+                                del tmp["对比规则"]
                                 return_result.append(tmp)
                     elif tmp.get("对比规则") == "不等于":
                         if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
@@ -111,7 +121,8 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
                                 tmp["对比值"] = f"{tmp.get('对比值')}%"
                             else:
                                 tmp.update({'采集值': value})
-                            del tmp["模块"]
+                            del tmp["对比值"]
+                            del tmp["对比规则"]
                             return_result.append(tmp)
                     else:
                         pass
@@ -212,6 +223,8 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
                                     tmp.update({'采集值': convert_bytes2(value)})
                                 else:
                                     tmp.update({'采集值': value})
+                                del tmp["对比值"]
+                                del tmp["对比规则"]
                                 return_result.append(tmp)
                         elif tmp.get("对比规则") == "大于等于":
                             if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
@@ -227,6 +240,8 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
                                     tmp.update({'采集值': convert_bytes2(value)})
                                 else:
                                     tmp.update({'采集值': value})
+                                del tmp["对比值"]
+                                del tmp["对比规则"]
                                 return_result.append(tmp)
                         elif tmp.get("对比规则") == "小于":
                             if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
@@ -242,6 +257,8 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
                                     tmp.update({'采集值': convert_bytes2(value)})
                                 else:
                                     tmp.update({'采集值': value})
+                                del tmp["对比值"]
+                                del tmp["对比规则"]
                                 return_result.append(tmp)
                         elif tmp.get("对比规则") == "小于等于":
                             if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
@@ -257,6 +274,8 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
                                     tmp.update({'采集值': convert_bytes2(value)})
                                 else:
                                     tmp.update({'采集值': value})
+                                del tmp["对比值"]
+                                del tmp["对比规则"]
                                 return_result.append(tmp)
                         elif tmp.get("对比规则") == "等于":
                             if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
@@ -274,6 +293,8 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
                                     tmp.update({'采集值': convert_bytes2(value)})
                                 else:
                                     tmp.update({'采集值': value})
+                                del tmp["对比值"]
+                                del tmp["对比规则"]
                                 return_result.append(tmp)
                         elif tmp.get("对比规则") == "不等于":
                             if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
@@ -289,6 +310,8 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
                                     tmp.update({'采集值': convert_bytes2(value)})
                                 else:
                                     tmp.update({'采集值': value})
+                                del tmp["对比值"]
+                                del tmp["对比规则"]
                                 return_result.append(tmp)
                         elif tmp.get("对比规则") == "所有":
                             # value = analyse_data.get(tele_one)
@@ -304,6 +327,8 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
                                 tmp.update({'采集值': convert_bytes2(value)})
                             else:
                                 tmp.update({'采集值': value})
+                            del tmp["对比值"]
+                            del tmp["对比规则"]
                             return_result.append(tmp)
                         else:
                             pass
@@ -480,6 +505,8 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
                     tmp["对比值"] = convert_bytes(tmp.get("对比值"))
                 tmp.update({'采集值': value})
 
+                del tmp["对比值"]
+                del tmp["对比规则"]
                 return_result.append(tmp)
         # print(return_result)
         return return_result
@@ -739,6 +766,8 @@ def analyse_network(ip, start_time, duration, task_name, runtimes):
                 if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
                     tmp["对比值"] = convert_bytes(tmp.get("对比值"))
                 tmp.update({'采集值': value})
+                del tmp["对比值"]
+                del tmp["对比规则"]
                 return_result.append(tmp)
 
         return return_result
@@ -920,30 +949,45 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
                     if tmp.get("对比规则") == "大于":
                         if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
                             tmp.update({'采集值': analyse_data.get(tele_one)})
+                            del tmp["对比值"]
+                            del tmp["对比规则"]
                             return_result.append(tmp)
                     elif tmp.get("对比规则") == "大于等于":
                         if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
                             tmp.update({'采集值': analyse_data.get(tele_one)})
+                            del tmp["对比值"]
+                            del tmp["对比规则"]
                             return_result.append(tmp)
                     elif tmp.get("对比规则") == "小于":
                         if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
                             tmp.update({'采集值': analyse_data.get(tele_one)})
+                            del tmp["对比值"]
+                            del tmp["对比规则"]
                             return_result.append(tmp)
                     elif tmp.get("对比规则") == "小于等于":
                         if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
                             tmp.update({'采集值': analyse_data.get(tele_one)})
+                            del tmp["对比值"]
+                            del tmp["对比规则"]
                             return_result.append(tmp)
                     elif tmp.get("对比规则") == "等于":
                         if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
                             tmp.update({'采集值': analyse_data.get(tele_one)})
+                            del tmp["对比值"]
+                            del tmp["对比规则"]
                             return_result.append(tmp)
                     elif tmp.get("对比规则") == "不等于":
                         if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
                             tmp.update({'采集值': analyse_data.get(tele_one)})
+                            del tmp["对比值"]
+                            del tmp["对比规则"]
                             return_result.append(tmp)
                     elif tmp.get("对比规则") == "所有":
                         tmp.update({'采集值': analyse_data.get(tele_one)})
+                        del tmp["对比值"]
+                        del tmp["对比规则"]
                         return_result.append(tmp)
+
                     else:
                         pass
                 except Exception as e:
@@ -951,6 +995,8 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
                         if tmp.get("对比规则") == "等于":
                             if analyse_data.get(tele_one) == tmp.get("对比值"):
                                 tmp.update({'采集值': analyse_data.get(tele_one)})
+                                del tmp["对比值"]
+                                del tmp["对比规则"]
                                 return_result.append(tmp)
 
                     except Exception as e:
