@@ -29,6 +29,7 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
             tmp = analyse.get(tele_one)
             if (tmp):
                 try:
+                    del tmp["分类"]
                     if tmp.get("对比规则") == "大于":
                         if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
                             value = analyse_data.get(tele_one)
@@ -205,6 +206,7 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
             if (tmp):
+                del tmp["分类"]
                 value = analyse_data.get(tele_one)
                 if value is None:
                     pass
@@ -504,7 +506,7 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
                 if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
                     tmp["对比值"] = convert_bytes(tmp.get("对比值"))
                 tmp.update({'采集值': value})
-
+                del tmp["分类"]
                 del tmp["对比值"]
                 del tmp["对比规则"]
                 return_result.append(tmp)
@@ -766,6 +768,7 @@ def analyse_network(ip, start_time, duration, task_name, runtimes):
                 if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
                     tmp["对比值"] = convert_bytes(tmp.get("对比值"))
                 tmp.update({'采集值': value})
+                del tmp["分类"]
                 del tmp["对比值"]
                 del tmp["对比规则"]
                 return_result.append(tmp)
@@ -946,6 +949,7 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
             tmp = analyse.get(tele_one)
             if (tmp):
                 try:
+                    del tmp["分类"]
                     if tmp.get("对比规则") == "大于":
                         if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
                             tmp.update({'采集值': analyse_data.get(tele_one)})
