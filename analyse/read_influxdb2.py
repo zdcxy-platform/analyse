@@ -218,8 +218,8 @@ def cpu_influxdb2(ip, start_time, duration):
                                       |> filter(fn: (r) => r["_measurement"] == "numa" )
                                       |> filter(fn: (r) => r["IP"] == "{ip}")
                                       |> filter(fn: (r) => r["_field"] == "cpu_core" 
-                                      or r["_field"] == "memtotal" 
-                                      or r["_field"] == "memfree" 
+                                      or r["_field"] == "mem_total" 
+                                      or r["_field"] == "mem_free" 
                                       )
                                       |> distinct()
                                             """
