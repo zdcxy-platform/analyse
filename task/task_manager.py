@@ -274,7 +274,7 @@ def result_analyse(data):
         app_logger.info(f"result_analyse")
         task_name = data.get("task_name")
         duration = task_get_duration(task_name)
-        time.sleep(duration * 2)
+        time.sleep(duration * 2 + 120)
         perf_save_data(data)
         perf_analyse_svg(data)
         task_update_status(task_name=data.get("task_name"), status=f"completed")
