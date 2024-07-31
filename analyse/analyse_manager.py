@@ -414,6 +414,22 @@ def convert_bytes2(num):
         num /= 1024.0
 
 
+
+def update_dict_disk(tmp, analyse_data, tele_one, device_name, value):
+    """
+    更新字典中的值，并根据条件添加百分比符号。
+    """
+    if value is not None:
+        # print(value)
+        if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+            value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+        else:
+            value.update({f"{device_name}": analyse_data.get(tele_one)})
+        return tmp
+    return
+
+
+
 def analyse_disk(ip, start_time, duration, task_name, runtimes):
     """
 
@@ -426,6 +442,21 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
         analyse = read_analyse_db("存储")
         analyse_data_all_tmp = disk_influxdb2(ip, start_time, duration)
         analyse_data_all = analyse_data_all_tmp.get('io')
+        # print(analyse_data_all)
+
+        max_write_bytes = 1
+        max_read_bytes = 1
+        for disk_info in analyse_data_all:
+            disk_info_value = analyse_data_all.get(f"{disk_info}")
+            # print(disk_info_value)
+            if disk_info_value:
+                if max_write_bytes < float(disk_info_value.get("write_bytes")):
+                    max_write_bytes = float(disk_info_value.get("write_bytes"))
+                if max_read_bytes < float(disk_info_value.get("read_bytes")):
+                    max_read_bytes = float(disk_info_value.get("read_bytes"))
+
+        # print(max_write_bytes)
+        # print(max_read_bytes)
         return_result = []
         if analyse_data_all:
             pass
@@ -438,68 +469,34 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
                 analyse_data = analyse_data_all[f'{device_name}']
                 tmp = analyse.get(tele_one)
                 # print(analyse_data.get(tele_one))
-                if analyse_data.get(tele_one) is None:
-                    pass
-                else:
+                if analyse_data.get(tele_one) is not None:
                     try:
-                        if tmp.get("对比规则") == "大于":
-                            if float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
-                                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+                        if tmp.get("指标") == "read_bytes":
+                            tmp.update({"对比值": max_read_bytes})
+                        if tmp.get("指标") == "read_bytes":
+                            tmp.update({"对比值": max_read_bytes})
 
-                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                                else:
-                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
-                        elif tmp.get("对比规则") == "大于等于":
+                        if tmp.get("对比规则") == "大于" and float(analyse_data.get(tele_one)) > float(tmp.get("对比值")):
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
-                            if float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
-                                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+                        elif tmp.get("对比规则") == "大于等于" and float(analyse_data.get(tele_one)) >= float(tmp.get("对比值")):
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
-                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                                else:
-                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+                        elif tmp.get("对比规则") == "小于" and float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
-                        elif tmp.get("对比规则") == "小于":
+                        elif tmp.get("对比规则") == "小于等于" and float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
-                            if float(analyse_data.get(tele_one)) < float(tmp.get("对比值")):
-                                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
+                        elif tmp.get("对比规则") == "等于" and float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
-                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                                else:
-                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                        elif tmp.get("对比规则") == "小于等于":
-
-                            if float(analyse_data.get(tele_one)) <= float(tmp.get("对比值")):
-                                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-
-                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                                else:
-                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                        elif tmp.get("对比规则") == "等于":
-
-                            if float(analyse_data.get(tele_one)) == float(tmp.get("对比值")):
-                                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-
-                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                                else:
-                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
-
-                        elif tmp.get("对比规则") == "不等于":
-
-                            if float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
-                                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-
-                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                                else:
-                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+                        elif tmp.get("对比规则") == "不等于" and float(analyse_data.get(tele_one)) != float(tmp.get("对比值")):
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
                         elif tmp.get("对比规则") == "所有":
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
-                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                                value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                            else:
-                                value.update({f"{device_name}": analyse_data.get(tele_one)})
                         else:
                             pass
                     except Exception as e:
