@@ -249,95 +249,168 @@ def perform_comparison_memory(tmp, analyse_data, tele_one):
 
 
 def analyse_memory(ip, start_time, duration, task_name, runtimes):
+    """
+    分析指定IP地址在指定时间范围内的内存使用情况。
 
+    :param ip: 需要分析内存的节点IP地址。
+    :param start_time: 开始分析的时间点。
+    :param duration: 分析的时间跨度。
+    :param task_name: 任务名称，用于日志记录。
+    :param runtimes: 运行次数，目前未使用。
+    :return: 返回一个列表，包含内存使用情况的分析结果。
+    """
     try:
+        # 记录开始分析内存的日志信息。
         app_logger.debug(f"分析节点{ip}内存，时间为：{start_time}")
+        # 从分析数据库中读取内存分析配置。
         analyse = read_analyse_db("内存")
+        # 从InfluxDB中获取指定IP地址和时间范围内的内存使用信息。
         memory_info = memory_influxdb2(ip, start_time, duration)
+        # 将获取到的内存使用信息赋值给analyse_data，用于后续处理。
         analyse_data = memory_info
+        # 初始化返回结果的列表。
         return_result = []
+        # 如果analyse_data中包含错误信息，则直接返回空列表。
         if analyse_data.get('error'):
             return []
+        # 遍历analyse_data中的每个数据点，进行分析和比较。
         for tele_one in analyse_data:
+            # 从analyse中获取当前数据点对应的配置信息。
             tmp = analyse.get(tele_one)
+            # 如果当前数据点有配置信息，则进行性能比较。
             if (tmp):
+                # 对当前数据点的内存使用情况进行性能比较，返回比较结果。
                 perform_comparison_memory_value = perform_comparison_memory(tmp, analyse_data, tele_one)
-                # 如果比较结果存在，则将其添加到返回结果列表中
+                # 如果比较结果存在，则将其添加到返回结果列表中。
                 if perform_comparison_memory_value:
                     return_result.append(perform_comparison_memory_value)
-
+        # 返回所有的分析结果。
         return return_result
     except Exception as e:
+        # 如果发生异常，则记录错误日志，并返回空列表。
         app_logger.error(e)
         return []
 
 
 def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
     """
+    分析指定节点的内存数据。
 
-    :param ip:
-    :param start_time:
-    :return:
+    :param ip: 节点IP地址。
+    :param start_time: 数据分析的起始时间。
+    :param duration: 数据分析的时间跨度。
+    :param task_name: 任务名称。
+    :param runtimes: 运行时长。
+    :return: 分析后的内存数据列表。
     """
-    # print(start_time)
-    # print(type(start_time))
     try:
+        # 记录调试信息，说明开始分析指定节点的内存数据
         app_logger.debug(f"分析节点{ip}内存，时间为：{start_time}")
+        
+        # 从数据库中读取内存分析配置
         analyse = read_analyse_db("内存")
+        # 从InfluxDB中获取指定节点的内存信息
         memory_info = memory_influxdb2(ip, start_time, duration)
+        # 将获取的内存信息用于后续分析
         analyse_data = memory_info
+        
+        # 将分析数据插入到数据库中
         node_data_insert_db(ip, '内存', start_time, analyse_data, duration, task_name, runtimes)
 
+        # 初始化用于存储全部分析数据和返回结果的列表
         analyse_all_data = []
         return_result = []
+        
+        # 遍历分析配置，处理每个指标的数据
         for tele_one in analyse:
             tmp = analyse.get(tele_one)
             tmp_all = {}
             if (tmp):
+                # 尝试获取指标的实际采集值
                 value = analyse_data.get(tele_one)
+                # 如果采集值为空，则标记为“未采集”
                 if value is None:
                     tmp.update({'采集值': "未采集"})
                 else:
-
+                    # 根据指标类型，转换和处理采集值
                     if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
                             tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
                             tmp.get('指标') == "swapused"):
-
+                        # 对于百分比类型的指标，转换为百分比格式，并处理对比值
                         tmp.update({'采集值': f"{value}%"})
                         tmp["对比值"] = f"{tmp.get('对比值')}%"
-
                     elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (tmp.get('指标') == "swpcad"):
+                        # 对于字节大小类型的指标，转换为易读格式
                         tmp.update({'采集值': convert_bytes2(value)})
                     else:
+                        # 对于其他类型指标，直接使用采集值
                         tmp.update({'采集值': value})
+                    # 将处理后的指标数据添加到返回结果列表
                     return_result.append(tmp)
 
+                # 复制当前指标数据，去除对比值和优化建议等信息，用于存储全部分析数据
                 tmp_all = copy.deepcopy(tmp)
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
                 analyse_all_data.append(tmp_all)
-        # print(analyse_all_data)
+        
+        # 返回处理后的全部分析数据
         return analyse_all_data
     except Exception as e:
+        # 记录错误信息
         app_logger.error(e)
+        # 在异常情况下返回空列表
         return []
 
 
 
 def convert_bytes(num):
+    """
+    将字节传输速率转换为可读的格式。
+
+    参数:
+    num (float): 字节传输速率。
+
+    返回:
+    str: 转换后的速率，格式为“数值 单位/s”，单位包括字节、KB、MB、GB和TB。
+
+    该函数通过循环除以1024，将传输速率从字节逐步转换为更高的单位，直到速率小于1024为止，
+    然后返回转换后的速率和单位。这样可以将大字节速率转换为更易读的形式。
+    """
+    # 将输入的参数转换为浮点数，以进行精确的除法运算
     num = float(num)
+    # 遍历预定义的单位列表，依次检查是否需要进行单位转换
     for unit in ['bytes/s', 'KB/s', 'MB/s', 'GB/s', 'TB/s']:
+        # 如果当前速率小于1024，说明已经找到合适的单位，停止循环
         if num < 1024.0:
+            # 返回当前速率和单位，保留两位小数
             return f"{num:.2f} {unit}"
+        # 如果当前速率大于或等于1024，将速率除以1024，准备转换为下一个更高的单位
         num /= 1024.0
 
 
 def convert_bytes2(num):
+    """
+    将字节大小转换为更易读的格式。
+
+    参数:
+    num (int或float): 字节大小。
+
+    返回:
+    str: 格式化后的字节大小字符串，单位为字节、KB、MB、GB或TB。
+
+    该函数通过循环除以1024，将字节大小逐步转换为更高的单位，直到大小小于1024为止。
+    这样可以确保大小以最合适的单位表示，便于阅读。
+    """
+    # 将输入转换为浮点数，以支持小数点后的位数
     num = float(num)
+    # 遍历单位列表，从字节到TB
     for unit in ['bytes', 'KB', 'MB', 'GB', 'TB']:
+        # 如果当前大小小于1024，则格式化并返回当前大小和单位
         if num < 1024.0:
             return f"{num:.2f} {unit}"
+        # 否则，将大小除以1024，准备转换为下一个更高的单位
         num /= 1024.0
 
 
@@ -447,12 +520,6 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
 
 
 def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
-    """
-
-    :param ip:
-    :param start_time:
-    :return:
-    """
     try:
     # if True:
         app_logger.debug(f"分析节点{ip}磁盘，时间为：{start_time}")
