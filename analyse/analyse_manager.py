@@ -261,10 +261,10 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
             if (tmp):
-                perform_comparison_cpu_value = perform_comparison_cpu(tmp, analyse_data, tele_one)
+                perform_comparison_memory_value = perform_comparison_memory(tmp, analyse_data, tele_one)
                 # 如果比较结果存在，则将其添加到返回结果列表中
-                if perform_comparison_cpu_value:
-                    return_result.append(perform_comparison_cpu_value)
+                if perform_comparison_memory_value:
+                    return_result.append(perform_comparison_memory_value)
 
         return return_result
     except Exception as e:
