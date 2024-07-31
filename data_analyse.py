@@ -31,6 +31,17 @@ class Task(BaseModel):
 @app.route("/task/create", methods=['POST'])
 @siwa.doc(body=Task, tags=["task"], group="task")
 def url_task_create():
+    """
+    创建任务的函数。
+
+    根据传入的数据创建新任务。首先检查任务名是否已存在，然后验证任务名的格式，最后将任务信息插入数据库。
+
+    参数:
+    - data (dict): 包含任务信息的字典，必须包含任务名。
+
+    返回:
+    - dict: 创建任务的结果。如果成功，返回包含成功消息的字典；如果失败，返回包含错误消息的字典。
+    """
     data = request.get_json()
     return_result = create_task(data)
     if isinstance(return_result, dict):
@@ -45,6 +56,16 @@ def url_task_create():
 @app.route("/task/delete/<name>", methods=['GET'])
 @siwa.doc(tags=["task"], group="task")
 def url_task_delete(name):
+    """
+    删除指定的任务。
+
+    参数:
+    task_name (str): 要删除的任务名称。
+
+    返回:
+    dict: 删除操作的结果。如果任务删除成功，返回包含"success"键的消息；
+          如果任务删除失败，返回包含"error"键和错误消息的字典。
+    """
     return_result = delete_task(name)
     if isinstance(return_result, dict):
         if return_result.get("error"):
@@ -64,6 +85,14 @@ class TaskEdit(BaseModel):
 @app.route("/task/edit", methods=['POST'])
 @siwa.doc(body=TaskEdit, tags=["task"], group="task")
 def url_task_edit():
+    """
+    更新任务信息。
+
+    通过传入的任务数据更新数据库中的任务信息。如果任务不存在、任务正在运行、任务名格式不正确或更新操作失败，则返回相应的错误信息。
+    
+    :param data: 包含任务名称和更新信息的字典。
+    :return: 更新操作的结果，成功时返回成功信息，失败时返回错误信息。
+    """
     data = request.get_json()
     return_result = update_task(data)
     if isinstance(return_result, dict):
@@ -78,6 +107,18 @@ def url_task_edit():
 @app.route("/task/select/<name>", methods=['GET'])
 @siwa.doc(tags=["task"], group="task")
 def url_task_select(name):
+    """
+    根据任务名称选择任务。
+    
+    从数据库中查询指定任务名称的任务配置，并返回任务相关的JMX列表。如果任务不存在或名称格式不正确，则返回错误信息。
+    
+    参数:
+    - task_name: 任务名称，用于查询数据库中的任务配置。
+    
+    返回:
+    - 如果任务存在且名称格式正确，返回该任务的JMX列表。
+    - 如果任务不存在或名称格式不正确，返回包含错误信息的字典。
+    """
     return_result = select_task(name)
     if return_result.get("error"):
         return return_result, 400
@@ -88,6 +129,16 @@ def url_task_select(name):
 @app.route("/task/list", methods=['GET'])
 @siwa.doc(tags=["task"], group="task")
 def url_task_list():
+    """
+    从数据库中查询所有任务的信息。
+    
+    这个函数尝试从数据库中获取所有任务的列表，并返回这个列表。如果发生错误或者没有找到任务，
+    它会返回一个包含错误信息的字典。
+    
+    Returns:
+        list or dict: 如果查询成功，返回包含所有任务信息的列表；如果查询失败或没有找到任务，
+                      返回一个包含错误信息的字典。
+    """
     return_result = select_task_all()
     if isinstance(return_result, dict):
         if return_result.get("error"):
@@ -101,6 +152,19 @@ def url_task_list():
 @app.route("/task/exec/<name>", methods=['GET'])
 @siwa.doc(tags=["task"], group="task")
 def url_task_exec(name):
+    """
+    执行指定的任务。
+    
+    根据任务名称，从数据库中检索任务信息，并根据任务类型执行相应的操作。
+    如果任务不存在、任务名格式不正确或任务正在运行，则返回错误信息。
+    否则，根据任务类型启动相应的处理线程，并更新任务状态。
+    
+    参数:
+    - task_name: 任务名称，用于识别和检索任务。
+    
+    返回:
+    - 字典对象，包含任务执行的结果信息，成功时为{"success": "success"}，失败时包含错误信息。
+    """
     return_result = exec_task(name)
     if isinstance(return_result, dict):
         if return_result.get("error"):
@@ -114,6 +178,20 @@ def url_task_exec(name):
 @app.route("/task/history/<name>", methods=['GET'])
 @siwa.doc(tags=["task"], group="task")
 def url_task_history(name):
+    """
+    根据任务名称查询任务的历史记录。
+
+    本函数尝试从数据库中检索与给定任务名称匹配的历史记录。
+    如果任务名称不存在或格式不正确，则返回错误信息。
+    如果成功检索到历史记录，则返回这些记录。
+
+    参数:
+    - task_name: 待查询的任务名称。
+
+    返回:
+    - 如果任务名称不存在或格式不正确，返回一个包含错误信息的字典。
+    - 如果查询成功，返回包含任务历史记录的字典。
+    """
     return_result = select_task_history(name)
     if isinstance(return_result, dict):
         if return_result.get("error"):
@@ -127,6 +205,13 @@ def url_task_history(name):
 @app.route("/task/history/<name>/<number>", methods=['GET'])
 @siwa.doc(tags=["task"], group="task")
 def url_task_history_number(name, number):
+    """
+    根据任务名称和运行次数，从数据库中查询并返回指定任务的历史运行时长数据。
+    
+    :param task_name: 任务名称，用于查询任务历史数据的关键标识。
+    :param runtimes: 运行次数。
+    :return: 返回查询结果，如果任务不存在或参数不合法，则返回错误信息。
+    """
     return_result = select_task_runtimes_history(name, number)
     if isinstance(return_result, dict):
         if return_result.get("error"):
@@ -140,18 +225,35 @@ def url_task_history_number(name, number):
 @app.route("/result/<name>/<number>/<ip>", methods=['GET'])
 @siwa.doc(tags=["result"], group="result")
 def url_result_get(name, number, ip):
+    """
+    根据任务名称、编号和IP地址获取任务结果的URL。
+    
+    参数:
+    - name: 任务名称。
+    - number: 执行次数。
+    - ip: IP地址。
+    
+    返回:
+    - 如果任务类型为"function"，返回SVG图像的URL。
+    - 如果任务类型为"system"，返回任务结果的字典或错误信息。
+    """
+    # 获取任务类型
     task_type = task_get_type(name)
+    
     if task_type == "function":
+        # 构建SVG结果文件的路径
         path = f"{get_app_path()}/data/{name}/{number}/{ip}/out.svg"
+        # 以二进制模式打开文件，读取内容
         with open(path, 'rb') as f:
             svg = f.read()
-
-        return send_file(io.BytesIO(svg),mimetype='image/svg+xml')
+        # 返回SVG内容的URL
+        return send_file(io.BytesIO(svg), mimetype='image/svg+xml')
     elif task_type == "system":
+        # 获取系统任务的结果
         return_result1 = result_select(name, number, ip)
-
+        # 直接返回系统任务的结果
         return_result = return_result1
-
+        # 检查结果是否为字典，以及是否包含错误信息
         if isinstance(return_result, dict):
             if return_result.get("error"):
                 return return_result, 400
@@ -162,10 +264,11 @@ def url_result_get(name, number, ip):
             return_result['result'] = f"{return_result1['result']}"
             return return_result
     else:
+        # 获取非系统任务的结果
         return_result1 = result_select(name, number, ip)
-
+        # 直接返回非系统任务的结果
         return_result = return_result1
-
+        # 检查结果是否为字典，以及是否包含错误信息
         if isinstance(return_result, dict):
             if return_result.get("error"):
                 return return_result, 400
@@ -181,18 +284,33 @@ def url_result_get(name, number, ip):
 @app.route("/data/<name>/<number>/<ip>", methods=['GET'])
 @siwa.doc(tags=["result"], group="result")
 def url_data_get(name, number, ip):
+    """
+    根据任务名称、执行次数和IP地址获取数据。
+    
+    参数:
+    - name: 任务名称。
+    - number: 执行次数。
+    - ip: IP地址。
+    
+    返回:
+    - 如果任务类型为"function"，返回SVG图像文件。
+    - 如果任务类型为"system"或其它类型，返回任务的结果数据。
+    """
+    # 获取任务类型
     task_type = task_get_type(name)
+    
     if task_type == "function":
+        # 构建SVG文件路径并读取文件内容
         path = f"{get_app_path()}/data/{name}/{number}/{ip}/out.svg"
         with open(path, 'rb') as f:
             svg = f.read()
-
-        return send_file(io.BytesIO(svg),mimetype='image/svg+xml')
+        # 返回SVG文件内容
+        return send_file(io.BytesIO(svg), mimetype='image/svg+xml')
     elif task_type == "system":
+        # 对于系统任务，查询并返回结果数据
         return_result1 = result_data_select(name, number, ip)
-
         return_result = return_result1
-
+        # 处理返回结果，如果是字典且包含错误信息，返回错误信息和状态码400
         if isinstance(return_result, dict):
             if return_result.get("error"):
                 return return_result, 400
@@ -203,10 +321,10 @@ def url_data_get(name, number, ip):
             return_result['result'] = f"{return_result1['result']}"
             return return_result
     else:
+        # 对于非系统任务，查询并返回结果数据
         return_result1 = result_data_select(name, number, ip)
-
         return_result = return_result1
-
+        # 处理返回结果，如果是字典且包含错误信息，返回错误信息和状态码400
         if isinstance(return_result, dict):
             if return_result.get("error"):
                 return return_result, 400
@@ -223,18 +341,31 @@ def url_data_get(name, number, ip):
 @app.route("/format/<name>/<number>/<ip>", methods=['GET'])
 @siwa.doc(tags=["result"], group="result")
 def url_data_get_format(name, number, ip):
+    """
+    根据任务类型获取数据并以相应格式返回。
+    
+    参数:
+    - name: 任务名称。
+    - number: 任务执行次数。
+    - ip: IP地址。
+    
+    返回:
+    - 如果任务类型为"function"，返回SVG图像文件。
+    - 如果任务类型为"system"或其它类型，返回处理后的数据结果。
+    """
+    # 获取任务类型
     task_type = task_get_type(name)
     if task_type == "function":
+        # 构建SVG文件路径并读取文件内容
         path = f"{get_app_path()}/data/{name}/{number}/{ip}/out.svg"
         with open(path, 'rb') as f:
             svg = f.read()
-
-        return send_file(io.BytesIO(svg),mimetype='image/svg+xml')
+        # 返回SVG文件内容
+        return send_file(io.BytesIO(svg), mimetype='image/svg+xml')
     elif task_type == "system":
+        # 对系统类型任务处理并返回结果
         return_result1 = result_data_select_format(name, number, ip)
-
         return_result = return_result1
-
         if isinstance(return_result, dict):
             if return_result.get("error"):
                 return return_result, 400
@@ -245,10 +376,9 @@ def url_data_get_format(name, number, ip):
             return_result['result'] = f"{return_result1['result']}"
             return return_result
     else:
+        # 对于非系统类型任务处理并返回结果
         return_result1 = result_data_select_format(name, number, ip)
-
         return_result = return_result1
-
         if isinstance(return_result, dict):
             if return_result.get("error"):
                 return return_result, 400
@@ -266,6 +396,11 @@ def url_data_get_format(name, number, ip):
 @app.route("/result/<name>", methods=['GET'])
 @siwa.doc(tags=["result"], group="result")
 def url_read_optimization_measure(name):
+    """
+    根据指标获取优化措施
+    :param metric_name: usage_user
+    :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+    """
     return_result = read_optimization_measure(name)
     if isinstance(return_result, dict):
         if return_result.get("error"):
