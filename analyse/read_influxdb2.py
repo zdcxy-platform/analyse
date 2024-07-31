@@ -332,12 +332,11 @@ def memory_influxdb2(ip, start_time, duration):
                       or r["_field"] == "swap_cached"  
                       or r["_field"] == "swap_total"  
                       or r["_field"] == "swap_free"  
-                      or r["_field"] == "swapused"  
+                      or r["_field"] == "swap_used"  
                       or r["_field"] == "swpcad" 
                       or r["_field"] == "swpcad100" 
                       or r["_field"] == "pswpin" 
                       or r["_field"] == "pswpout"
-                      
                       )
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
@@ -421,7 +420,9 @@ def disk_influxdb2(ip, start_time, duration):
                       |> filter(fn: (r) => r["_field"] == "read_bytes" 
                       or r["_field"] == "write_bytes"
                       or r["_field"] == "weighted_io_time" 
-                      or r["_field"] == "io_time")
+                      or r["_field"] == "io_time"
+                      or r["_field"] == "device_util"
+                      )
                       |> derivative(unit: 1s, nonNegative: false)
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
