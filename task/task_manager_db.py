@@ -39,7 +39,9 @@ def task_insert_db(data):
                         start_time DATETIME,
                         duration VARCHAR(255),
                         node VARCHAR(255),
-                        runtimes VARCHAR(255)
+                        runtimes VARCHAR(255),
+                        command VARCHAR(255),
+                        pid VARCHAR(255)
                     );"""
         cursor.execute(sql)
         sql2 = f"""CREATE TABLE  IF NOT EXISTS  tasks_history (
@@ -53,7 +55,9 @@ def task_insert_db(data):
                         duration VARCHAR(255),
                         node VARCHAR(255),
                         runtimes VARCHAR(255),
-                        optimization_suggestion TEXT
+                        optimization_suggestion TEXT,
+                        command VARCHAR(255),
+                        pid VARCHAR(255)
                     );"""
         cursor.execute(sql2)
     except Exception as e:
@@ -69,9 +73,16 @@ def task_insert_db(data):
             duration = 300
         cursor = conn.cursor()
 
-        sql = f"""INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`)
-                VALUES ( (%s), (%s), (%s), 'prepare', NOW(), (%s), (%s), 0)"""
-        cursor.execute(sql, (
+        if data.get("task_type") == "process":
+            sql = f"""INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`,`command`,`pid`)
+                                VALUES ( (%s), (%s), (%s), 'prepare', NOW(), (%s), (%s), 0, (%s), (%s))"""
+            cursor.execute(sql, (
+                data.get("task_name"), data.get("task_type"), data.get("creator"), f"{duration}",
+                f"{data.get('node')}", f"{data.get('command')}",f"{data.get('pid')}"))
+        else:
+            sql = f"""INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`)
+                    VALUES ( (%s), (%s), (%s), 'prepare', NOW(), (%s), (%s), 0)"""
+            cursor.execute(sql, (
             data.get("task_name"), data.get("task_type"), data.get("creator"), f"{duration}", f"{data.get('node')}"))
         conn.commit()
         cursor.close()
@@ -119,7 +130,9 @@ def task_history_insert_db(task_name):
                         duration VARCHAR(255),
                         node VARCHAR(255),
                         runtimes VARCHAR(255),
-                        optimization_suggestion TEXT
+                        optimization_suggestion TEXT,
+                        command VARCHAR(255),
+                        pid VARCHAR(255)
                     );"""
         cursor.execute(sql2)
     except Exception as e:
@@ -130,18 +143,18 @@ def task_history_insert_db(task_name):
     # 插入数据
     try:
         cursor = conn.cursor()
-        sql = f"""SELECT `task_name`, `task_type`,`creator`, `status`, `create_time`,`duration`, `node`, `runtimes`
+        sql = f"""SELECT `task_name`, `task_type`,`creator`, `status`, `create_time`,`duration`, `node`, `runtimes` ,`command`,`pid`
                     from `tasks` WHERE `task_name` = (%s)"""
         cursor.execute(sql, (task_name,))
 
         results = cursor.fetchone()
         # print(results)
         sql2 = f"""INSERT INTO `tasks_history` (`task_name`, `task_type`,`creator`,`status`, `create_time`, `start_time`,
-                                `duration`, `node`, `runtimes`)
-                VALUES ( (%s), (%s), (%s),(%s), (%s),NOW(), (%s),(%s),(%s))"""
+                                `duration`, `node`, `runtimes`,`command`,`pid`)
+                VALUES ( (%s), (%s), (%s),(%s), (%s),NOW(), (%s),(%s),(%s),(%s),(%s))"""
         cursor.execute(sql2, (
             f"{results[0]}", f"{results[1]}", f"{results[2]}", f"{results[3]}", f"{results[4]}", f"{results[5]}",
-            f"{results[6]}", f"{results[7]}"))
+            f"{results[6]}", f"{results[7]}",f"{results[8]}", f"{results[9]}"))
         conn.commit()
         cursor.close()
     except Exception as e:
@@ -427,16 +440,28 @@ def task_update_db(data):
                                charset="utf8mb4")
 
         cursor = conn.cursor()
-        sql = """ UPDATE `tasks` 
-                set `task_type`= (%s), `duration`= (%s), `node`= (%s)
-                WHERE `task_name` = (%s)
-                """
-        app_logger.debug(sql)
-        if data.get("duration"):
-            duration = data.get("duration")
+        if data.get("task_type") == "process":
+            sql = """ UPDATE `tasks` 
+                    set `task_type`= (%s), `duration`= (%s), `node`= (%s), `command` = (%s),`pid` = (%s)
+                    WHERE `task_name` = (%s)
+                    """
+            app_logger.debug(sql)
+            if data.get("duration"):
+                duration = data.get("duration")
+            else:
+                duration = 300
+            cursor.execute(sql, (data.get("task_type"), f"{duration}", f"{data.get('node')}", f"{data.get('command')}", f"{data.get('pid')}", data["task_name"]))
         else:
-            duration = 300
-        cursor.execute(sql, (data.get("task_type"), f"{duration}", f"{data.get('node')}", data["task_name"]))
+            sql = """ UPDATE `tasks` 
+                                set `task_type`= (%s), `duration`= (%s), `node`= (%s)
+                                WHERE `task_name` = (%s)
+                                """
+            app_logger.debug(sql)
+            if data.get("duration"):
+                duration = data.get("duration")
+            else:
+                duration = 300
+            cursor.execute(sql, (data.get("task_type"), f"{duration}", f"{data.get('node')}", data["task_name"]))
         conn.commit()
         cursor.close()
         conn.close()
@@ -825,6 +850,80 @@ def task_get_type(task_name):
             conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
+
+
+def task_get_pid(task_name):
+    """
+    查询任务运行次数，用于结果的保存
+    :param task_name: 任务名
+    :return: 成功返回{'success': '次数'}，失败返回错误信息{'error': 'error'}
+    """
+
+    try:
+        app_logger.debug(f"获取任务{task_name}类型")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+
+        # 更新数据
+        cursor = conn.cursor()
+        sql = f""" SELECT `pid` FROM `tasks` 
+                    where `task_name` = (%s)
+                    """
+        cursor.execute(sql, (task_name,))
+        results = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        app_logger.debug(results)
+        return results[0]
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+
+def task_get_command(task_name):
+    """
+    查询任务运行次数，用于结果的保存
+    :param task_name: 任务名
+    :return: 成功返回{'success': '次数'}，失败返回错误信息{'error': 'error'}
+    """
+
+    try:
+        app_logger.debug(f"获取任务{task_name}类型")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+
+        # 更新数据
+        cursor = conn.cursor()
+        sql = f""" SELECT `command` FROM `tasks` 
+                    where `task_name` = (%s)
+                    """
+        cursor.execute(sql, (task_name,))
+        results = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        app_logger.debug(results)
+        return results[0]
+    except Exception as e:
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
 
 
 def task_get_node(task_name):
