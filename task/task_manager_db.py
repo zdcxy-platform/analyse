@@ -1378,12 +1378,24 @@ def perf_insert_db(data):
     try:
         perf_save_data(data)
         url = f"http://{data.get('node')}:8000/analyse/top10/{data.get('task_name')}/{data.get('runtimes')}"
-        response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+        response = requests.get(url, timeout=120, headers={'Content-Type': 'application/json'})
         result = response.json()
+        result_tmp = []
+        for i in result:
+            one_tmp = {
+                "CPU使用百分比": i.get("%CPU"),
+                "执行命令": i.get("Command"),
+                "函数名": i.get("函数名"),
+                "分类": i.get("分类"),
+                "模块": i.get("模块"),
+            }
+            result_tmp.append(one_tmp)
+        return
         cursor = conn.cursor()
 
         sql = f"""INSERT INTO `perf` (`task_name`,`runtimes`, `node`, `result`)
                 VALUES ( (%s), (%s), (%s),  (%s))"""
+
         cursor.execute(sql, (
             data.get("task_name"), f"{data.get('runtimes')}", data.get("node"), f"{result}"))
         conn.commit()
