@@ -703,13 +703,13 @@ def analyse_network(ip, start_time, duration, task_name, runtimes):
                     break
                 analyse_data = analyse_data_all[f'{device_name}']
 
-                if (tele_one == "bytes_recv_1") | ((conture == 1) & (tele_one == "bytes_recv")):
-                    conture = 1
+                if tele_one == "bytes_recv_1":
                     tmp = analyse.get("bytes_recv_1")
+                    tmp.update({"指标": "bytes_recv"})
                     tele_one = "bytes_recv"
-                elif (tele_one == "bytes_sent_1") | ((conture == 1) & (tele_one == "bytes_sent")):
-                    conture = 1
+                elif tele_one == "bytes_sent_1":
                     tmp = analyse.get("bytes_sent_1")
+                    tmp.update({"指标": "bytes_sent"})
                     tele_one = "bytes_sent"
                 else:
                     tmp = analyse.get(tele_one)
