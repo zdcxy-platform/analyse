@@ -1390,7 +1390,6 @@ def perf_insert_db(data):
                 "模块": i.get("模块"),
             }
             result_tmp.append(one_tmp)
-        return
         cursor = conn.cursor()
 
         sql = f"""INSERT INTO `perf` (`task_name`,`runtimes`, `node`, `result`)
