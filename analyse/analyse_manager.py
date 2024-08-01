@@ -56,11 +56,11 @@ def perform_comparison_cpu(tmp, analyse_data, tele_one):
                 return update_dict_cpu(tmp, analyse_data, tele_one)
             else:
                 # 如果对比规则无效，记录错误
-                app_logger.error("无效的对比规则")
+                app_logger.error(f"无效的对比规则: {tmp.get('对比规则')}")
                 return False
         except ValueError:
             # 如果转换为浮点数失败，记录错误
-            app_logger.error("数值转换失败")
+            app_logger.error(f"数值转换失败: {comparison_value}")
     return False
 
 
@@ -1089,15 +1089,13 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
 
                 tmp = analyse.get(tele_one)
                 if tmp:
-                    if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                        value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-                    else:
+                    if analyse_data.get(tele_one) is not None:
                         value.update({f"{device_name}": analyse_data.get(tele_one)})
+                    else:
+                        value.update({f"{device_name}": "未采集"})
                 else:
                     value.update({f"{device_name}": "未采集"})
             if value:
-                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                    tmp["对比值"] = convert_bytes(tmp.get("对比值"))
                 tmp.update({'采集值': value})
                 return_result.append(tmp)
                 tmp_all = copy.deepcopy(tmp)

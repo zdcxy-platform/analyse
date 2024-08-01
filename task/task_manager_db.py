@@ -1186,7 +1186,8 @@ def data_select_db_format(task_name, runtimes, node):
     :return:
     """
 
-    try:
+    # try:
+    if True:
         app_logger.debug(f"查询{task_name}任务结果信息")
         db_config = read_db_config()
         ip = db_config['ip']
@@ -1215,11 +1216,13 @@ def data_select_db_format(task_name, runtimes, node):
                 if one_info['分类'] not in class_cpu:
                     class_cpu.append(one_info['分类'])
                     info_farmat[f"{one_info['分类']}"] = []
+                    category = one_info["分类"]
                     del one_info["分类"]
-                    info_farmat[f"{one_info['分类']}"].append(one_info)
+                    info_farmat[f"{category}"].append(one_info)
                 else:
+                    category = one_info["分类"]
                     del one_info["分类"]
-                    info_farmat[f"{one_info['分类']}"].append(one_info)
+                    info_farmat[f"{category}"].append(one_info)
             result_info[f"{i}"] = info_farmat
         # print(result_info)
         return_result = {
@@ -1230,16 +1233,16 @@ def data_select_db_format(task_name, runtimes, node):
             # 'result': json.loads(result.replace("'", "\"")),
         }
         return return_result
-    except Exception as e:
-        app_logger.error(f"An error occurred: {str(e)}")
-        return_result = {
-            'task_name': task_name,
-            'runtimes': runtimes,
-            'node': node,
-            'result': {}
-            # 'result': json.loads(result.replace("'", "\"")),
-        }
-        return return_result
+    # except Exception as e:
+    #     app_logger.error(f"An error occurred: {str(e)}")
+    #     return_result = {
+    #         'task_name': task_name,
+    #         'runtimes': runtimes,
+    #         'node': node,
+    #         'result': {}
+    #         # 'result': json.loads(result.replace("'", "\"")),
+    #     }
+    #     return return_result
 
 
 def source_data_select_db(task_name, runtimes, node):
