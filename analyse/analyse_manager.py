@@ -520,6 +520,18 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
 
 
 def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
+    """
+    分析指定IP的磁盘数据，并将结果整理成统一格式。
+
+    :param ip: 节点的IP地址
+    :param start_time: 数据收集开始时间
+    :param duration: 数据收集持续时间
+    :param task_name: 任务名称
+    :param runtimes: 运行次数
+
+    返回值:
+    - 一个列表，其中包含所有分析数据的整合结果
+    """
     try:
     # if True:
         app_logger.debug(f"分析节点{ip}磁盘，时间为：{start_time}")
@@ -589,11 +601,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                 if analyse_data_all_hard:
                     for device_name in analyse_data_all_hard:
                         analyse_data = analyse_data_all_hard[f'{device_name}']
-                        # print(analyse_data)
-                        # analyse_data.get(tele_one)
                         tmp = analyse.get(tele_one)
-                        # print(tmp)
-                        # print(analyse_data.get(tele_one))
                         if analyse_data.get(tele_one) is None:
                             value.update({f"{device_name}": "未采集"})
                         else:
@@ -613,13 +621,11 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
 
                 analyse_all_data_all.append(tmp_all)
             elif analyse.get(tele_one).get('分类') == 'raid卡信息':
-                # print(tele_one)
                 if analyse_data_all_raid.get(tele_one) is None:
                     value = "未采集"
                 else:
                     value = analyse_data_all_raid.get(tele_one)
                 tmp_all = copy.deepcopy(analyse.get(tele_one))
-                # print(tmp_all)
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
@@ -632,11 +638,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                 if analyse_data_all_fs:
                     for device_name in analyse_data_all_fs:
                         analyse_data = analyse_data_all_fs[f'{device_name}']
-                        # print(analyse_data)
-                        # analyse_data.get(tele_one)
                         tmp = analyse.get(tele_one)
-                        # print(tmp)
-                        # print(analyse_data.get(tele_one))
                         if analyse_data.get(tele_one) is None:
                             value.update({f"{device_name}": "未采集"})
                         else:
@@ -654,7 +656,6 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                     del tmp_all["优化建议"]
                     tmp_all.update({'采集值': "未采集"})
                 analyse_all_data_all.append(tmp_all)
-        # print(analyse_all_data_all)
         return analyse_all_data_all
     except Exception as e:
         app_logger.error(e)
@@ -677,165 +678,199 @@ def update_dict_network(tmp, analyse_data, tele_one, device_name, value):
 
 def analyse_network(ip, start_time, duration, task_name, runtimes):
     """
+    分析网络状况。
 
-    :param ip:
-    :param start_time:
-    :return:
+    通过给定的IP地址和时间范围，分析网络状态并返回结果。
+
+    参数:
+    - ip: 要分析的网络节点的IP地址。
+    - start_time: 分析的开始时间。
+    - duration: 分析的持续时间。
+    - task_name: 任务名称。
+    - runtimes: 运行次数。
+
+    返回:
+    - 网络分析结果的列表。
     """
     try:
-        # if True:
+        # 记录分析网络的日志信息
         app_logger.debug(f"分析节点{ip}网络，时间为：{start_time}")
+        # 从数据库中读取分析配置
         analyse = read_analyse_db("网络")
-        # print(analyse)
+        # 从InfluxDB获取网络数据
         analyse_data_all_tmp = network_influxdb2(ip, start_time, duration)
         analyse_data_all = analyse_data_all_tmp.get('io')
-        # print(analyse_data_all)
+        # 初始化返回结果列表
         return_result = []
-        if analyse_data_all:
-            pass
-        else:
+        # 如果没有获取到网络数据，则直接返回空列表
+        if not analyse_data_all:
             return []
+        # 遍历分析配置中的每个指标
         for tele_one in analyse:
+            # 初始化计数器和值字典
             conture = 0
             value = {}
+            # 遍历每个设备名称
             for device_name in analyse_data_all:
+                # 特殊情况处理，跳过"all"设备名称
                 if device_name == "all":
                     break
+                # 获取当前设备的网络数据
                 analyse_data = analyse_data_all[f'{device_name}']
-
+                # 根据不同指标进行处理
                 if tele_one == "bytes_recv_1":
+                    # 处理接收字节数的情况
                     tmp = analyse.get("bytes_recv_1")
                     tmp.update({"指标": "bytes_recv"})
                     tele_one = "bytes_recv"
                 elif tele_one == "bytes_sent_1":
+                    # 处理发送字节数的情况
                     tmp = analyse.get("bytes_sent_1")
                     tmp.update({"指标": "bytes_sent"})
                     tele_one = "bytes_sent"
                 else:
+                    # 处理其他指标
                     tmp = analyse.get(tele_one)
                 if tmp:
                     try:
+                        # 获取当前指标的分析值和对比值
                         float_analyse_value = analyse_data.get(tele_one)
                         float_tmp_value = tmp.get("对比值")
-
+                        # 根据不同的对比规则进行判断并更新结果
                         if tmp.get("对比规则") == "大于" and float(float_analyse_value) > float(float_tmp_value):
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
-
                         elif tmp.get("对比规则") == "大于等于" and float(float_analyse_value) >= float(float_tmp_value):
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
-
                         elif tmp.get("对比规则") == "小于" and float(float_analyse_value) < float(float_tmp_value):
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
-
                         elif tmp.get("对比规则") == "小于等于" and float(float_analyse_value) <= float(float_tmp_value):
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
-
                         elif tmp.get("对比规则") == "等于" and float(float_analyse_value) == float(float_tmp_value):
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
-
-                        elif tmp.get("对比规则") == "不等于" and  float(float_analyse_value) != float(float_tmp_value):
+                        elif tmp.get("对比规则") == "不等于" and float(float_analyse_value) != float(float_tmp_value):
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
-
                         elif tmp.get("对比规则") == "所有":
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
-
                         else:
                             pass
                     except Exception as e:
+                        # 记录异常错误信息
                         app_logger.error(e)
+            # 如果值字典不为空，进行处理并添加到结果列表
             if value:
                 if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
                     tmp["对比值"] = convert_bytes(tmp.get("对比值"))
                 tmp.update({'采集值': value})
+                # 删除不需要的键
                 del tmp["分类"]
                 del tmp["对比值"]
                 del tmp["对比规则"]
+                # 将处理结果添加到返回结果列表
                 return_result.append(tmp)
 
+        # 返回网络分析结果
         return return_result
     except Exception as e:
+        # 记录异常错误信息并返回空列表
         app_logger.error(e)
         return []
 
 
+# 函数：分析网络数据
 def analyse_network_data(ip, start_time, duration, task_name, runtimes):
     """
+    分析指定IP的网络数据，包括网络IO消耗和网口信息。
 
-    :param ip:
-    :param start_time:
-    :return:
+    参数:
+    - ip: str, 目标主机的IP地址。
+    - start_time: datetime, 数据分析开始时间。
+    - duration: int, 数据分析持续时间（秒）。
+    - task_name: str, 执行任务的名称。
+    - runtimes: int, 运行次数。
+
+    返回:
+    - list, 包含分析结果的数据列表。
     """
+
     try:
-    # if True:
+        # 日志记录：分析网络数据开始
         app_logger.debug(f"分析节点{ip}网络，时间为：{start_time}")
+        
+        # 从数据库读取网络分析配置
         analyse = read_analyse_db("网络")
-        # print(analyse)
+        
+        # 从InfluxDB获取网络数据
         analyse_data_all_tmp = network_influxdb2(ip, start_time, duration)
         analyse_data_all_io = analyse_data_all_tmp.get('io')
         analyse_data_all_hard = analyse_data_all_tmp.get('hard')
-        # print(analyse_data_all)
+        
+        # 将获取的网络数据插入数据库
         node_data_insert_db(ip, '网络', start_time, analyse_data_all_tmp, duration, task_name, runtimes)
+
+        # 初始化最终分析结果列表
         analyse_all_data_all = []
         return_result = []
-        if analyse_data_all_tmp:
-            pass
-        else:
+
+        # 如果没有获取到网络数据，设置所有指标的采集值为“未采集”
+        if not analyse_data_all_tmp:
             for tele_one in analyse:
                 tmp = analyse.get(tele_one)
                 tmp_all = copy.deepcopy(tmp)
+                # 删除对比值、对比规则和优化建议字段
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
+                # 更新采集值为“未采集”
                 tmp_all.update({'采集值': "未采集"})
+                # 添加到最终结果列表
                 analyse_all_data_all.append(tmp_all)
             return analyse_all_data_all
-        # print(analyse)
+
+        # 遍历分析配置中的每一项指标
         for tele_one in analyse:
-            if (tele_one == "bytes_recv_1") | (tele_one == "bytes_sent_1"):
+            if tele_one in ["bytes_recv_1", "bytes_sent_1"]:
                 continue
-            value = {}
+            
+            # 处理网络IO消耗指标
             if analyse.get(tele_one).get('分类') == '网络IO消耗':
                 if analyse_data_all_io:
-
                     for device_name in analyse_data_all_io:
-                        tmp = {}
-                        tmp_all = {}
-                        # print(device_name)
                         if device_name == "all":
                             break
-                        analyse_data = analyse_data_all_io[f'{device_name}']
-
+                        
+                        # 获取设备的网络数据
+                        analyse_data = analyse_data_all_io[device_name]
+                        
+                        # 检查当前指标是否存在
                         tmp = analyse.get(tele_one)
                         if tmp:
-                            # print(tmp)
                             device_value = analyse_data.get(tele_one)
                             if device_value is None:
-                                value.update({f"{device_name}": "未采集"})
+                                value = {f"{device_name}": "未采集"}
                             else:
-                                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                if tele_one in ["bytes_sent", "bytes_recv"]:
+                                    value = {f"{device_name}": convert_bytes(analyse_data.get(tele_one))}
                                 else:
-                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
-                            # else:
-                            #     value.update({f"{device_name}":  "未采集"})
+                                    value = {f"{device_name}": analyse_data.get(tele_one)}
                         else:
-                            value.update({f"{device_name}": "未采集"})
-                    if value:
-                        tmp.update({'采集值': value})
-                        return_result.append(tmp)
-                        tmp_all = copy.deepcopy(tmp)
-                        del tmp_all["对比值"]
-                        del tmp_all["对比规则"]
-                        del tmp_all["优化建议"]
-                        analyse_all_data_all.append(tmp_all)
-                    else:
-                        tmp_all = copy.deepcopy(tmp)
-                        # print(tmp_all)
-                        del tmp_all["对比值"]
-                        del tmp_all["对比规则"]
-                        del tmp_all["优化建议"]
-                        tmp_all.update({'采集值': "未采集"})
-                        analyse_all_data_all.append(tmp_all)
+                            value = {f"{device_name}": "未采集"}
+
+                        # 如果有有效的值，更新并添加到结果列表
+                        if value:
+                            tmp.update({'采集值': value})
+                            return_result.append(tmp)
+                            tmp_all = copy.deepcopy(tmp)
+                            del tmp_all["对比值"]
+                            del tmp_all["对比规则"]
+                            del tmp_all["优化建议"]
+                            analyse_all_data_all.append(tmp_all)
+                        else:
+                            tmp_all = copy.deepcopy(tmp)
+                            del tmp_all["对比值"]
+                            del tmp_all["对比规则"]
+                            del tmp_all["优化建议"]
+                            tmp_all.update({'采集值': "未采集"})
+                            analyse_all_data_all.append(tmp_all)
                 else:
                     tmp = analyse.get(tele_one)
                     tmp_all = copy.deepcopy(tmp)
@@ -844,43 +879,40 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                     del tmp_all["优化建议"]
                     tmp_all.update({'采集值': "未采集"})
                     analyse_all_data_all.append(tmp_all)
+
+            # 处理网口信息指标
             elif analyse.get(tele_one).get('分类') == '网口信息':
                 if analyse_data_all_hard:
                     for device_name in analyse_data_all_hard:
-                        analyse_data = analyse_data_all_hard[f'{device_name}']
+                        analyse_data = analyse_data_all_hard[device_name]
                         tmp = analyse.get(tele_one)
                         if tmp:
-                            # print(tmp)
                             device_value = analyse_data.get(tele_one)
                             if device_value is None:
-                                value.update({f"{device_name}": "未采集"})
+                                value = {f"{device_name}": "未采集"}
                             else:
-                                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                if tele_one in ["bytes_sent", "bytes_recv"]:
+                                    value = {f"{device_name}": convert_bytes(analyse_data.get(tele_one))}
                                 else:
-                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
-                            # else:
-                            #     value.update({f"{device_name}":  "未采集"})
-                        else:
-                            value.update({f"{device_name}": "未采集"})
-                    if value:
-                        if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                            tmp["对比值"] = convert_bytes(tmp.get("对比值"))
-                        tmp.update({'采集值': value})
-                        return_result.append(tmp)
-                        tmp_all = copy.deepcopy(tmp)
-                        del tmp_all["对比值"]
-                        del tmp_all["对比规则"]
-                        del tmp_all["优化建议"]
-                        analyse_all_data_all.append(tmp_all)
-                    else:
-                        tmp_all = copy.deepcopy(tmp)
+                                    value = {f"{device_name}": analyse_data.get(tele_one)}
 
-                        del tmp_all["对比值"]
-                        del tmp_all["对比规则"]
-                        del tmp_all["优化建议"]
-                        tmp_all.update({'采集值': "未采集"})
-                        analyse_all_data_all.append(tmp_all)
+                            if value:
+                                if tele_one in ["bytes_sent", "bytes_recv"]:
+                                    tmp["对比值"] = convert_bytes(tmp.get("对比值"))
+                                tmp.update({'采集值': value})
+                                return_result.append(tmp)
+                                tmp_all = copy.deepcopy(tmp)
+                                del tmp_all["对比值"]
+                                del tmp_all["对比规则"]
+                                del tmp_all["优化建议"]
+                                analyse_all_data_all.append(tmp_all)
+                            else:
+                                tmp_all = copy.deepcopy(tmp)
+                                del tmp_all["对比值"]
+                                del tmp_all["对比规则"]
+                                del tmp_all["优化建议"]
+                                tmp_all.update({'采集值': "未采集"})
+                                analyse_all_data_all.append(tmp_all)
                 else:
                     tmp = analyse.get(tele_one)
                     tmp_all = copy.deepcopy(tmp)
@@ -890,10 +922,10 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                     tmp_all.update({'采集值': "未采集"})
                     analyse_all_data_all.append(tmp_all)
 
-
-        # print(analyse_all_data_all)
-
+        # 返回最终分析结果
         return analyse_all_data_all
+
+    # 异常处理
     except Exception as e:
         app_logger.error(e)
         return []
@@ -912,10 +944,17 @@ def update_dict_os(tmp, analyse_data, tele_one):
 
 def analyse_os(ip, start_time, duration, task_name, runtimes):
     """
+    分析指定IP的系统配置。
 
-    :param ip: 10.10.43.31
-    :param start_time: "2024-03-14 09:40:28"
-    :return:
+    参数:
+    - ip: 要分析的系统的IP地址
+    - start_time: 开始时间
+    - duration: 持续时间
+    - task_name: 任务名称
+    - runtimes: 运行次数
+
+    返回:
+    - 分析结果列表
     """
     try:
         # if True:
@@ -990,10 +1029,17 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
 
 def analyse_os_data(ip, start_time, duration, task_name, runtimes):
     """
+    分析操作系统数据。
 
-    :param ip: 10.10.43.31
-    :param start_time: "2024-03-14 09:40:28"
-    :return:
+    参数:
+    - ip: 要分析的节点IP地址。
+    - start_time: 数据分析的开始时间。
+    - duration: 数据分析的持续时间。
+    - task_name: 任务名称。
+    - runtimes: 运行次数。
+
+    返回:
+    - analyse_all_data: 分析结果数据列表。
     """
     try:
         # if True:
@@ -1036,10 +1082,17 @@ def analyse_os_data(ip, start_time, duration, task_name, runtimes):
 
 def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
     """
+    分析PCIE数据。
 
-    :param ip:
-    :param start_time:
-    :return:
+    参数:
+    - ip: 节点IP地址，字符串类型。
+    - start_time: 开始时间，字符串类型。
+    - duration: 持续时间，字符串类型。
+    - task_name: 任务名称，字符串类型。
+    - runtimes: 运行次数，整数类型。
+
+    返回:
+    - 分析结果列表，列表类型。
     """
     try:
         # if True:
@@ -1112,24 +1165,30 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
 
 def analyse_all(ip, start_time, duration, task_name, runtimes):
     """
-    分析所以的指标
-    :param ip: 10.10.43.31
-    :param start_time: "2024-03-14 09:40:28"
-    :return:{
-  "node": "10.10.43.31",
-  "result": "{'CPU': [{'模块': 'CPU', '分类': 'CPU利用率', '指标': 'usage_user', '指标描述': 'CPU 在用户态空间运行的时间比例', '对比值': '80', '对比规则': '小于等于', '优化建议': '分析TOP%user的进程', '采集值': 0.81}],
-        '内存': [{'模块': '内存', '分类': '分页统计', '指标': 'pgfault', '指标描述': '每秒钟系统产生的缺页数即主缺页与次缺页之和(maior + minor)', '对比值': '10000', '对比规则': '大于等于', '优化建议': '1.建议增大Page Size(65536B)\\r\\n2.建议开启大页内存或透明大页', '采集值': 24673895983.0}]]}",
-  "runtimes": "11",
-  "task_name": "test12"
-}
+    综合分析节点的性能数据。
+
+    该函数将对节点的CPU、内存、存储、网络和OS配置进行全面分析，并返回分析结果。
+
+    参数:
+    - ip: 节点的IP地址，字符串类型。
+    - start_time: 分析的开始时间，字符串类型。
+    - duration: 分析的持续时间，字符串类型。
+    - task_name: 任务名称，字符串类型。
+    - runtimes: 运行次数，整数类型。
+
+    返回:
+    - 一个字典，包含CPU、内存、存储、网络和OS配置的分析结果。
     """
     try:
+        # 记录分析开始的日志信息
         app_logger.debug(f"分析节点{ip} all，时间为：{start_time}")
+        # 分别调用不同的分析函数获取分析信息
         cpu_analyse_info = analyse_cpu(ip, start_time, duration, task_name, runtimes)
         memory_analyse_info = analyse_memory(ip, start_time, duration, task_name, runtimes)
         disk_analyse_info = analyse_disk(ip, start_time, duration, task_name, runtimes)
         network_analyse_info = analyse_network(ip, start_time, duration, task_name, runtimes)
         os_info = analyse_os(ip, start_time, duration, task_name, runtimes)
+        # 返回包含所有分析结果的字典
         return {
             'CPU': cpu_analyse_info,
             '内存': memory_analyse_info,
@@ -1138,31 +1197,43 @@ def analyse_all(ip, start_time, duration, task_name, runtimes):
             'OS配置': os_info,
         }
     except Exception as e:
+        # 记录异常错误信息
         app_logger.error(e)
+        # 在发生异常时，返回空列表
         return []
 
 
 def analyse_all_data(ip, start_time, duration, task_name, runtimes):
     """
-    分析所以的指标
-    :param ip: 10.10.43.31
-    :param start_time: "2024-03-14 09:40:28"
-    :return:{
-  "node": "10.10.43.31",
-  "result": "{'CPU': [{'模块': 'CPU', '分类': 'CPU利用率', '指标': 'usage_user', '指标描述': 'CPU 在用户态空间运行的时间比例', '对比值': '80', '对比规则': '小于等于', '优化建议': '分析TOP%user的进程', '采集值': 0.81}],
-        '内存': [{'模块': '内存', '分类': '分页统计', '指标': 'pgfault', '指标描述': '每秒钟系统产生的缺页数即主缺页与次缺页之和(maior + minor)', '对比值': '10000', '对比规则': '大于等于', '优化建议': '1.建议增大Page Size(65536B)\\r\\n2.建议开启大页内存或透明大页', '采集值': 24673895983.0}]]}",
-  "runtimes": "11",
-  "task_name": "test12"
-}
+    综合分析节点的多项性能数据。
+
+    该函数负责协调并行分析节点的CPU、内存、存储、网络、OS配置和PCIE数据。它通过调用
+    各个专项数据分析函数来实现。目的是为了提供一个全面的性能分析报告，以帮助识别和
+    解决潜在的性能问题。
+
+    参数:
+    - ip: 节点的IP地址，用于标识具体分析哪一台服务器。
+    - start_time: 分析的开始时间，用于从日志或监控数据中筛选分析时间段。
+    - duration: 分析的持续时间，与开始时间一起确定分析的时间范围。
+    - task_name: 任务名称，用于在分析过程中标识和组织不同的分析任务。
+    - runtimes: 运行次数，表示分析过程中需要执行的循环次数或实验次数。
+
+    返回:
+    一个字典，包含了各个专项分析的结果信息。如果分析过程中发生异常，则返回空字典。
     """
     try:
+        # 记录分析开始的日志信息，包括分析的节点IP和开始时间。
         app_logger.debug(f"分析节点{ip} all，时间为：{start_time}")
+        
+        # 分别调用各个专项数据分析函数，收集分析结果。
         cpu_analyse_info = analyse_cpu_data(ip, start_time, duration, task_name, runtimes)
         memory_analyse_info = analyse_memory_data(ip, start_time, duration, task_name, runtimes)
         disk_analyse_info = analyse_disk_data(ip, start_time, duration, task_name, runtimes)
         network_analyse_info = analyse_network_data(ip, start_time, duration, task_name, runtimes)
         os_info = analyse_os_data(ip, start_time, duration, task_name, runtimes)
         analyse_pcie = analyse_pcie_data(ip, start_time, duration, task_name, runtimes)
+        
+        # 将所有专项分析结果组织成字典形式返回。
         return {
             'CPU': cpu_analyse_info,
             '内存': memory_analyse_info,
@@ -1172,6 +1243,7 @@ def analyse_all_data(ip, start_time, duration, task_name, runtimes):
             'pcie': analyse_pcie
         }
     except Exception as e:
+        # 异常处理：记录错误日志并返回空字典。
         app_logger.error(e)
         return {}
 
