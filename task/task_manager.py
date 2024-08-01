@@ -371,7 +371,7 @@ def result_insert(task_name, runtimes, start_time, node_list):
             }
             perf_run(data)
         app_logger.debug(f"sleep {duration}")
-        time.sleep(duration + 60)
+        time.sleep(duration * 2 + 60)
         for node in node_list:
             result_tmp = analyse_all(node, start_time, duration, task_name, runtimes)
             result_data_tmp = analyse_all_data(node, start_time, duration, task_name, runtimes)
