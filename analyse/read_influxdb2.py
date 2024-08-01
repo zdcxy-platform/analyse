@@ -579,6 +579,8 @@ def network_influxdb2(ip, start_time, duration):
                       or r["_field"] == "err_out"
                       or r["_field"] == "drop_in" 
                       or r["_field"] == "drop_out"
+                      or r["_field"] == "rxfifo"
+                      or r["_field"] == "txfifo"
                       )
                       |> derivative(unit: 1s, nonNegative: true)
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
