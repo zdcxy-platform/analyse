@@ -1396,7 +1396,7 @@ def perf_insert_db(data):
                 VALUES ( (%s), (%s), (%s),  (%s))"""
 
         cursor.execute(sql, (
-            data.get("task_name"), f"{data.get('runtimes')}", data.get("node"), f"{result}"))
+            data.get("task_name"), f"{data.get('runtimes')}", data.get("node"), f"{result_tmp}"))
         conn.commit()
         cursor.close()
     except Exception as e:
