@@ -3769,3 +3769,12 @@
 2024-04-19 20:35:06,648 - task_manager_db - DEBUG - None
 2024-04-19 20:35:27,497 - task_manager_db - DEBUG - 获取任务s111的运行节点
 2024-04-19 20:35:27,511 - task_manager_db - DEBUG - ('60',)
+2024-08-01 15:03:01,201 - read_app_config - WARNING - get_app_path - No option 'path' in section: 'analyse'
+2024-08-01 15:03:01,202 - read_app_config - WARNING - get_app_path - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:F:\11\analyse\analyse
+2024-08-01 15:03:01,202 - read_app_config - WARNING - get_app_path - No option 'path' in section: 'analyse'
+2024-08-01 15:03:01,202 - read_app_config - WARNING - get_app_path - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:F:\11\analyse\analyse
+2024-08-01 15:03:01,203 - read_app_config - WARNING - get_app_path - No option 'path' in section: 'analyse'
+2024-08-01 15:03:01,203 - read_app_config - WARNING - get_app_path - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:F:\11\analyse\analyse
+2024-08-01 15:03:01,203 - read_app_config - WARNING - get_app_path - No option 'path' in section: 'analyse'
+2024-08-01 15:03:01,203 - read_app_config - WARNING - get_app_path - 未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:F:\11\analyse\analyse
+2024-08-01 15:03:01,209 - read_app_config - INFO - read_app_config - {'host': '0.0.0.0', 'port': 5014}

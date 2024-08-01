@@ -1,0 +1,16 @@
+analyse/__pycache__/analyse_manager.cpython-312.pyc
+analyse/__pycache__/perf_analyse.cpython-312.pyc
+analyse/__pycache__/read_db.cpython-312.pyc
+analyse/__pycache__/read_influxdb2.cpython-312.pyc
+flask_siwadoc_jm/__pycache__/__init__.cpython-312.pyc
+flask_siwadoc_jm/__pycache__/error.cpython-312.pyc
+flask_siwadoc_jm/__pycache__/openapi.cpython-312.pyc
+flask_siwadoc_jm/__pycache__/schema.cpython-312.pyc
+flask_siwadoc_jm/__pycache__/utils.cpython-312.pyc
+logs/app.log
+task/__pycache__/input.cpython-312.pyc
+task/__pycache__/logmanage.cpython-312.pyc
+task/__pycache__/task_manager_db.cpython-312.pyc
+task/__pycache__/task_manager.cpython-312.pyc
+logs/app.log
+logs/app.log
