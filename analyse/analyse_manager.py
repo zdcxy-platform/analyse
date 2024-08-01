@@ -203,6 +203,7 @@ def update_dict_memory(tmp, analyse_data, tele_one):
             tmp.update({'采集值': convert_bytes2(value)})
         else:
             tmp.update({'采集值': value})
+        del tmp["分类"]
         del tmp["对比值"]
         del tmp["对比规则"]
         return tmp
