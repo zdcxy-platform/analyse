@@ -34,22 +34,22 @@ def perform_comparison_cpu(tmp, analyse_data, tele_one):
             float_comparison_value = comparison_value
             value_to_compare = analyse_data.get(tele_one)
             # 大于
-            if tmp.get("对比规则") == "大于" and value_to_compare > float_comparison_value:
+            if tmp.get("对比规则") == "大于" and float(value_to_compare) > float(float_comparison_value):
                 return update_dict_cpu(tmp, analyse_data, tele_one)
             # 大于等于
-            elif tmp.get("对比规则") == "大于等于" and value_to_compare >= float_comparison_value:
+            elif tmp.get("对比规则") == "大于等于" and float(value_to_compare) >= float(float_comparison_value):
                 return update_dict_cpu(tmp, analyse_data, tele_one)
             # 小于
-            elif tmp.get("对比规则") == "小于" and value_to_compare < float_comparison_value:
+            elif tmp.get("对比规则") == "小于" and float(value_to_compare) < float(float_comparison_value):
                 return update_dict_cpu(tmp, analyse_data, tele_one)
             # 小于等于
-            elif tmp.get("对比规则") == "小于等于" and value_to_compare <= float_comparison_value:
+            elif tmp.get("对比规则") == "小于等于" and float(value_to_compare) <= float(float_comparison_value):
                 return update_dict_cpu(tmp, analyse_data, tele_one)
             # 等于
-            elif tmp.get("对比规则") == "等于" and value_to_compare == float_comparison_value:
+            elif tmp.get("对比规则") == "等于" and float(value_to_compare) == float(float_comparison_value):
                 return update_dict_cpu(tmp, analyse_data, tele_one)
             # 不等于
-            elif tmp.get("对比规则") == "不等于" and value_to_compare != float_comparison_value:
+            elif tmp.get("对比规则") == "不等于" and float(value_to_compare) != float(float_comparison_value):
                 return update_dict_cpu(tmp, analyse_data, tele_one)
             # 所有
             elif tmp.get("对比规则") == "所有":
@@ -218,22 +218,22 @@ def perform_comparison_memory(tmp, analyse_data, tele_one):
             float_comparison_value = comparison_value
             value_to_compare = analyse_data.get(tele_one)
             # 大于
-            if tmp.get("对比规则") == "大于" and value_to_compare > float_comparison_value:
+            if tmp.get("对比规则") == "大于" and float(value_to_compare) > float(float_comparison_value):
                 return update_dict_memory(tmp, analyse_data, tele_one)
             # 大于等于
-            elif tmp.get("对比规则") == "大于等于" and value_to_compare >= float_comparison_value:
+            elif tmp.get("对比规则") == "大于等于" and float(value_to_compare) >= float(float_comparison_value):
                 return update_dict_memory(tmp, analyse_data, tele_one)
             # 小于
-            elif tmp.get("对比规则") == "小于" and value_to_compare < float_comparison_value:
+            elif tmp.get("对比规则") == "小于" and float(value_to_compare) < float(float_comparison_value):
                 return update_dict_memory(tmp, analyse_data, tele_one)
             # 小于等于
-            elif tmp.get("对比规则") == "小于等于" and value_to_compare <= float_comparison_value:
+            elif tmp.get("对比规则") == "小于等于" and float(value_to_compare) <= float(float_comparison_value):
                 return update_dict_memory(tmp, analyse_data, tele_one)
             # 等于
-            elif tmp.get("对比规则") == "等于" and value_to_compare == float_comparison_value:
+            elif tmp.get("对比规则") == "等于" and float(value_to_compare) == float(float_comparison_value):
                 return update_dict_memory(tmp, analyse_data, tele_one)
             # 不等于
-            elif tmp.get("对比规则") == "不等于" and value_to_compare != float_comparison_value:
+            elif tmp.get("对比规则") == "不等于" and float(value_to_compare) != float(float_comparison_value):
                 return update_dict_memory(tmp, analyse_data, tele_one)
             # 所有
             elif tmp.get("对比规则") == "所有":
@@ -479,22 +479,22 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
                         float_analyse_data_value = analyse_data.get(tele_one)
                         float_tmp_value = tmp.get("对比值")
 
-                        if tmp.get("对比规则") == "大于" and float_analyse_data_value > float_tmp_value:
+                        if tmp.get("对比规则") == "大于" and float(float_analyse_data_value) > float(float_tmp_value):
                             update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
-                        elif tmp.get("对比规则") == "大于等于" and float_analyse_data_value >= float_tmp_value:
+                        elif tmp.get("对比规则") == "大于等于" and float(float_analyse_data_value) >= float(float_tmp_value):
                             update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
-                        elif tmp.get("对比规则") == "小于" and float_analyse_data_value < float_tmp_value:
+                        elif tmp.get("对比规则") == "小于" and float(float_analyse_data_value) < float(float_tmp_value):
                             update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
-                        elif tmp.get("对比规则") == "小于等于" and float_analyse_data_value <= float_tmp_value:
+                        elif tmp.get("对比规则") == "小于等于" and float(float_analyse_data_value) <= float(float_tmp_value):
                             update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
-                        elif tmp.get("对比规则") == "等于" and float_analyse_data_value == float_tmp_value:
+                        elif tmp.get("对比规则") == "等于" and float(float_analyse_data_value) == float(float_tmp_value):
                             update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
-                        elif tmp.get("对比规则") == "不等于" and float_analyse_data_value != float_tmp_value:
+                        elif tmp.get("对比规则") == "不等于" and float(float_analyse_data_value) != float(float_tmp_value):
                             update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
                         elif tmp.get("对比规则") == "所有":
@@ -718,22 +718,22 @@ def analyse_network(ip, start_time, duration, task_name, runtimes):
                         float_analyse_value = analyse_data.get(tele_one)
                         float_tmp_value = tmp.get("对比值")
 
-                        if tmp.get("对比规则") == "大于" and float_analyse_value > float_tmp_value:
+                        if tmp.get("对比规则") == "大于" and float(float_analyse_value) > float(float_tmp_value):
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
 
-                        elif tmp.get("对比规则") == "大于等于" and float_analyse_value >= float_tmp_value:
+                        elif tmp.get("对比规则") == "大于等于" and float(float_analyse_value) >= float(float_tmp_value):
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
 
-                        elif tmp.get("对比规则") == "小于" and float_analyse_value < float_tmp_value:
+                        elif tmp.get("对比规则") == "小于" and float(float_analyse_value) < float(float_tmp_value):
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
 
-                        elif tmp.get("对比规则") == "小于等于" and float_analyse_value <= float_tmp_value:
+                        elif tmp.get("对比规则") == "小于等于" and float(float_analyse_value) <= float(float_tmp_value):
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
 
-                        elif tmp.get("对比规则") == "等于" and float_analyse_value == float_tmp_value:
+                        elif tmp.get("对比规则") == "等于" and float(float_analyse_value) == float(float_tmp_value):
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
 
-                        elif tmp.get("对比规则") == "不等于" and  float_analyse_value != float_tmp_value:
+                        elif tmp.get("对比规则") == "不等于" and  float(float_analyse_value) != float(float_tmp_value):
                             update_dict_network(tmp, analyse_data, tele_one, device_name, value)
 
                         elif tmp.get("对比规则") == "所有":
@@ -950,22 +950,22 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
 
                     float_analyse_value = analyse_data.get(tele_one)
                     float_tmp_value = tmp.get("对比值")
-                    if tmp.get("对比规则") == "大于" and float_analyse_value > float_tmp_value:
+                    if tmp.get("对比规则") == "大于" and float(float_analyse_value) > float(float_tmp_value):
                         return_result.append(update_dict_os(tmp, analyse_data, tele_one))
 
-                    elif tmp.get("对比规则") == "大于等于" and float_analyse_value >= float_tmp_value:
+                    elif tmp.get("对比规则") == "大于等于" and float(float_analyse_value) >= float(float_tmp_value):
                         return_result.append(update_dict_os(tmp, analyse_data, tele_one))
 
-                    elif tmp.get("对比规则") == "小于" and float_analyse_value < float_tmp_value:
+                    elif tmp.get("对比规则") == "小于" and float(float_analyse_value) < float(float_tmp_value):
                         return_result.append(update_dict_os(tmp, analyse_data, tele_one))
 
-                    elif tmp.get("对比规则") == "小于等于" and float_analyse_value <= float_tmp_value:
+                    elif tmp.get("对比规则") == "小于等于" and float(float_analyse_value) <= float(float_tmp_value):
                         return_result.append(update_dict_os(tmp, analyse_data, tele_one))
 
-                    elif tmp.get("对比规则") == "等于" and float_analyse_value == float_tmp_value:
+                    elif tmp.get("对比规则") == "等于" and float(float_analyse_value) == float(float_tmp_value):
                         return_result.append(update_dict_os(tmp, analyse_data, tele_one))
 
-                    elif tmp.get("对比规则") == "不等于" and float_analyse_value != float_tmp_value:
+                    elif tmp.get("对比规则") == "不等于" and float(float_analyse_value) != float(float_tmp_value):
                         return_result.append(update_dict_os(tmp, analyse_data, tele_one))
 
                     elif tmp.get("对比规则") == "所有":

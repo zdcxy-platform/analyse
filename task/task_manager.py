@@ -404,6 +404,7 @@ def result_analyse(data):
         duration = task_get_duration(task_name)
         time.sleep(duration * 2 + 120)
         perf_save_data(data)
+        time.sleep(10)
         perf_analyse_svg(data)
         task_update_status(task_name=data.get("task_name"), status=f"completed")
         return {"success": "success"}
