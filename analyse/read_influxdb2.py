@@ -542,30 +542,48 @@ def disk_influxdb2(ip, start_time, duration):
 
 def network_influxdb2(ip, start_time, duration):
     """
+    从InfluxDB2中获取指定时间范围内特定IP地址的网络统计信息。
 
+    :param ip: 需要查询网络数据的IP地址。
+    :param start_time: 查询的起始时间，格式为"%Y-%m-%d %H:%M:%S"。
+    :param duration: 查询的时间跨度，单位为秒。
+    :return: 包含网络IO和硬件信息的字典，如果发生错误，则返回包含错误信息的字典。
+    """
+    """
     :param ip:
     :param start_time:
     :return:{'context_switches': 34814.35}
     """
     try:
-        # if True:
+        # 初始化日志记录器
         app_logger.debug(f"network_influxdb2")
+        # 从配置文件中读取InfluxDB2的连接信息
         # 获取influxdb2配置
         influxdb_conf = read_influxdb2_config()
 
+        # 将起始时间转换为UTC时间，并计算查询的结束时间
         # 格式化时间
         time_obj = datetime.strptime(start_time, "%Y-%m-%d %H:%M:%S")
         time_utc = time_obj - timedelta(hours=8)
         time_utc_end = time_utc + timedelta(seconds=duration)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
+        
+        # 从配置中获取数据库桶名称
         bucket = influxdb_conf.get('bucket')
+
+        # 使用InfluxDB客户端连接数据库
         # 建立连接
         with InfluxDBClient(url=influxdb_conf.get('url'), token=influxdb_conf.get('token'),
                             org=influxdb_conf.get('orange')) as client:
+            # 初始化返回结果的字典
             return_result = {}
 
+            # 分别存储网络IO和硬件信息
             result_io = {}
+            result_hard = {}
+
+            # 构建查询网络IO数据的QL查询语句
             query = f"""
                 from(bucket: "{bucket}")
                   |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
@@ -584,19 +602,22 @@ def network_influxdb2(ip, start_time, duration):
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
                             """
+            # 执行查询并处理结果
             tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
             interface = ""
             for table in tables:
                 for record in table.records:
                     try:
                         interface = record["interface"]
-                        if result_io.get(interface):
-                            result_io[f"{interface}"][f'{record.get_field()}'] = round(record.get_value(), 2)
-                        else:
-                            result_io[f"{interface}"] = {}
-                            result_io[f"{interface}"][f'{record.get_field()}'] = round(record.get_value(), 2)
+                        field = record.get_field()
+                        value = round(record.get_value(), 2)
+                        if interface not in result_io:
+                            result_io[interface] = {}
+                        result_io[interface][field] = value
                     except Exception as e:
                         app_logger.error(e)
+
+            # 构建查询硬件信息的QL查询语句
             query = f"""
                     from(bucket: "{bucket}")
                       |> range(start: {start_iso_time}Z, stop: {end_iso_time}Z)
@@ -627,27 +648,31 @@ def network_influxdb2(ip, start_time, duration):
                           )
                           |> distinct()
                                 """
-            result_hard = {}
+            # 执行查询并处理硬件信息结果
             tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
             interface = ""
             for table in tables:
                 for record in table.records:
                     try:
                         interface = record["ethernet"]
-                        if result_hard.get(interface):
-                            result_hard[f"{interface}"][f'{record.get_field()}'] = record.get_value()
-                        else:
-                            result_hard[f"{interface}"] = {}
-                            result_hard[f"{interface}"][f'{record.get_field()}'] = record.get_value()
+                        field = record.get_field()
+                        value = record.get_value()
+                        if interface not in result_hard:
+                            result_hard[interface] = {}
+                        result_hard[interface][field] = value
                     except Exception as e:
                         app_logger.error(e)
+
+            # 关闭数据库连接
             # 关闭连接
             client.close()
-        return_result = {
-            'io': result_io,
-            'hard': result_hard,
-        }
-        return return_result
+
+            # 组装最终返回的结果字典
+            return_result = {
+                'io': result_io,
+                'hard': result_hard,
+            }
+            return return_result
     except Exception as e:
         app_logger.error(e)
         return {"error": f"{e}"}
