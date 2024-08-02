@@ -1098,7 +1098,7 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
     try:
         # if True:
         app_logger.debug(f"分析节点{ip} PCIe，时间为：{start_time}")
-        analyse = read_analyse_db("pcie")
+        analyse = read_analyse_db("PCIe")
         # print(analyse)
         analyse_data_all_tmp = pcie_influxdb2(ip, start_time, duration)
 
@@ -1241,7 +1241,7 @@ def analyse_all_data(ip, start_time, duration, task_name, runtimes):
             '存储': disk_analyse_info,
             '网络': network_analyse_info,
             'OS配置': os_info,
-            'pcie': analyse_pcie
+            'PCIe': analyse_pcie
         }
     except Exception as e:
         # 异常处理：记录错误日志并返回空字典。
