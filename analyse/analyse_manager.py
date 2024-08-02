@@ -335,14 +335,15 @@ def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
                 else:
                     # 根据指标类型，转换和处理采集值
                     if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
-                            tmp.get('指标') == "available_percent") | (tmp.get('指标') == "swpcad100") | (
-                            tmp.get('指标') == "swapused"):
+                            tmp.get('指标') == "swpcad100") | (tmp.get('指标') == "swapused"):
                         # 对于百分比类型的指标，转换为百分比格式，并处理对比值
                         tmp.update({'采集值': f"{value}%"})
-                        tmp["对比值"] = f"{tmp.get('对比值')}%"
-                    elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (tmp.get('指标') == "swpcad"):
-                        # 对于字节大小类型的指标，转换为易读格式
-                        tmp.update({'采集值': convert_bytes2(value)})
+                        # tmp["对比值"] = f"{tmp.get('对比值')}%"
+                    elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
+                         tmp.get('指标') == "swpcad") | (tmp.get('指标') == "available") | (
+                        tmp.get('指标') == "buffered") | (tmp.get('指标') == "cached"):
+                        tmp.update({'采集值': f"{value}%"})
+                        # tmp["对比值"] = f"{tmp.get('对比值')}%"
                     else:
                         # 对于其他类型指标，直接使用采集值
                         tmp.update({'采集值': value})
