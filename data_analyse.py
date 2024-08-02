@@ -18,6 +18,12 @@ app.config['SIWA_PASSWORD'] = "root"
 @app.route("/")
 @siwa.doc(tags=["task"], group="task")
 def url_analyse():
+    """
+    该函数用于执行URL分析。
+
+    Returns:
+        str: 返回分析的版本信息，此处为硬编码的字符串，表明所使用的分析版本。
+    """
     return "analyse V1.0.0"
 
 
