@@ -13,6 +13,9 @@ def update_dict_cpu(tmp, analyse_data, tele_one):
     """
     value = analyse_data.get(tele_one)
     if value is not None:
+        if isinstance(value, float):
+            if value.is_integer():
+                value = int(value)
         if 'usage' in tmp.get('指标'):
             tmp['采集值'] = f"{value}%"
             tmp["对比值"] = f"{tmp.get('对比值')}%"
@@ -154,6 +157,9 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
                     # 如果未采集到数据，记录为"未采集"
                     tmp.update({'采集值': "未采集"})
                 else:
+                    if isinstance(value, float):
+                        if value.is_integer():
+                            value = int(value)
                     # 如果指标包含"usage"，以百分比形式展示采集值，并处理对比值
                     if 'usage' in tmp.get('指标'):
                         tmp.update({'采集值': f"{value}%"})
@@ -192,6 +198,9 @@ def update_dict_memory(tmp, analyse_data, tele_one):
     """
     value = analyse_data.get(tele_one)
     if value is not None:
+        if isinstance(value, float):
+            if value.is_integer():
+                value = int(value)
         if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent")| (
                 tmp.get('指标') == "swpcad100") | (tmp.get('指标') == "swapused"):
             tmp.update({'采集值': f"{value}%"})
@@ -333,6 +342,9 @@ def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
                 if value is None:
                     tmp.update({'采集值': "未采集"})
                 else:
+                    if isinstance(value, float):
+                        if value.is_integer():
+                            value = int(value)
                     # 根据指标类型，转换和处理采集值
                     if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
                             tmp.get('指标') == "swpcad100") | (tmp.get('指标') == "swapused"):
@@ -342,7 +354,7 @@ def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
                     elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
                          tmp.get('指标') == "swpcad") | (tmp.get('指标') == "available") | (
                         tmp.get('指标') == "buffered") | (tmp.get('指标') == "cached"):
-                        tmp.update({'采集值': f"{value}%"})
+                        tmp.update({'采集值': convert_bytes2(value)})
                         # tmp["对比值"] = f"{tmp.get('对比值')}%"
                     else:
                         # 对于其他类型指标，直接使用采集值
@@ -422,6 +434,9 @@ def update_dict_disk(tmp, analyse_data, tele_one, device_name, value):
     更新字典中的值，并根据条件添加百分比符号。
     """
     if value is not None:
+        if isinstance(value, float):
+            if value.is_integer():
+                value = int(value)
         # print(value)
         if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
             value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
@@ -578,10 +593,14 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                         if analyse_data.get(tele_one) is None:
                             value.update({f"{device_name}": "未采集"})
                         else:
+                            one_value = analyse_data.get(tele_one)
+                            if isinstance(value, float):
+                                if one_value.is_integer():
+                                    one_value = int(one_value)
                             if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                                    value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+                                    value.update({f"{device_name}": convert_bytes(one_value)})
                             else:
-                                    value.update({f"{device_name}": analyse_data.get(tele_one)})
+                                    value.update({f"{device_name}": one_value})
                         tmp_all = copy.deepcopy(tmp)
                         del tmp_all["对比值"]
                         del tmp_all["对比规则"]
@@ -669,10 +688,14 @@ def update_dict_network(tmp, analyse_data, tele_one, device_name, value):
     更新字典中的值，并根据条件添加百分比符号。
     """
     if value is not None:
+        one_value = analyse_data.get(tele_one)
+        if isinstance(one_value, float):
+            if one_value.is_integer():
+                one_value = int(one_value)
         if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-            value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
+            value.update({f"{device_name}": convert_bytes(one_value)})
         else:
-            value.update({f"{device_name}": analyse_data.get(tele_one)})
+            value.update({f"{device_name}": one_value})
         return tmp
     return
 
@@ -836,6 +859,7 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
             # 处理网络IO消耗指标
             if analyse.get(tele_one).get('分类') == '网络IO消耗':
                 if analyse_data_all_io:
+                    value = {}
                     for device_name in analyse_data_all_io:
                         if device_name == "all":
                             break
@@ -848,31 +872,37 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                         if tmp:
                             device_value = analyse_data.get(tele_one)
                             if device_value is None:
-                                value = {f"{device_name}": "未采集"}
+                                value.update({f"{device_name}": "未采集"})
                             else:
+
+                                one_value = analyse_data.get(tele_one)
+                                if isinstance(one_value, float):
+                                    if one_value.is_integer():
+                                        one_value = int(one_value)
+
                                 if tele_one in ["bytes_sent", "bytes_recv"]:
-                                    value = {f"{device_name}": convert_bytes(analyse_data.get(tele_one))}
+                                    value.update({f"{device_name}": convert_bytes(one_value)})
                                 else:
-                                    value = {f"{device_name}": analyse_data.get(tele_one)}
+                                    value.update({f"{device_name}": one_value})
                         else:
-                            value = {f"{device_name}": "未采集"}
+                            value.update({f"{device_name}": "未采集"})
 
                         # 如果有有效的值，更新并添加到结果列表
-                        if value:
-                            tmp.update({'采集值': value})
-                            return_result.append(tmp)
-                            tmp_all = copy.deepcopy(tmp)
-                            del tmp_all["对比值"]
-                            del tmp_all["对比规则"]
-                            del tmp_all["优化建议"]
-                            analyse_all_data_all.append(tmp_all)
-                        else:
-                            tmp_all = copy.deepcopy(tmp)
-                            del tmp_all["对比值"]
-                            del tmp_all["对比规则"]
-                            del tmp_all["优化建议"]
-                            tmp_all.update({'采集值': "未采集"})
-                            analyse_all_data_all.append(tmp_all)
+                    if value:
+                        tmp.update({'采集值': value})
+                        return_result.append(tmp)
+                        tmp_all = copy.deepcopy(tmp)
+                        del tmp_all["对比值"]
+                        del tmp_all["对比规则"]
+                        del tmp_all["优化建议"]
+                        analyse_all_data_all.append(tmp_all)
+                    else:
+                        tmp_all = copy.deepcopy(tmp)
+                        del tmp_all["对比值"]
+                        del tmp_all["对比规则"]
+                        del tmp_all["优化建议"]
+                        tmp_all.update({'采集值': "未采集"})
+                        analyse_all_data_all.append(tmp_all)
                 else:
                     tmp = analyse.get(tele_one)
                     tmp_all = copy.deepcopy(tmp)
@@ -893,10 +923,14 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                             if device_value is None:
                                 value = {f"{device_name}": "未采集"}
                             else:
+                                one_value = analyse_data.get(tele_one)
+                                if isinstance(one_value, float):
+                                    if one_value.is_integer():
+                                        one_value = int(one_value)
                                 if tele_one in ["bytes_sent", "bytes_recv"]:
-                                    value = {f"{device_name}": convert_bytes(analyse_data.get(tele_one))}
+                                    value = {f"{device_name}": convert_bytes(one_value)}
                                 else:
-                                    value = {f"{device_name}": analyse_data.get(tele_one)}
+                                    value = {f"{device_name}": one_value}
 
                             if value:
                                 if tele_one in ["bytes_sent", "bytes_recv"]:
@@ -938,7 +972,11 @@ def update_dict_os(tmp, analyse_data, tele_one):
     """
     if tmp.get("指标") == "dirty_background_ration_1":
        pass
-    tmp.update({'采集值': analyse_data.get(tele_one)})
+    one_value = analyse_data.get(tele_one)
+    if isinstance(one_value, float):
+        if one_value.is_integer():
+            one_value = int(one_value)
+    tmp.update({'采集值': one_value})
     del tmp["对比值"]
     del tmp["对比规则"]
     return tmp
@@ -1063,7 +1101,11 @@ def analyse_os_data(ip, start_time, duration, task_name, runtimes):
                 if value is None:
                     tmp.update({'采集值': "未采集"})
                 else:
-                    tmp.update({'采集值': analyse_data.get(tele_one)})
+                    one_value = analyse_data.get(tele_one)
+                    if isinstance(one_value, float):
+                        if one_value.is_integer():
+                            one_value = int(one_value)
+                    tmp.update({'采集值': one_value})
 
                 tmp_all = copy.deepcopy(tmp)
                 del tmp_all["对比值"]
@@ -1132,7 +1174,11 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
                 tmp = analyse.get(tele_one)
                 if tmp:
                     if analyse_data.get(tele_one) is not None:
-                        value.update({f"{device_name}": analyse_data.get(tele_one)})
+                        one_value = analyse_data.get(tele_one)
+                        if isinstance(one_value, float):
+                            if one_value.is_integer():
+                                one_value = int(one_value)
+                        value.update({f"{device_name}": one_value})
                     else:
                         value.update({f"{device_name}": "未采集"})
                 else:
