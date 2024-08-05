@@ -517,6 +517,14 @@ def task_delete_db(task_name):
 
         cursor.execute(sql4, (f"{task_name}",))
 
+
+        sql5 = f""" DELETE FROM `perf` 
+                where `task_name` = (%s)
+                """
+
+        cursor.execute(sql5, (f"{task_name}",))
+
+
         conn.commit()
         cursor.close()
         conn.close()
