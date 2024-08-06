@@ -641,7 +641,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                     tmp_all.update({'采集值': "未采集"})
 
                 analyse_all_data_all.append(tmp_all)
-            elif analyse.get(tele_one).get('分类') == 'raid卡信息':
+            elif analyse.get(tele_one).get('分类') == 'RAID卡信息':
                 if analyse_data_all_raid.get(tele_one) is None:
                     value = "未采集"
                 else:
