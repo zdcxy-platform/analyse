@@ -744,11 +744,13 @@ def analyse_network(ip, start_time, duration, task_name, runtimes):
                 analyse_data = analyse_data_all[f'{device_name}']
                 # 根据不同指标进行处理
                 if tele_one == "bytes_recv_1":
+                    break
                     # 处理接收字节数的情况
                     tmp = analyse.get("bytes_recv_1")
                     tmp.update({"指标": "bytes_recv"})
                     tele_one = "bytes_recv"
                 elif tele_one == "bytes_sent_1":
+                    break
                     # 处理发送字节数的情况
                     tmp = analyse.get("bytes_sent_1")
                     tmp.update({"指标": "bytes_sent"})
