@@ -6,7 +6,7 @@ from collections import OrderedDict
 from flask_siwadoc_jm import SiwaDoc
 from task.logmanage import *
 from task.task_manager import *
-from analyse.analyse_manager import read_optimization_measure
+from analyse.analyse_manager import read_optimization_measure, analyse_all, analyse_all_data
 
 app = Flask(__name__, template_folder=f'{get_app_path()}/templates', static_folder=f'{get_app_path()}/static')
 
@@ -245,7 +245,7 @@ def url_result_get(name, number, ip):
     """
     # 获取任务类型
     task_type = task_get_type(name)
-    
+
     if task_type == "function":
         # 构建SVG结果文件的路径
         path = f"{get_app_path()}/data/{name}/{number}/{ip}/out.svg"
@@ -286,7 +286,6 @@ def url_result_get(name, number, ip):
             return return_result
 
 
-
 @app.route("/data/<name>/<number>/<ip>", methods=['GET'])
 @siwa.doc(tags=["result"], group="result")
 def url_data_get(name, number, ip):
@@ -304,7 +303,7 @@ def url_data_get(name, number, ip):
     """
     # 获取任务类型
     task_type = task_get_type(name)
-    
+
     if task_type == "function":
         # 构建SVG文件路径并读取文件内容
         path = f"{get_app_path()}/data/{name}/{number}/{ip}/out.svg"
@@ -340,8 +339,6 @@ def url_data_get(name, number, ip):
         else:
             return_result['result'] = f"{return_result1['result']}"
             return return_result
-
-
 
 
 @app.route("/format/<name>/<number>/<ip>", methods=['GET'])
@@ -396,9 +393,6 @@ def url_data_get_format(name, number, ip):
             return return_result
 
 
-
-
-
 @app.route("/result/<name>", methods=['GET'])
 @siwa.doc(tags=["result"], group="result")
 def url_read_optimization_measure(name):
@@ -415,6 +409,58 @@ def url_read_optimization_measure(name):
             return return_result
     else:
         return return_result
+
+
+class Analyse(BaseModel):
+    node = "192.168.1.1"
+    start_time = "2023-08-01 15:25:26"
+    duration = "60"
+
+
+@app.route("/analyse", methods=['POST'])
+@siwa.doc(body=Analyse, tags=["analyse"], group="analyse")
+def url_analyse_node():
+    """
+    直接对节点进行分析，参数为json格式：
+    {
+    "node": "192.168.1.1",
+    "start_time": "2023-08-01 15:25:26",
+    "duration": "60"
+    }
+    """
+    try:
+        data = request.get_json()
+        node = data.get("node")
+        start_time = data.get("start_time")
+        duration = data.get("duration")
+        if (node is None) | (start_time is None) | (duration is None):
+            return {'error': "参数错误"}, 400
+        return analyse_all(node,start_time,int(duration),"--","0")
+    except Exception as e:
+        return {'error': f"参数错误:{e}"}, 400
+
+
+@app.route("/analyse/data", methods=['POST'])
+@siwa.doc(body=Analyse, tags=["analyse"], group="analyse")
+def url_analyse_node_data():
+    """
+    直接对节点进行分析，参数为json格式：
+    {
+    "node": "192.168.1.1",
+    "start_time": "2023-08-01 15:25:26",
+    "duration": "60"
+    }
+    """
+    try:
+        data = request.get_json()
+        node = data.get("node")
+        start_time = data.get("start_time")
+        duration = data.get("duration")
+        if (node is None) | (start_time is None) | (duration is None):
+            return {'error': "参数错误"}, 400
+        return analyse_all_data(node,start_time,int(duration),"--","0")
+    except Exception as e:
+        return {'error': f"参数错误:{e}"}, 400
 
 
 if __name__ == '__main__':
