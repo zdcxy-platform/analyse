@@ -12,210 +12,340 @@ app_logger = setup_logger("task_manager", "./logs/app.log")
 
 def create_task(data):
     """
+    创建任务的函数。
 
-    :param data:
-    :return:
+    根据传入的数据创建新任务。首先检查任务名是否已存在，然后验证任务名的格式，最后将任务信息插入数据库。
+
+    参数:
+    - data (dict): 包含任务信息的字典，必须包含任务名。
+
+    返回:
+    - dict: 创建任务的结果。如果成功，返回包含成功消息的字典；如果失败，返回包含错误消息的字典。
     """
     try:
+        # 记录创建任务的开始信息
         app_logger.info(f"创建任务")
+        
+        # 从数据中获取任务名
         task_name = data.get('task_name')
+        
+        # 获取数据库中所有任务的名称
         all_name = task_select_all_name_db()
+        
+        # 检查任务名是否已存在
         if task_name in all_name:
             return {"error": f"任务{task_name}已存在"}
+        
+        # 验证任务名是否符合要求
         if str_num(task_name):
             pass
         else:
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        
+        # 将任务信息插入数据库
         result = task_insert_db(data)
+        
+        # 根据插入结果返回相应的信息
         if "success" in result:
             return {"success": f"创建任务{task_name} 成功"}
         else:
             return result
     except Exception as e:
+        # 记录异常信息
         app_logger.error(e)
+        # 返回异常信息
         return {"error": f"{e}"}
 
 
 def select_task(task_name):
     """
-
-    :param task_name:
-    :return:
+    根据任务名称选择任务。
+    
+    从数据库中查询指定任务名称的任务配置，并返回任务相关的JMX列表。如果任务不存在或名称格式不正确，则返回错误信息。
+    
+    参数:
+    - task_name: 任务名称，用于查询数据库中的任务配置。
+    
+    返回:
+    - 如果任务存在且名称格式正确，返回该任务的JMX列表。
+    - 如果任务不存在或名称格式不正确，返回包含错误信息的字典。
     """
+    
     try:
+        # 查询任务
         app_logger.info(f"查询任务")
+        # 从数据库中获取所有任务名称
         all_name = task_select_all_name_db()
+        # 检查任务名称是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
+        # 检查任务名称是否符合规定格式
         if str_num(task_name):
             pass
         else:
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        # 根据任务名称从数据库中查询任务的JMX列表
         jmx_list = task_select_db(task_name)
+        # 输出查询结果到日志
         app_logger.debug(jmx_list)
+        # 检查查询结果是否为空
         if jmx_list is None:
             return {"error": f"task {task_name} not found"}
+        # 返回查询结果
         return jmx_list
     except Exception as e:
+        # 记录异常信息到日志
         app_logger.error(e)
+        # 返回异常信息
         return {"error": f"{e}"}
 
 
 def select_task_history(task_name):
     """
+    根据任务名称查询任务的历史记录。
 
-    :param task_name:
-    :return:
+    本函数尝试从数据库中检索与给定任务名称匹配的历史记录。
+    如果任务名称不存在或格式不正确，则返回错误信息。
+    如果成功检索到历史记录，则返回这些记录。
+
+    参数:
+    - task_name: 待查询的任务名称。
+
+    返回:
+    - 如果任务名称不存在或格式不正确，返回一个包含错误信息的字典。
+    - 如果查询成功，返回包含任务历史记录的字典。
     """
+
     try:
+        # 记录查询开始
         app_logger.info(f"select_task_history")
+        
+        # 查询所有任务名称
         all_name = task_select_all_name_db()
+        
+        # 检查任务名称是否存在
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
+        
+        # 检查任务名称格式是否正确
         if str_num(task_name):
             pass
         else:
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        
+        # 查询并返回指定任务的历史记录
         return_results = task_history_select_db(task_name)
         app_logger.debug(return_results)
         return return_results
     except Exception as e:
+        # 记录查询异常
         app_logger.error(e)
         return {"error": f"{e}"}
 
 
 def select_task_runtimes_history(task_name, runtimes):
     """
-
-    :param runtimes:
-    :param task_name:
-    :return:
+    根据任务名称和运行次数，从数据库中查询并返回指定任务的历史运行时长数据。
+    
+    :param task_name: 任务名称，用于查询任务历史数据的关键标识。
+    :param runtimes: 运行次数。
+    :return: 返回查询结果，如果任务不存在或参数不合法，则返回错误信息。
     """
     try:
+        # 记录查询开始的信息
         app_logger.info(f"select_task_runtimes_history")
+        
+        # 查询数据库中所有任务的名称
         all_name = task_select_all_name_db()
+        
+        # 检查请求的任务名称是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
+        
+        # 检查任务名称是否符合命名规则
         if str_num(task_name):
             pass
         else:
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        
+        # 从数据库中查询并返回指定任务的历史运行时长数据
         return_results = task_history_select_runtimes_db(task_name, runtimes)
-        app_logger.debug(return_results)
+        app_logger.debug(return_results)  # 记录查询结果的调试信息
         return return_results
     except Exception as e:
+        # 记录查询过程中出现的异常信息
         app_logger.error(e)
+        # 返回异常信息，告知调用者查询失败的原因
         return {"error": f"{e}"}
 
 
 def select_task_runtimes(task_name):
     """
-
-    :param task_name:
-    :return:
+    根据任务名称选择任务的运行时信息。
+    
+    从数据库中查询指定任务名称的运行时信息，并返回。如果任务名称不存在或格式不正确，则返回错误信息。
+    
+    :param task_name: 任务名称
+    :return: 任务的运行时信息列表，如果任务不存在或出现异常，则返回包含错误信息的字典。
     """
     try:
+        # 记录函数开始执行的日志
         app_logger.info(f"select_task_runtimes")
+        
+        # 从数据库中查询所有任务名称
         all_name = task_select_all_name_db()
+        
+        # 检查任务名称是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
+        
+        # 检查任务名称是否符合规定格式
         if str_num(task_name):
             pass
         else:
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        
+        # 从数据库中查询指定任务的运行时信息
         jmx_list = task_select_runtimes_db(task_name)
         app_logger.debug(jmx_list)
+        
+        # 检查查询结果是否为空
         if jmx_list is None:
             return {"error": f"任务 {task_name} 未发现"}
+        
+        # 将查询结果转换为JSON格式
         tmp = {
             "runtime": f"{jmx_list}"
         }
-
         json_jmx = json.dumps(tmp)
         app_logger.debug(json_jmx)
+        
+        # 返回转换后的JSON格式数据
         return jmx_list
     except Exception as e:
+        # 记录异常信息
         app_logger.error(e)
+        # 返回异常信息
         return {"error": f"{e}"}
 
 
 def select_task_all():
     """
-
-    :return:
+    从数据库中查询所有任务的信息。
+    
+    这个函数尝试从数据库中获取所有任务的列表，并返回这个列表。如果发生错误或者没有找到任务，
+    它会返回一个包含错误信息的字典。
+    
+    Returns:
+        list or dict: 如果查询成功，返回包含所有任务信息的列表；如果查询失败或没有找到任务，
+                      返回一个包含错误信息的字典。
     """
     try:
+        # 记录查询所有任务的开始信息
         app_logger.info(f"查询所有任务")
+        # 初始化一个临时列表，用于存储查询结果
         tmp = []
+        # 调用函数从数据库中查询所有任务的信息
         jmx_list_all = task_select_all_db()
+        # 使用debug级别记录查询结果
         app_logger.debug(jmx_list_all)
+        # 检查查询结果是否为空，如果为空，则返回错误信息
         if jmx_list_all is None:
             return {"error": "任务未发现"}
+        # 如果查询成功，返回查询结果
         return jmx_list_all
     except Exception as e:
+        # 如果发生异常，记录异常信息，并返回包含异常信息的字典
         app_logger.error(e)
         return {"error": f"{e}"}
 
 
 def update_task(data):
     """
+    更新任务信息。
 
-    :param data:
-    :return:
+    通过传入的任务数据更新数据库中的任务信息。如果任务不存在、任务正在运行、任务名格式不正确或更新操作失败，则返回相应的错误信息。
+    
+    :param data: 包含任务名称和更新信息的字典。
+    :return: 更新操作的结果，成功时返回成功信息，失败时返回错误信息。
     """
     try:
+        # 记录更新任务的日志信息
         app_logger.info(f"更新任务")
+        # 从传入的数据中获取任务名称
         task_name = data.get('task_name')
+        # 获取数据库中所有任务的名称
         all_name = task_select_all_name_db()
+        # 检查任务名称是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
+        # 获取任务的当前状态
         status = task_get_status(task_name)
+        # 如果状态获取失败，则直接返回错误信息
         if status.get('error'):
             return status
+        # 如果任务正在运行，则不允许更新
         if status.get("success") == 'running':
             return {"error": "任务运行中"}
-        if str_num(task_name):
-            pass
-        else:
+        # 检查任务名称是否符合格式要求
+        if not str_num(task_name):
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        # 更新任务信息到数据库
         result = task_update_db(data)
+        # 如果更新成功，则返回成功信息
         if "success" in result:
             return {"success": f"更新任务 {task_name} 成功"}
+        # 如果更新失败，则返回失败的具体信息
         else:
             return result
     except Exception as e:
+        # 记录更新任务时出现的异常信息
         app_logger.error(e)
+        # 返回异常信息
         return {"error": f"{e}"}
 
 
 def delete_task(task_name):
     """
-    删除任务
-    :param task_name:
-    :return:
+    删除指定的任务。
+
+    参数:
+    task_name (str): 要删除的任务名称。
+
+    返回:
+    dict: 删除操作的结果。如果任务删除成功，返回包含"success"键的消息；
+          如果任务删除失败，返回包含"error"键和错误消息的字典。
     """
     try:
+        # 记录删除任务的开始信息
         app_logger.info(f"删除任务")
+        # 获取所有任务名称，用于后续判断任务是否存在
         all_name = task_select_all_name_db()
+        # 检查任务是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
+        # 获取任务的状态
         status = task_get_status(task_name)
+        # 如果状态获取失败，直接返回错误信息
         if status.get('error'):
             return status
+        # 如果任务正在运行，则不能删除
         if status.get("success") == 'running':
             return {"error": "任务运行中"}
-
-        if str_num(task_name):
-            pass
-        else:
+        # 检查任务名称是否符合规定
+        if not str_num(task_name):
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        # 删除任务 from 数据库
         result = task_delete_db(task_name)
+        # 根据删除结果返回相应的信息
         if "success" in result:
             return {"success": f"删除任务 {task_name} 成功"}
         else:
             return result
     except Exception as e:
+        # 记录异常信息
         app_logger.error(e)
+        # 返回异常信息
         return {"error": f"{e}"}
 
 
@@ -241,7 +371,7 @@ def result_insert(task_name, runtimes, start_time, node_list):
             }
             perf_run(data)
         app_logger.debug(f"sleep {duration}")
-        time.sleep(duration + 60)
+        time.sleep(duration * 2 + 60)
         for node in node_list:
             result_tmp = analyse_all(node, start_time, duration, task_name, runtimes)
             result_data_tmp = analyse_all_data(node, start_time, duration, task_name, runtimes)
@@ -272,8 +402,9 @@ def result_analyse(data):
         app_logger.info(f"result_analyse")
         task_name = data.get("task_name")
         duration = task_get_duration(task_name)
-        time.sleep(duration * 2)
+        time.sleep(duration * 2 + 120)
         perf_save_data(data)
+        time.sleep(10)
         perf_analyse_svg(data)
         task_update_status(task_name=data.get("task_name"), status=f"completed")
         return {"success": "success"}
@@ -359,42 +490,60 @@ def process_analyse_command(task_name, runtimes, duration, node, command):
 
 def exec_task(task_name):
     """
-    执行任务
-    :param task_name:
-    :return:
+    执行指定的任务。
+    
+    根据任务名称，从数据库中检索任务信息，并根据任务类型执行相应的操作。
+    如果任务不存在、任务名格式不正确或任务正在运行，则返回错误信息。
+    否则，根据任务类型启动相应的处理线程，并更新任务状态。
+    
+    参数:
+    - task_name: 任务名称，用于识别和检索任务。
+    
+    返回:
+    - 字典对象，包含任务执行的结果信息，成功时为{"success": "success"}，失败时包含错误信息。
     """
+    
     try:
+        # 记录任务开始执行的日志信息
         app_logger.info(f"执行任务{task_name}")
+        
+        # 从数据库中获取所有任务名称，检查指定任务是否存在
         all_name = task_select_all_name_db()
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
-        if str_num(task_name):
-            pass
-        else:
+        
+        # 检查任务名称是否符合规定格式
+        if not str_num(task_name):
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
-
+        
+        # 获取任务当前状态
         status = task_get_status(task_name)
         if status.get('error'):
             return status
         if status.get("success") == 'running':
             return {"error": "任务运行中"}
-
+        
+        # 获取任务节点信息，并处理成列表形式
         node_all_tmp = task_get_node(task_name)
         node_all = node_all_tmp.replace(' ', '')
         node_list = node_all.split(",")
-        # 更新运行时间和运行次数
+        
+        # 更新任务的开始时间和运行次数
         task_update_start_time(task_name)
         start_time = task_get_start_time(task_name)
-        # # print(start_time)
-        # # print(type(start_time))
         task_update_runtimes(task_name)
         runtimes = task_get_runtimes(task_name)
-
+        
+        # 获取任务类型
         task_type = task_get_type(task_name)
         print(task_type)
 
+        # 获取任务持续时间
         duration = task_get_duration(task_name)
+        
+        # 根据任务类型执行相应的操作
         if task_type == "function":
+            # 对于函数类型任务，启动多个线程分别处理每个节点
             task_history_insert_db(task_name)
             task_update_status(task_name=task_name, status=f"running")
             for node in node_list:
@@ -418,40 +567,36 @@ def exec_task(task_name):
                 thread.start()
             return {"success": "success"}
         elif task_type == "system":
-
+            # 对于系统类型任务，启动一个线程处理所有节点
             task_history_insert_db(task_name)
             task_update_status(task_name=task_name, status=f"running")
             thread = threading.Thread(target=result_insert, args=(task_name, runtimes, start_time, node_list))
             thread.start()
             return {"success": "success"}
         elif task_type == "process":
+            # 对于进程类型任务，根据PID或命令行启动处理线程
             pid = task_get_pid(task_name)
             command = task_get_command(task_name)
             if pid:
-
                 task_history_insert_db(task_name)
                 task_update_status(task_name=task_name, status=f"running")
                 thread = threading.Thread(target=process_analyse_pid,
                                           args=(task_name, runtimes, duration, node_list, pid))
                 thread.start()
             elif command:
-                # task_history_insert_db(task_name)
-                # task_update_status(task_name=task_name, status=f"running")
-                # thread = threading.Thread(target=process_analyse_command,
-                #                           args=(task_name, runtimes, duration, node_list, command))
-                # thread.start()
                 return {"error": "暂不支持"}
             else:
                 return {"error": "没有pid"}
             return {"success": "success"}
         else:
-
+            # 对于未知类型任务，处理方式与系统类型任务相同
             task_history_insert_db(task_name)
             task_update_status(task_name=task_name, status=f"running")
             thread = threading.Thread(target=result_insert, args=(task_name, runtimes, start_time, node_list))
             thread.start()
             return {"success": "success"}
     except Exception as e:
+        # 记录任务执行过程中出现的异常
         app_logger.error(e)
         task_history_insert_db(task_name)
         task_update_status(task_name=task_name, status=f"error:{e}")

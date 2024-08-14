@@ -517,6 +517,14 @@ def task_delete_db(task_name):
 
         cursor.execute(sql4, (f"{task_name}",))
 
+
+        sql5 = f""" DELETE FROM `perf` 
+                where `task_name` = (%s)
+                """
+
+        cursor.execute(sql5, (f"{task_name}",))
+
+
         conn.commit()
         cursor.close()
         conn.close()
@@ -1186,7 +1194,8 @@ def data_select_db_format(task_name, runtimes, node):
     :return:
     """
 
-    try:
+    # try:
+    if True:
         app_logger.debug(f"查询{task_name}任务结果信息")
         db_config = read_db_config()
         ip = db_config['ip']
@@ -1215,8 +1224,13 @@ def data_select_db_format(task_name, runtimes, node):
                 if one_info['分类'] not in class_cpu:
                     class_cpu.append(one_info['分类'])
                     info_farmat[f"{one_info['分类']}"] = []
+                    category = one_info["分类"]
+                    del one_info["分类"]
+                    info_farmat[f"{category}"].append(one_info)
                 else:
-                    info_farmat[f"{one_info['分类']}"].append(one_info)
+                    category = one_info["分类"]
+                    del one_info["分类"]
+                    info_farmat[f"{category}"].append(one_info)
             result_info[f"{i}"] = info_farmat
         # print(result_info)
         return_result = {
@@ -1227,16 +1241,16 @@ def data_select_db_format(task_name, runtimes, node):
             # 'result': json.loads(result.replace("'", "\"")),
         }
         return return_result
-    except Exception as e:
-        app_logger.error(f"An error occurred: {str(e)}")
-        return_result = {
-            'task_name': task_name,
-            'runtimes': runtimes,
-            'node': node,
-            'result': {}
-            # 'result': json.loads(result.replace("'", "\"")),
-        }
-        return return_result
+    # except Exception as e:
+    #     app_logger.error(f"An error occurred: {str(e)}")
+    #     return_result = {
+    #         'task_name': task_name,
+    #         'runtimes': runtimes,
+    #         'node': node,
+    #         'result': {}
+    #         # 'result': json.loads(result.replace("'", "\"")),
+    #     }
+    #     return return_result
 
 
 def source_data_select_db(task_name, runtimes, node):
@@ -1372,14 +1386,25 @@ def perf_insert_db(data):
     try:
         perf_save_data(data)
         url = f"http://{data.get('node')}:8000/analyse/top10/{data.get('task_name')}/{data.get('runtimes')}"
-        response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+        response = requests.get(url, timeout=120, headers={'Content-Type': 'application/json'})
         result = response.json()
+        result_tmp = []
+        for i in result:
+            one_tmp = {
+                "CPU使用百分比": i.get("%CPU"),
+                "执行命令": i.get("Command"),
+                "函数名": i.get("函数名"),
+                "分类": i.get("分类"),
+                "模块": i.get("模块"),
+            }
+            result_tmp.append(one_tmp)
         cursor = conn.cursor()
 
         sql = f"""INSERT INTO `perf` (`task_name`,`runtimes`, `node`, `result`)
                 VALUES ( (%s), (%s), (%s),  (%s))"""
+
         cursor.execute(sql, (
-            data.get("task_name"), f"{data.get('runtimes')}", data.get("node"), f"{result}"))
+            data.get("task_name"), f"{data.get('runtimes')}", data.get("node"), f"{result_tmp}"))
         conn.commit()
         cursor.close()
     except Exception as e:
