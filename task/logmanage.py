@@ -1,6 +1,7 @@
 import logging
 import configparser
 import os
+from logging.handlers import TimedRotatingFileHandler
 
 
 def setup_logger(name, log_file):
@@ -26,7 +27,7 @@ def setup_logger(name, log_file):
     # 设置日志格式
     formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(funcName)s - %(message)s')
     # 创建文件处理器
-    handler = logging.FileHandler(log_file, encoding='utf-8')
+    handler = TimedRotatingFileHandler(log_file, encoding='utf-8',when='midnight',interval=1,backupCount=30)
     # 将格式器设置到处理器上
     handler.setFormatter(formatter)
     # 创建日志记录器
