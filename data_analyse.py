@@ -463,6 +463,31 @@ def url_analyse_node_data():
         return {'error': f"参数错误:{e}"}, 400
 
 
+@app.route("/node/status/<ip>", methods=['get'])
+@siwa.doc(tags=["analyse"], group="analyse")
+def node_status(ip):
+    """
+    检查指定IP的节点是否在运行任务。
+
+    参数:
+    - ip: 要检查的节点的IP地址。
+
+    返回:
+    - 如果IP地址无效，返回包含错误信息的字典和HTTP状态码400。
+    - {'status': 'stop'}。
+    """
+    # 检查IP地址的有效性
+    if ip_address(ip):
+        pass
+    else:
+        # 如果IP地址无效，返回错误信息和HTTP状态码
+        return {"error": "非法IP地址"}, 400
+    # 执行停止节点操作并获取结果
+    return_result = get_node_running(ip)
+    return return_result
+
+
+
 if __name__ == '__main__':
     app_config = read_app_config()
     host = app_config.get("host")

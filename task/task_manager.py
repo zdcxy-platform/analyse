@@ -719,3 +719,48 @@ def perf_select(task_name, runtimes, node):
     except Exception as e:
         app_logger.error(e)
         return {"error": f"{e}"}
+
+
+def get_node_running(node_name):
+    """
+
+    :param task_name:
+    :param runtimes:
+    :param node:
+    :return:
+    """
+    try:
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+        cursor = conn.cursor()
+        sql = f"SELECT `node` from `tasks` WHERE status = 'running'"
+        cursor.execute(sql)
+        all_node_list = []
+        all_node_str = cursor.fetchall()
+        if all_node_str:
+            for node_str_1 in all_node_str:
+                for node_str in node_str_1:
+                    print(node_str)
+                    node_list_tmp = node_str.replace(' ', '')
+                    node_list = node_list_tmp.split(',')
+                    for i in node_list:
+                        all_node_list.append(i)
+        print(all_node_list)
+        if node_name in all_node_list:
+            return {"status": "running"}
+        else:
+            return {"status": "stop"}
+        # 关闭游标和数据库连接
+        cursor.close()
+        conn.close()
+    except Exception as e:
+        # 异常处理，如果连接已打开，则关闭连接
+        if 'conn' in locals():
+            conn.close()
+        return {"status": f"error: {e}"}
