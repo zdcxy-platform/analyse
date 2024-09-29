@@ -739,28 +739,25 @@ def get_node_running(node_name):
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
         cursor = conn.cursor()
-        sql = f"SELECT `node` from `tasks` WHERE status = 'running'"
+        sql = f"SELECT `task_name`,`node` from `tasks` WHERE status = 'running'"
         cursor.execute(sql)
         all_node_list = []
         all_node_str = cursor.fetchall()
         if all_node_str:
             for node_str_1 in all_node_str:
-                for node_str in node_str_1:
-                    print(node_str)
-                    node_list_tmp = node_str.replace(' ', '')
-                    node_list = node_list_tmp.split(',')
-                    for i in node_list:
-                        all_node_list.append(i)
-        print(all_node_list)
-        if node_name in all_node_list:
-            return {"status": "running"}
-        else:
-            return {"status": "stop"}
-        # 关闭游标和数据库连接
+                task_name = node_str_1[0]
+                node_str = node_str_1[1]
+                node_list_tmp = node_str.replace(' ', '')
+                node_list = node_list_tmp.split(',')
+                for i in node_list:
+                    if i == node_name:
+                        return {"success": f"数据分析任务[{task_name}]在节点{node_name}上运行"}
+                    all_node_list.append(i)
+        return {"error": "error"}
         cursor.close()
         conn.close()
     except Exception as e:
         # 异常处理，如果连接已打开，则关闭连接
         if 'conn' in locals():
             conn.close()
-        return {"status": f"error: {e}"}
+        return {"error": f"error: {e}"}
