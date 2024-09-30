@@ -753,7 +753,7 @@ def get_node_running(node_name):
                     if i == node_name:
                         return {"success": f"数据分析任务[{task_name}]在节点{node_name}上运行"}
                     all_node_list.append(i)
-        return {"error": "error"}
+        return {"error": "无任务运行"}
         cursor.close()
         conn.close()
     except Exception as e:
