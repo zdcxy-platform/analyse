@@ -435,7 +435,31 @@ def url_analyse_node():
         duration = data.get("duration")
         if (node is None) | (start_time is None) | (duration is None):
             return {'error': "参数错误"}, 400
-        return analyse_all(node,start_time,int(duration),"--","0")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+
+        cursor = conn.cursor()
+        sql = f"""SELECT data FROM result_cache WHERE node = %s AND start_time = %s and duration = %s and type = 'result'"""
+        cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}"))
+        sql_data = cursor.fetchone()
+        if sql_data:
+            return eval(sql_data[0])
+        else:
+            sql_data = analyse_all(node,start_time,int(duration),"--","0")
+            sql = """INSERT INTO `result_cache` (`node`,`start_time`, `duration`, `data`, `type`)
+                                VALUES ( (%s), (%s), (%s), (%s), 'result')"""
+            print(sql)
+            cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}",f"{sql_data}"))
+            conn.commit()
+
+            return sql_data
+        cursor.close()
     except Exception as e:
         return {'error': f"参数错误:{e}"}, 400
 
@@ -458,7 +482,31 @@ def url_analyse_node_data():
         duration = data.get("duration")
         if (node is None) | (start_time is None) | (duration is None):
             return {'error': "参数错误"}, 400
-        return analyse_all_data(node,start_time,int(duration),"--","0")
+        # return analyse_all_data(node,start_time,int(duration),"--","0")
+
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+
+        cursor = conn.cursor()
+        sql = f"""SELECT data FROM result_cache WHERE node = %s AND start_time = %s and duration = %s and type = 'result_all'"""
+        cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}"))
+        sql_data = cursor.fetchone()
+        if sql_data:
+            return eval(sql_data[0])
+        else:
+            sql_data = analyse_all_data(node,start_time,int(duration),"--","0")
+            sql = """INSERT INTO `result_cache` (`node`,`start_time`, `duration`, `data`, `type`)
+                                       VALUES ( (%s), (%s), (%s), (%s), 'result_all')"""
+            cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}", f"{sql_data}"))
+            conn.commit()
+            return data
+        cursor.close()
     except Exception as e:
         return {'error': f"参数错误:{e}"}, 400
 
