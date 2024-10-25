@@ -187,7 +187,7 @@ def task_select_db(task_name):
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
         cursor = conn.cursor()
-        sql = f"SELECT `task_name`,`task_type`, `duration`,`node` from `tasks` WHERE task_name = (%s)"
+        sql = f"SELECT `task_name`,`task_type`, `duration`,`node`, `pid` from `tasks` WHERE task_name = (%s)"
         cursor.execute(sql, (task_name,))
         results = cursor.fetchone()
         app_logger.debug(results)
@@ -198,6 +198,7 @@ def task_select_db(task_name):
             'task_type': results[1],
             'duration': results[2],
             'node': results[3],
+            'pid': results[4]
         }
         return return_result
     except Exception as e:
