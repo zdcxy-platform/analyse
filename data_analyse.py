@@ -32,6 +32,7 @@ class Task(BaseModel):
     task_type = "system"
     creator = "admin"
     node = "192.168.1.1, 192.168.1.2"
+    pid = ['1', '2']
 
 
 @app.route("/task/create", methods=['POST'])
@@ -86,6 +87,7 @@ class TaskEdit(BaseModel):
     task_name = "test"
     task_description = "test describe"
     node = "192.168.1.1, 192.168.1.2"
+    pid = ['1', '2']
 
 
 @app.route("/task/edit", methods=['POST'])
@@ -295,7 +297,7 @@ def url_data_get(name, number, ip):
     参数:
     - name: 任务名称。
     - number: 执行次数。
-    - ip: IP地址。
+    - ip: IP地址或进程分析的进程PID。
     
     返回:
     - 如果任务类型为"function"，返回SVG图像文件。
@@ -325,8 +327,8 @@ def url_data_get(name, number, ip):
         else:
             return_result['result'] = f"{return_result1['result']}"
             return return_result
-    else:
-        # 对于非系统任务，查询并返回结果数据
+    elif task_type == "process":
+        # 对于系统任务，查询并返回结果数据
         return_result1 = result_data_select(name, number, ip)
         return_result = return_result1
         # 处理返回结果，如果是字典且包含错误信息，返回错误信息和状态码400
@@ -339,6 +341,8 @@ def url_data_get(name, number, ip):
         else:
             return_result['result'] = f"{return_result1['result']}"
             return return_result
+    else:
+        return {"error": "任务类型错误"}
 
 
 @app.route("/format/<name>/<number>/<ip>", methods=['GET'])

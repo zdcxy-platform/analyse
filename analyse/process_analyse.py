@@ -1,75 +1,255 @@
-from analyse.read_db import read_process_analyse_db, read_process_optimization_measure_db
+from analyse.read_db import read_process_analyse_db
+from task.logmanage import setup_logger
+
+app_logger = setup_logger("进程分析", "./logs/app.log")
 
 
+def compare_value(metrics_process, key, value):
+    """
 
+    :param metrics_process:
+    :param key:
+    :param value:
+    :return:
+    """
+    try:
+        if metrics_process[key]['对比规则'] == "大于等于":
+            if float(value) >= float(metrics_process[key]['对比值']):
+                return {
+                    '指标': metrics_process[key]['指标'],
+                    '指标描述': metrics_process[key]['指标描述'],
+                    '优化建议': metrics_process[key]['优化建议'],
+                    '采集值': float(value)
+                }
 
-
-
+            elif metrics_process[key]['指标'] == "大于":
+                if float(value) > float(metrics_process[key]['对比值']):
+                    return {
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': float(value)
+                    }
+            elif metrics_process[key]['指标'] == "小于等于":
+                if float(value) <= float(metrics_process[key]['对比值']):
+                    return {
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': float(value)
+                    }
+            elif metrics_process[key]['指标'] == "小于":
+                if float(value) < float(metrics_process[key]['对比值']):
+                    return {
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': float(value)
+                    }
+            elif metrics_process[key]['指标'] == "等于":
+                if float(value) == float(metrics_process[key]['对比值']):
+                    return {
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': float(value)
+                    }
+            else:
+                if float(value) >= float(metrics_process[key]['对比值']):
+                    return {
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': float(value)
+                    }
+            return {}
+    except Exception as e:
+        app_logger.error(f"{e}")
+        return {}
 
 
 def analyse_process(data):
-    """
-
-    """
-    return_result = {}
-    print(data)
-
-
-    cpu_info = {}
-    return_result["CPU"] = cpu_info
-
-    # CPU信息格式化
-    process_cs = data.get("process_cs")
-    if process_cs is None:
-        cpu_info['cswch/s'] = '未采集'
-        cpu_info['Nvcswch/s'] = '未采集'
-    else:
-        process_cs_1 = process_cs[0]
-        if process_cs_1 is None:
-            cpu_info['cswch/s'] = '未采集'
-            cpu_info['nvcswch/s'] = '未采集'
-        else:
-            cpu_info['cswch/s'] = process_cs_1['cswch/s']
-            cpu_info['nvcswch/s'] = process_cs_1['nvcswch/s']
-
-    process_cpu = data.get("process_cpu")
-    if process_cpu is None:
-        cpu_info['%user'] = '未采集'
-        cpu_info['%system'] = '未采集'
-        cpu_info['%wait'] = '未采集'
-    else:
-        process_cpu_1 = process_cpu[0]
-        if process_cpu_1 is None:
-            cpu_info['%user'] = '未采集'
-            cpu_info['%system'] = '未采集'
-            cpu_info['%wait'] = '未采集'
-
-        else:
-            cpu_info['%user'] = process_cpu_1['%user']
-            cpu_info['%system'] = process_cpu_1['%system']
-            cpu_info['%wait'] = process_cpu_1['%wait']
-
-        mem_info = {}
-        return_result["内存"] = mem_info
-        process_mem = data.get("process_cpu")
-        if process_mem is None:
-            cpu_info['%user'] = '未采集'
-            cpu_info['%system'] = '未采集'
-            cpu_info['%wait'] = '未采集'
-        else:
-            process_mem_1 = process_mem[0]
-            if process_mem_1 is None:
-                cpu_info['%user'] = '未采集'
-                cpu_info['%system'] = '未采集'
-                cpu_info['%wait'] = '未采集'
-
-            else:
-                cpu_info['%user'] = process_mem_1['%user']
-                cpu_info['%system'] = process_mem_1['%system']
-                cpu_info['%wait'] = process_mem_1['%wait']
-
-    print(cpu_info)
-    return
+    return_result = {
+    }
+    if not data:
+        return return_result
     metrics_process = read_process_analyse_db()
-    print(metrics_process)
-    pass
+    if not metrics_process:
+        return return_result
+
+    for key in metrics_process:
+        if key in ['%wait', '%system', '%user', 'cswch/s', 'nvcswch/s', '%MEM', 'majflt/s', 'minflt/s', 'KB_wr/s',
+                   'KB_rd/s']:
+            key_value = data[metrics_process[key]['分类']]
+            if key_value:
+                one_result = compare_value(metrics_process, key, data[metrics_process[key]['分类']][0][key])
+                if one_result:
+                    if return_result.get(metrics_process[key]['分类']):
+                        return_result[metrics_process[key]['分类']].append(one_result)
+                    else:
+                        return_result[metrics_process[key]['分类']] = []
+                        return_result[metrics_process[key]['分类']].append(one_result)
+        if key in ['%time', 'seconds/s', 'usecs/call', 'call']:
+            key_value = data[metrics_process[key]['分类']]
+            if key_value:
+                if return_result.get(metrics_process[key]['分类']):
+                    return_result[metrics_process[key]['分类']].append({
+                    '指标': metrics_process[key]['指标'],
+                    '指标描述': metrics_process[key]['指标描述'],
+                    '优化建议': metrics_process[key]['优化建议'],
+                    '采集值': data[metrics_process[key]['分类']]
+                })
+                else:
+                    return_result[metrics_process[key]['分类']] = []
+                    return_result[metrics_process[key]['分类']].append({
+                    '指标': metrics_process[key]['指标'],
+                    '指标描述': metrics_process[key]['指标描述'],
+                    '优化建议': metrics_process[key]['优化建议'],
+                    '采集值': data[metrics_process[key]['分类']]
+                })
+
+        if key in ['读操作次数', '写操作次数', '读IOPS', '写IOPS', '读吞吐率', '写吞吐率']:
+            key_value = data[metrics_process[key]['分类']]
+            if key_value:
+                if return_result.get(metrics_process[key]['分类']):
+                    return_result[metrics_process[key]['分类']].append({
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': data[metrics_process[key]['分类']][key]
+                    })
+                else:
+                    return_result[metrics_process[key]['分类']] = []
+                    return_result[metrics_process[key]['分类']].append({
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': data[metrics_process[key]['分类']][key]
+                    })
+        if key in ['Reads_Queued', 'Read_Dispatches', 'Read_Merges', 'Writes_Queued', 'Write_Dispatches', 'Write_Merges', 'BLKavg']:
+            key_value = data[metrics_process[key]['分类']]
+            if key_value:
+                i_value = []
+                for i in key_value:
+                    i_value.append({i['DEV']: i[key]})
+
+                if return_result.get(metrics_process[key]['分类']):
+                    return_result[metrics_process[key]['分类']].append({
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': i_value
+                    })
+                else:
+                    return_result[metrics_process[key]['分类']] = []
+                    return_result[metrics_process[key]['分类']].append({
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': i_value
+                    })
+    return return_result
+
+
+def compare_value_all(metrics_process, key, value):
+    """
+
+    :param metrics_process:
+    :param key:
+    :param value:
+    :return:
+    """
+    try:
+        return {
+            '指标': metrics_process[key]['指标'],
+            '指标描述': metrics_process[key]['指标描述'],
+            '优化建议': metrics_process[key]['优化建议'],
+            '采集值': float(value)
+        }
+    except Exception as e:
+        app_logger.error(f"{e}")
+        return {}
+
+
+def analyse_process_all(data):
+    return_result = {
+    }
+    if not data:
+        return return_result
+    metrics_process = read_process_analyse_db()
+    if not metrics_process:
+        return return_result
+
+    for key in metrics_process:
+        if key in ['%wait', '%system', '%user', 'cswch/s', 'nvcswch/s', '%MEM', 'majflt/s', 'minflt/s', 'KB_wr/s',
+                   'KB_rd/s']:
+            key_value = data[metrics_process[key]['分类']]
+            if key_value:
+                one_result = compare_value_all(metrics_process, key, data[metrics_process[key]['分类']][0][key])
+                if one_result:
+                    if return_result.get(metrics_process[key]['分类']):
+                        return_result[metrics_process[key]['分类']].append(one_result)
+                    else:
+                        return_result[metrics_process[key]['分类']] = []
+                        return_result[metrics_process[key]['分类']].append(one_result)
+        if key in ['%time', 'seconds/s', 'usecs/call', 'call']:
+            key_value = data[metrics_process[key]['分类']]
+            if key_value:
+                if return_result.get(metrics_process[key]['分类']):
+                    return_result[metrics_process[key]['分类']].append({
+                    '指标': metrics_process[key]['指标'],
+                    '指标描述': metrics_process[key]['指标描述'],
+                    '优化建议': metrics_process[key]['优化建议'],
+                    '采集值': data[metrics_process[key]['分类']]
+                })
+                else:
+                    return_result[metrics_process[key]['分类']] = []
+                    return_result[metrics_process[key]['分类']].append({
+                    '指标': metrics_process[key]['指标'],
+                    '指标描述': metrics_process[key]['指标描述'],
+                    '优化建议': metrics_process[key]['优化建议'],
+                    '采集值': data[metrics_process[key]['分类']]
+                })
+
+        if key in ['读操作次数', '写操作次数', '读IOPS', '写IOPS', '读吞吐率', '写吞吐率']:
+            key_value = data[metrics_process[key]['分类']]
+            if key_value:
+                if return_result.get(metrics_process[key]['分类']):
+                    return_result[metrics_process[key]['分类']].append({
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': data[metrics_process[key]['分类']][key]
+                    })
+                else:
+                    return_result[metrics_process[key]['分类']] = []
+                    return_result[metrics_process[key]['分类']].append({
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': data[metrics_process[key]['分类']][key]
+                    })
+        if key in ['Reads_Queued', 'Read_Dispatches', 'Read_Merges', 'Writes_Queued', 'Write_Dispatches', 'Write_Merges', 'BLKavg']:
+            key_value = data[metrics_process[key]['分类']]
+            if key_value:
+                i_value = []
+                for i in key_value:
+                    i_value.append({i['DEV']: i[key]})
+
+                if return_result.get(metrics_process[key]['分类']):
+                    return_result[metrics_process[key]['分类']].append({
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': i_value
+                    })
+                else:
+                    return_result[metrics_process[key]['分类']] = []
+                    return_result[metrics_process[key]['分类']].append({
+                        '指标': metrics_process[key]['指标'],
+                        '指标描述': metrics_process[key]['指标描述'],
+                        '优化建议': metrics_process[key]['优化建议'],
+                        '采集值': i_value
+                    })
+    return return_result
+

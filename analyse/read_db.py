@@ -90,48 +90,48 @@ def read_process_analyse_db():
         - 如果查询成功，返回一个字典，其中键是指标名称，值是包含指标详细信息的字典。
         - 如果发生异常，返回一个包含错误信息的字典。
     """
-    
+
     try:
         # 调用日志记录器记录函数开始执行
         app_logger.debug(f"read_process_analyse_db")
-        
+
         # 读取数据库配置信息
         db_config = read_db_config()
-        
+
         # 从配置中提取数据库连接参数
         mysql_ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
-        
+
         # 使用PyMySQL库连接到MySQL数据库
         conn = pymysql.connect(host=mysql_ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
         cursor = conn.cursor()
-        
+
         # 构造SQL查询语句，用于从metrics_process表中获取所有指标信息
         sql = f"""SELECT `module`, `category`, `metric_name`, `metric_description`,`comparison_value`, `matching_rule`,
                     `optimization_suggestion`, `optimization_measure`
                     from `metrics_process`
                                 """
-        
+
         # 执行SQL查询
         cursor.execute(sql)
-        
+
         # 获取所有查询结果
         results = cursor.fetchall()
-        
+
         # 调用日志记录器记录查询结果
         app_logger.debug(results)
-        
+
         # 关闭游标和数据库连接
         cursor.close()
         conn.close()
-        
+
         # 初始化一个字典，用于存储处理后的指标数据
         results_data = {}
-        
+
         # 遍历所有查询结果，将每个结果组织成字典格式，并添加到results_data中
         for result in results:
             results_data[f'{result[2]}'] = {
@@ -152,14 +152,12 @@ def read_process_analyse_db():
         # 如果在执行过程中遇到异常，关闭数据库连接
         if 'conn' in locals():
             conn.close()
-        
+
         # 记录错误信息到日志
         app_logger.error(f"read_analyse_db: {str(e)}")
-        
+
         # 返回一个表示错误的字典
         return {"error": f"{e}"}
-
-
 
 
 def read_optimization_measure_db(metric_name):
@@ -215,8 +213,6 @@ def read_optimization_measure_db(metric_name):
         return {}
 
 
-
-
 def read_process_optimization_measure_db(metric_name):
     """
     从数据库中读取特定指标的优化措施和建议。
@@ -267,6 +263,7 @@ def read_process_optimization_measure_db(metric_name):
             conn.close()
         app_logger.error(f"read_optimization_measure_db: {str(e)}")
         return {"error": f"{e}"}
+
 
 def node_data_insert_db(node, type, start_time, data, duration, task_name, runtimes):
     """
@@ -330,7 +327,8 @@ def node_data_insert_db(node, type, start_time, data, duration, task_name, runti
         sql = f"""INSERT INTO `node_data` (`node`, `type`, `start_time`, `data`, `duration`, `task_name`, `runtimes`)
                 VALUES ( (%s), (%s), (%s),(%s), (%s), (%s),(%s))"""
         # 执行插入操作
-        cursor.execute(sql, (f"{node}", f"{type}", f"{start_time}", f"{data}", f"{duration}", f"{task_name}", f"{runtimes}"))
+        cursor.execute(sql,
+                       (f"{node}", f"{type}", f"{start_time}", f"{data}", f"{duration}", f"{task_name}", f"{runtimes}"))
         # 提交事务
         conn.commit()
         # 关闭游标
@@ -348,5 +346,3 @@ def node_data_insert_db(node, type, start_time, data, duration, task_name, runti
     conn.close()
     # 返回成功信息
     return {"success": "success"}
-
-
