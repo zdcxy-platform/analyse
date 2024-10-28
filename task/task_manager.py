@@ -523,8 +523,8 @@ def exec_task(task_name):
         if status.get('error'):
             return status
         if status.get("success") == 'running':
-            # return {"error": "任务运行中"}
-            pass
+            return {"error": "任务运行中"}
+            # pass
 
         # 获取任务节点信息，并处理成列表形式
         node_all_tmp = task_get_node(task_name)

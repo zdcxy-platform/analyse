@@ -198,7 +198,7 @@ def task_select_db(task_name):
             'task_type': results[1],
             'duration': results[2],
             'node': results[3],
-            'pid': results[4]
+            'pid': ast.literal_eval(results[4])
         }
         return return_result
     except Exception as e:
@@ -260,7 +260,7 @@ def task_history_select_db(task_name):
 def task_history_select_runtimes_db(task_name, runtimes):
     """
     查询任务信息
-    :param runtimes: 
+    :param runtimes:
     :param task_name: 任务名
     :return: 成功返回任务信息，失败返回错误信息{'error': 'error'}
     """
@@ -1147,35 +1147,60 @@ def result_select_db(task_name, runtimes, node):
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
         cursor = conn.cursor()
-        sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
-        try:
+        task_type = task_get_type(task_name)
+        if task_type == "process":
+            sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s)"
             cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
-        except Exception as e:
-            pass
-        results = cursor.fetchone()
+            results = cursor.fetchone()
 
-        app_logger.debug(results)
-        cursor.close()
-        conn.close()
-        if results:
-            result = results[0]
-            return_result = {
-                'task_name': task_name,
-                'runtimes': runtimes,
-                'node': node,
-                'result': ast.literal_eval(result)
-                # 'result': json.loads(result.replace("'", "\"")),
-            }
+            app_logger.debug(results)
+            cursor.close()
+            conn.close()
+            if results:
+                result = results[0]
+                return_result = {
+                    'task_name': task_name,
+                    'runtimes': runtimes,
+                    'pid': node,
+                    'result': ast.literal_eval(result)
+                    # 'result': json.loads(result.replace("'", "\"")),
+                }
+            else:
+                return_result = {
+                    'task_name': task_name,
+                    'runtimes': runtimes,
+                    'pid': node,
+                    'result': {}
+                    # 'result': json.loads(result.replace("'", "\"")),
+                }
+            return return_result
         else:
+            sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
+            cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
 
-            return_result = {
-                'task_name': task_name,
-                'runtimes': runtimes,
-                'node': node,
-                'result': {}
-                # 'result': json.loads(result.replace("'", "\"")),
-            }
-        return return_result
+            results = cursor.fetchone()
+
+            app_logger.debug(results)
+            cursor.close()
+            conn.close()
+            if results:
+                result = results[0]
+                return_result = {
+                    'task_name': task_name,
+                    'runtimes': runtimes,
+                    'node': node,
+                    'result': ast.literal_eval(result)
+                    # 'result': json.loads(result.replace("'", "\"")),
+                }
+            else:
+                return_result = {
+                    'task_name': task_name,
+                    'runtimes': runtimes,
+                    'node': node,
+                    'result': {}
+                    # 'result': json.loads(result.replace("'", "\"")),
+                }
+            return return_result
     except Exception as e:
         app_logger.error(f"An error occurred: {str(e)}")
         return_result = {
@@ -1210,7 +1235,7 @@ def data_select_db(task_name, runtimes, node):
         cursor = conn.cursor()
         task_type = task_get_type(task_name)
         if task_type == "process":
-            sql = f"SELECT `result_data` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s)"
+            sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s)"
             cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
             results = cursor.fetchone()
 
@@ -1236,7 +1261,7 @@ def data_select_db(task_name, runtimes, node):
                 }
             return return_result
         else:
-            sql = f"SELECT `result_data` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
+            sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
             cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
 
             results = cursor.fetchone()

@@ -33,6 +33,8 @@ class Task(BaseModel):
     creator = "admin"
     node = "192.168.1.1, 192.168.1.2"
     pid = ['1', '2']
+    duration=30
+
 
 
 @app.route("/task/create", methods=['POST'])
