@@ -273,6 +273,17 @@ def url_result_get(name, number, ip):
         else:
             return_result['result'] = f"{return_result1['result']}"
             return return_result
+    elif task_type == "process":
+        # 对于系统任务，查询并返回结果数据
+        return_result1 = result_select(name, number, ip)
+        return_result = return_result1
+        # 处理返回结果，如果是字典且包含错误信息，返回错误信息和状态码400
+        if isinstance(return_result, dict):
+            if return_result.get("error"):
+                return return_result, 400
+            else:
+                return_result['result'] = f"{return_result1['result']}"
+                return return_result
     else:
         # 获取非系统任务的结果
         return_result1 = result_select(name, number, ip)

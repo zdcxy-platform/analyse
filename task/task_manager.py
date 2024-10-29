@@ -6,7 +6,7 @@ from analyse.read_db import node_data_insert_db
 from task.input import *
 from task.logmanage import *
 from task.task_manager_db import *
-from analyse.process_analyse import analyse_process,analyse_process_all
+from analyse.process_analyse import analyse_process, analyse_process_all
 
 app_logger = setup_logger("task_manager", "./logs/app.log")
 
@@ -422,8 +422,31 @@ def process_analyse_pid_run(task_name, runtimes, duration, node, pid):
         response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
         if response.status_code == 200:
             result = response.json()
+            if result.get('code') == 200:
+                return {"success": "success"}
+            else:
+                return {"error": f"{result.get('message')}"}
             app_logger.debug(result)
         return {"success": "success"}
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+def process_analyse_all(task_name, runtimes, duration, node, pid_list):
+    """
+    根据进程pid进行进程分析
+    """
+    try:
+        thread_all = []
+        for pid in pid_list:
+            thread = threading.Thread(target=process_analyse_pid,
+                                      args=(task_name, runtimes, duration, node, pid))
+            thread.start()
+            thread_all.append(thread)
+        for thread in thread_all:
+            thread.join()
+        task_update_status(task_name=task_name, status=f"completed")
     except Exception as e:
         app_logger.error(e)
         return {"error": f"{e}"}
@@ -435,23 +458,34 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
     """
     try:
         result_data_tmp = {}
-        thread = threading.Thread(target=process_analyse_pid_run, args=(task_name, runtimes, duration, node, pid))
-        thread.start()
-        time.sleep(30)
-        time.sleep(int(duration))
+        process_analyse_pid_run(task_name, runtimes, duration, node, pid)
+        while_number = 0
+        time.sleep(10)
         try:
-            url = f"http://{node}:8000/analyse/process/{task_name}/{runtimes}/{pid}"
-            # print(url)
-            app_logger.debug(url)
-            response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
-            if response.status_code == 200:
-                # print(response.json())
-                result = response.json()
-                app_logger.debug(result)
-                # print(json.loads(result))
-                result_data_tmp = result.get("data")
-            else:
-                result_data_tmp = {}
+            while True:
+                time.sleep(10)
+                while_number += 1
+                if while_number > 80:
+                    result_data_tmp = {}
+                    break
+                try:
+                    url = f"http://{node}:8000/analyse/process/{task_name}/{runtimes}/{pid}"
+                    # print(url)
+                    app_logger.debug(url)
+                    response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+                    if response.status_code == 200:
+                        # print(response.json())
+                        result = response.json()
+                        app_logger.debug(result)
+                        # print(json.loads(result))
+                        result_data_tmp = result.get("data")
+                        if result.get('code') == 200:
+                            if result.get('data'):
+                                break
+                    else:
+                        result_data_tmp = {}
+                except Exception as e:
+                    app_logger.error(e)
 
         except Exception as e:
             app_logger.error(e)
@@ -471,7 +505,7 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
         }
 
         result_insert_porcess_db(data)
-        task_update_status(task_name=task_name, status=f"completed")
+
         return data
     except Exception as e:
         app_logger.error(e)
@@ -532,12 +566,6 @@ def exec_task(task_name):
         node_list = node_all.split(",")
         app_logger.debug(node_list)
 
-        # 更新任务的开始时间和运行次数
-        task_update_start_time(task_name)
-        start_time = task_get_start_time(task_name)
-        task_update_runtimes(task_name)
-        runtimes = task_get_runtimes(task_name)
-
         # 获取任务类型
         task_type = task_get_type(task_name)
         print(task_type)
@@ -548,7 +576,27 @@ def exec_task(task_name):
         # 根据任务类型执行相应的操作
         if task_type == "function":
             # 对于函数类型任务，启动多个线程分别处理每个节点
+            # 更新任务的开始时间和运行次数
+            for node in node_list:
+                url = f"http://{node}:8000/analyse/check_function"
+                # print(url)
+                app_logger.debug(url)
+                response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+                if response.status_code == 200:
+                    response_json = response.json()
+                    if response_json.get('code') == 200:
+                        pass
+                    else:
+                        return {"error": response_json.get('message')}
+                else:
+                    return {"error": f"节点{node}返回：{response.status_code}"}
+            task_update_start_time(task_name)
+            start_time = task_get_start_time(task_name)
+            task_update_runtimes(task_name)
+            runtimes = task_get_runtimes(task_name)
+
             task_history_insert_db(task_name)
+
             task_update_status(task_name=task_name, status=f"running")
             for node in node_list:
                 data = {
@@ -572,6 +620,12 @@ def exec_task(task_name):
             return {"success": "success"}
         elif task_type == "system":
             # 对于系统类型任务，启动一个线程处理所有节点
+            # 更新任务的开始时间和运行次数
+            task_update_start_time(task_name)
+            start_time = task_get_start_time(task_name)
+            task_update_runtimes(task_name)
+            runtimes = task_get_runtimes(task_name)
+
             task_history_insert_db(task_name)
             task_update_status(task_name=task_name, status=f"running")
             thread = threading.Thread(target=result_insert, args=(task_name, runtimes, start_time, node_list))
@@ -583,25 +637,41 @@ def exec_task(task_name):
             app_logger.debug(pid)
             command = task_get_command(task_name)
             if pid:
+
+                for node in node_list:
+                    url = f"http://{node}:8000/analyse/check_process"
+                    # print(url)
+                    app_logger.debug(url)
+                    response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+                    if response.status_code == 200:
+                        response_json = response.json()
+                        if response_json.get('code') == 200:
+                            pass
+                        else:
+                            return {"error": response_json.get('message')}
+                    else:
+                        return {"error": f"节点{node}返回：{response.status_code}"}
+
+                # 更新任务的开始时间和运行次数
+                task_update_start_time(task_name)
+                start_time = task_get_start_time(task_name)
+                task_update_runtimes(task_name)
+                runtimes = task_get_runtimes(task_name)
                 task_history_insert_db(task_name)
                 task_update_status(task_name=task_name, status=f"running")
-                for one_pid in pid:
-                    for node in node_list:
-                        thread = threading.Thread(target=process_analyse_pid,
-                                                  args=(task_name, runtimes, duration, node, one_pid))
-                        thread.start()
+
+                for node in node_list:
+                    thread = threading.Thread(target=process_analyse_all,
+                                              args=(task_name, runtimes, duration, node, pid))
+                    thread.start()
             elif command:
                 return {"error": "暂不支持"}
             else:
                 return {"error": "没有pid"}
             return {"success": "success"}
         else:
-            # 对于未知类型任务，处理方式与系统类型任务相同
-            task_history_insert_db(task_name)
-            task_update_status(task_name=task_name, status=f"running")
-            thread = threading.Thread(target=result_insert, args=(task_name, runtimes, start_time, node_list))
-            thread.start()
-            return {"success": "success"}
+            # 对于未知类型任务
+            return {"error": "error 任务类型不支持"}
     except Exception as e:
         # 记录任务执行过程中出现的异常
         app_logger.error(e)

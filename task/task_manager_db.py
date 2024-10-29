@@ -1235,7 +1235,7 @@ def data_select_db(task_name, runtimes, node):
         cursor = conn.cursor()
         task_type = task_get_type(task_name)
         if task_type == "process":
-            sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s)"
+            sql = f"SELECT `result_data` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s)"
             cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
             results = cursor.fetchone()
 
@@ -1261,7 +1261,7 @@ def data_select_db(task_name, runtimes, node):
                 }
             return return_result
         else:
-            sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
+            sql = f"SELECT `result_data` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
             cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
 
             results = cursor.fetchone()
