@@ -73,7 +73,7 @@ def task_insert_db(data):
             duration = 300
         cursor = conn.cursor()
 
-        if data.get("task_type") == "process":
+        if data.get("task_type") == "process" or data.get("task_type") == "java":
             sql = f"""INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`,`command`,`pid`)
                                 VALUES ( (%s), (%s), (%s), 'prepare', NOW(), (%s), (%s), 0, (%s), (%s))"""
             cursor.execute(sql, (
@@ -187,7 +187,7 @@ def task_select_db(task_name):
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
         cursor = conn.cursor()
-        sql = f"SELECT `task_name`,`task_type`, `duration`,`node`, `pid` from `tasks` WHERE task_name = (%s)"
+        sql = f"SELECT `task_name`,`task_type`, `duration`,`node`, `pid`, `creator` from `tasks` WHERE task_name = (%s)"
         cursor.execute(sql, (task_name,))
         results = cursor.fetchone()
         app_logger.debug(results)
@@ -198,7 +198,8 @@ def task_select_db(task_name):
             'task_type': results[1],
             'duration': results[2],
             'node': results[3],
-            'pid': ast.literal_eval(results[4])
+            'pid': ast.literal_eval(results[4]),
+            'creator': results[5]
         }
         return return_result
     except Exception as e:
@@ -442,7 +443,7 @@ def task_update_db(data):
                                charset="utf8mb4")
 
         cursor = conn.cursor()
-        if data.get("task_type") == "process":
+        if data.get("task_type") == "process" or data.get("task_type") == "java":
             sql = """ UPDATE `tasks` 
                     set `task_type`= (%s), `duration`= (%s), `node`= (%s), `command` = (%s),`pid` = (%s)
                     WHERE `task_name` = (%s)
@@ -1148,7 +1149,7 @@ def result_select_db(task_name, runtimes, node):
                                charset="utf8mb4")
         cursor = conn.cursor()
         task_type = task_get_type(task_name)
-        if task_type == "process":
+        if task_type == "process" or task_type == "java":
             sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s)"
             cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
             results = cursor.fetchone()
@@ -1234,7 +1235,7 @@ def data_select_db(task_name, runtimes, node):
                                charset="utf8mb4")
         cursor = conn.cursor()
         task_type = task_get_type(task_name)
-        if task_type == "process":
+        if task_type == "process" or task_type == "java":
             sql = f"SELECT `result_data` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s)"
             cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
             results = cursor.fetchone()
@@ -1321,7 +1322,7 @@ def data_select_db_format(task_name, runtimes, node):
                                charset="utf8mb4")
         cursor = conn.cursor()
         task_type = task_get_type(task_name)
-        if task_type == "process":
+        if task_type == "process" or task_type == "java":
             sql = f"SELECT `result_data` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s)"
             cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
             results = cursor.fetchone()

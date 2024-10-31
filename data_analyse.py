@@ -273,7 +273,7 @@ def url_result_get(name, number, ip):
         else:
             return_result['result'] = f"{return_result1['result']}"
             return return_result
-    elif task_type == "process":
+    elif task_type == "process" or task_type == "java":
         # 对于系统任务，查询并返回结果数据
         return_result1 = result_select(name, number, ip)
         return_result = return_result1
@@ -340,7 +340,7 @@ def url_data_get(name, number, ip):
         else:
             return_result['result'] = f"{return_result1['result']}"
             return return_result
-    elif task_type == "process":
+    elif task_type == "process" or task_type == "java":
         # 对于系统任务，查询并返回结果数据
         return_result1 = result_data_select(name, number, ip)
         return_result = return_result1

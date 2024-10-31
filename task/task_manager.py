@@ -6,7 +6,7 @@ from analyse.read_db import node_data_insert_db
 from task.input import *
 from task.logmanage import *
 from task.task_manager_db import *
-from analyse.process_analyse import analyse_process, analyse_process_all
+from analyse.process_analyse import analyse_process, analyse_process_all, analyse_java, analyse_java_all
 
 app_logger = setup_logger("task_manager", "./logs/app.log")
 
@@ -512,6 +512,103 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
         return {"error": f"{e}"}
 
 
+def java_analyse_pid_run(task_name, runtimes, duration, node, pid):
+    try:
+
+        url = f"http://{node}:8000/analyse/java/{task_name}/{runtimes}/{pid}/{duration}"
+        response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+        if response.status_code == 200:
+            result = response.json()
+            if result.get('code') == 200:
+                return {"success": "success"}
+            else:
+                return {"error": f"{result.get('message')}"}
+            app_logger.debug(result)
+        return {"success": "success"}
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+def java_analyse_all(task_name, runtimes, duration, node, pid_list):
+    """
+    根据进程pid进行进程分析
+    """
+    try:
+        thread_all = []
+        for pid in pid_list:
+            thread = threading.Thread(target=java_analyse_pid,
+                                      args=(task_name, runtimes, duration, node, pid))
+            thread.start()
+            thread_all.append(thread)
+        for thread in thread_all:
+            thread.join()
+        task_update_status(task_name=task_name, status=f"completed")
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
+def java_analyse_pid(task_name, runtimes, duration, node, pid):
+    """
+    根据进程pid进行进程分析
+    """
+    try:
+        result_data_tmp = {}
+        java_analyse_pid_run(task_name, runtimes, duration, node, pid)
+        while_number = 0
+        time.sleep(10)
+        try:
+            while True:
+                time.sleep(10)
+                while_number += 1
+                if while_number > 80:
+                    result_data_tmp = {}
+                    break
+                try:
+                    url = f"http://{node}:8000/analyse/java/{task_name}/{runtimes}/{pid}"
+                    # print(url)
+                    app_logger.debug(url)
+                    response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+                    if response.status_code == 200:
+                        # print(response.json())
+                        result = response.json()
+                        app_logger.debug(result)
+                        # print(json.loads(result))
+                        result_data_tmp = result.get("data")
+                        if result.get('code') == 200:
+                            if result.get('data'):
+                                break
+                    else:
+                        result_data_tmp = {}
+                except Exception as e:
+                    app_logger.error(e)
+
+        except Exception as e:
+            app_logger.error(e)
+            result_data_tmp = {}
+            return {"error": f"{e}"}
+
+        start_time = task_get_start_time(task_name)
+        node_data_insert_db(node, f'java-{pid}', start_time, result_data_tmp, duration, task_name, runtimes)
+
+        data = {
+            'task_name': task_name,
+            'runtimes': runtimes,
+            'node': node,
+            'pid': pid,
+            'result': analyse_java_all(result_data_tmp),
+            'result_data': analyse_java(result_data_tmp)
+        }
+
+        result_insert_porcess_db(data)
+
+        return data
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+
+
 def process_analyse_command(task_name, runtimes, duration, node, command):
     """
 
@@ -568,7 +665,7 @@ def exec_task(task_name):
 
         # 获取任务类型
         task_type = task_get_type(task_name)
-        print(task_type)
+        # print(task_type)
 
         # 获取任务持续时间
         duration = task_get_duration(task_name)
@@ -662,6 +759,44 @@ def exec_task(task_name):
 
                 for node in node_list:
                     thread = threading.Thread(target=process_analyse_all,
+                                              args=(task_name, runtimes, duration, node, pid))
+                    thread.start()
+            elif command:
+                return {"error": "暂不支持"}
+            else:
+                return {"error": "没有pid"}
+            return {"success": "success"}
+        elif task_type == "java":
+            # 对于进程类型任务，根据PID或命令行启动处理线程
+            pid = task_get_pid(task_name)
+            app_logger.debug(pid)
+            command = task_get_command(task_name)
+            if pid:
+
+                for node in node_list:
+                    url = f"http://{node}:8000/analyse/check_java"
+                    # print(url)
+                    app_logger.debug(url)
+                    response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+                    if response.status_code == 200:
+                        response_json = response.json()
+                        if response_json.get('code') == 200:
+                            pass
+                        else:
+                            return {"error": response_json.get('message')}
+                    else:
+                        return {"error": f"节点{node}返回：{response.status_code}"}
+
+                # 更新任务的开始时间和运行次数
+                task_update_start_time(task_name)
+                start_time = task_get_start_time(task_name)
+                task_update_runtimes(task_name)
+                runtimes = task_get_runtimes(task_name)
+                task_history_insert_db(task_name)
+                task_update_status(task_name=task_name, status=f"running")
+
+                for node in node_list:
+                    thread = threading.Thread(target=java_analyse_all,
                                               args=(task_name, runtimes, duration, node, pid))
                     thread.start()
             elif command:
