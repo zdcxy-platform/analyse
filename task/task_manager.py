@@ -736,18 +736,19 @@ def exec_task(task_name):
             if pid:
 
                 for node in node_list:
-                    url = f"http://{node}:8000/analyse/check_process"
-                    # print(url)
-                    app_logger.debug(url)
-                    response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
-                    if response.status_code == 200:
-                        response_json = response.json()
-                        if response_json.get('code') == 200:
-                            pass
+                    for pid_one in pid:
+                        url = f"http://{node}:8000/analyse/check_process/{pid_one}"
+                        # print(url)
+                        app_logger.debug(url)
+                        response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+                        if response.status_code == 200:
+                            response_json = response.json()
+                            if response_json.get('code') == 200:
+                                pass
+                            else:
+                                return {"error": response_json.get('message')}
                         else:
-                            return {"error": response_json.get('message')}
-                    else:
-                        return {"error": f"节点{node}返回：{response.status_code}"}
+                            return {"error": f"节点{node}返回：{response.status_code}"}
 
                 # 更新任务的开始时间和运行次数
                 task_update_start_time(task_name)
@@ -774,18 +775,19 @@ def exec_task(task_name):
             if pid:
 
                 for node in node_list:
-                    url = f"http://{node}:8000/analyse/check_java"
-                    # print(url)
-                    app_logger.debug(url)
-                    response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
-                    if response.status_code == 200:
-                        response_json = response.json()
-                        if response_json.get('code') == 200:
-                            pass
+                    for pid_one in pid:
+                        url = f"http://{node}:8000/analyse/check_java/{pid_one}"
+                        # print(url)
+                        app_logger.debug(url)
+                        response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+                        if response.status_code == 200:
+                            response_json = response.json()
+                            if response_json.get('code') == 200:
+                                pass
+                            else:
+                                return {"error": response_json.get('message')}
                         else:
-                            return {"error": response_json.get('message')}
-                    else:
-                        return {"error": f"节点{node}返回：{response.status_code}"}
+                            return {"error": f"节点{node}返回：{response.status_code}"}
 
                 # 更新任务的开始时间和运行次数
                 task_update_start_time(task_name)

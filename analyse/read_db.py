@@ -349,6 +349,58 @@ def read_process_optimization_measure_db(metric_name):
         return {"error": f"{e}"}
 
 
+def read_java_optimization_measure_db(metric_name):
+    """
+    从数据库中读取特定指标的优化措施和建议。
+
+    根据给定的指标名称，查询数据库中的优化措施和建议。此函数旨在为性能优化提供指导信息。
+
+    参数:
+    metric_name (str): 指标名称，用于查询数据库。
+
+    返回:
+    dict: 包含优化建议和优化措施的字典。如果查询失败，返回包含错误信息的字典。
+    """
+    try:
+        # 初始化数据库连接
+        app_logger.debug(f"read_optimization_measure_db")
+        db_config = read_db_config()
+        mysql_ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+
+        # 建立数据库连接并准备执行查询
+        conn = pymysql.connect(host=mysql_ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+        cursor = conn.cursor()
+        sql = f"""SELECT `optimization_measure`,`optimization_suggestion`
+                    from `metrics_java`
+                    WHERE `metric_name` = (%s)
+                                """
+        cursor.execute(sql, (metric_name,))
+        result = cursor.fetchone()
+        app_logger.debug(result)
+        # 关闭数据库游标和连接
+        cursor.close()
+        conn.close()
+        # 构建并返回查询结果
+        results_data = {
+            "优化建议": f"{result[1]}",
+            "优化措施": f"{result[0]}"
+        }
+
+        return results_data
+
+    except Exception as e:
+        # 在发生异常时关闭数据库连接并记录错误
+        if 'conn' in locals():
+            conn.close()
+        app_logger.error(f"read_optimization_measure_db: {str(e)}")
+        return {"error": f"{e}"}
+
+
 def node_data_insert_db(node, type, start_time, data, duration, task_name, runtimes):
     """
     将节点数据插入数据库。

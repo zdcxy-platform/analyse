@@ -6,7 +6,8 @@ from collections import OrderedDict
 from flask_siwadoc_jm import SiwaDoc
 from task.logmanage import *
 from task.task_manager import *
-from analyse.analyse_manager import read_optimization_measure, analyse_all, analyse_all_data
+from analyse.analyse_manager import read_optimization_measure, analyse_all, analyse_all_data, \
+    read_optimization_measure_process, read_optimization_measure_java
 
 app = Flask(__name__, template_folder=f'{get_app_path()}/templates', static_folder=f'{get_app_path()}/static')
 
@@ -419,6 +420,44 @@ def url_read_optimization_measure(name):
     :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
     """
     return_result = read_optimization_measure(name)
+    if isinstance(return_result, dict):
+        if return_result.get("error"):
+            return return_result, 400
+        else:
+            return return_result
+    else:
+        return return_result
+
+
+
+@app.route("/result/process/<name>", methods=['GET'])
+@siwa.doc(tags=["result"], group="result")
+def url_read_optimization_measure_process(name):
+    """
+    根据指标获取优化措施
+    :param metric_name: usage_user
+    :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+    """
+    return_result = read_optimization_measure_process(name)
+    if isinstance(return_result, dict):
+        if return_result.get("error"):
+            return return_result, 400
+        else:
+            return return_result
+    else:
+        return return_result
+
+
+
+@app.route("/result/java/<name>", methods=['GET'])
+@siwa.doc(tags=["result"], group="result")
+def url_read_optimization_measure_java(name):
+    """
+    根据指标获取优化措施
+    :param metric_name: usage_user
+    :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+    """
+    return_result = read_optimization_measure_java(name)
     if isinstance(return_result, dict):
         if return_result.get("error"):
             return return_result, 400

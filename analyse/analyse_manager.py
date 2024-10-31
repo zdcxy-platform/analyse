@@ -1,6 +1,7 @@
 import copy
 
-from analyse.read_db import read_analyse_db, read_optimization_measure_db, node_data_insert_db
+from analyse.read_db import read_analyse_db, read_optimization_measure_db, node_data_insert_db, \
+    read_process_optimization_measure_db, read_java_optimization_measure_db
 from analyse.read_influxdb2 import *
 from task.logmanage import setup_logger
 
@@ -1305,3 +1306,23 @@ def read_optimization_measure(metric_name):
     """
     app_logger.debug(f"读取metric_name对应的优化措施和建议")
     return read_optimization_measure_db(metric_name)
+
+
+def read_optimization_measure_process(metric_name):
+    """
+    根据指标获取优化措施
+    :param metric_name: usage_user
+    :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+    """
+    app_logger.debug(f"读取metric_name对应的优化措施和建议")
+    return read_process_optimization_measure_db(metric_name)
+
+
+def read_optimization_measure_java(metric_name):
+    """
+    根据指标获取优化措施
+    :param metric_name: usage_user
+    :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+    """
+    app_logger.debug(f"读取metric_name对应的优化措施和建议")
+    return read_java_optimization_measure_db(metric_name)
