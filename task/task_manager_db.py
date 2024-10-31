@@ -177,6 +177,7 @@ def task_select_db(task_name):
     """
 
     try:
+    # if True:
         app_logger.debug(f"查询{task_name}任务信息")
         db_config = read_db_config()
         ip = db_config['ip']
@@ -193,18 +194,20 @@ def task_select_db(task_name):
         app_logger.debug(results)
         cursor.close()
         conn.close()
+        if results[4]:
+            pid = ast.literal_eval(results[4])
+        else:
+            pid = results[4]
         return_result = {
             'task_name': results[0],
             'task_type': results[1],
             'duration': results[2],
             'node': results[3],
-            'pid': ast.literal_eval(results[4]),
+            'pid': pid,
             'creator': results[5]
         }
         return return_result
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
 
