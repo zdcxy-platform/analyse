@@ -352,17 +352,25 @@ def delete_task(task_name):
 
 def result_insert(task_name, runtimes, start_time, node_list):
     """
+    插入任务结果数据。
 
-    :param task_name:
-    :param runtimes:
-    :param node_list:
-    :return:
+    该函数负责将给定任务在指定节点上运行的结果插入到数据库中。它首先计算任务持续时间，
+    然后为每个节点生成性能运行数据，之后暂停一段时间，接着分析并插入任务结果数据，并更新任务状态。
+
+    :param task_name: 任务名称，用于标识特定的任务。
+    :param runtimes: 任务运行次数，表示任务执行的轮次。
+    :param start_time: 任务开始时间，用于计算任务持续时间和分析任务结果。
+    :param node_list: 节点列表，指定任务运行的环境或位置。
+    :return: 返回一个字典，包含操作结果的反馈信息。
     """
     # print(start_time)
     # print(type(start_time))
     try:
+        # 记录函数开始执行的日志。
         app_logger.info(f"result_insert")
+        # 获取任务持续时间。
         duration = task_get_duration(task_name)
+        # 为每个节点生成性能运行数据。
         for node in node_list:
             data = {
                 'task_name': task_name,
@@ -371,8 +379,11 @@ def result_insert(task_name, runtimes, start_time, node_list):
                 'duration': duration
             }
             perf_run(data)
+        # 记录暂停时间的日志。
         app_logger.debug(f"sleep {duration}")
+        # 暂停执行，确保结果数据的准确。
         time.sleep(duration * 2 + 60)
+        # 分析并插入每个节点的任务结果数据。
         for node in node_list:
             result_tmp = analyse_all(node, start_time, duration, task_name, runtimes)
             result_data_tmp = analyse_all_data(node, start_time, duration, task_name, runtimes)
@@ -385,71 +396,145 @@ def result_insert(task_name, runtimes, start_time, node_list):
             }
             result_insert_db(data)
             perf_insert_db(data)
+        # 更新任务状态为完成。
         task_update_status(task_name=task_name, status=f"completed")
         return {"success": "success"}
     except Exception as e:
+        # 记录错误信息，并更新任务状态为错误。
         app_logger.error(e)
         task_update_status(task_name=task_name, status=f"error:{e}")
         return {"error": f"{e}"}
 
 
+
 def result_analyse(data):
     """
-    time.sleep(60)
-    :param data:
-    :return:
+    分析给定任务的结果。此函数首先记录分析开始的信息，然后获取任务的持续时间以计算分析等待时间，模拟耗时过程。
+    在等待期结束后，保存性能数据，生成分析图表，最后更新任务状态为完成。
+
+    :param data: 包含任务信息的字典，包括任务名称。
+    :return: 返回一个字典，'success' 表示分析成功，'error' 表示分析出错。
     """
     try:
+        # 记录结果分析的开始
         app_logger.info(f"result_analyse")
+
+        # 获取任务名称
         task_name = data.get("task_name")
+
+        # 获取任务持续时间并计算等待时间
         duration = task_get_duration(task_name)
+
+        # 模拟耗时过程
         time.sleep(duration * 2 + 120)
+
+        # 保存性能数据
         perf_save_data(data)
+
+        # 短暂暂停以模拟数据保存时间
         time.sleep(10)
+
+        # 生成性能分析图表
         perf_analyse_svg(data)
+
+        # 更新任务状态为完成
         task_update_status(task_name=data.get("task_name"), status=f"completed")
+
+        # 返回成功信息
         return {"success": "success"}
     except Exception as e:
+        # 记录错误
         app_logger.error(e)
+
+        # 更新任务状态为错误
         task_update_status(task_name=data.get("task_name"), status=f"error:{e}")
+
+        # 返回错误信息
         return {"error": f"{e}"}
+
 
 
 def process_analyse_pid_run(task_name, runtimes, duration, node, pid):
-    try:
+    """
+    进行任务分析。
 
+    该函数通过发送HTTP请求来分析特定任务的运行情况，并返回分析结果。
+
+    参数:
+    - task_name (str): 任务名称。
+    - runtimes (int): 任务运行次数。
+    - duration (int): 任务持续时间。
+    - node (str): 节点地址，用于构建请求URL。
+    - pid (int): 进程ID。
+
+    返回:
+    - dict: 包含分析结果的字典。如果分析成功，返回{"success": "success"}；
+            如果分析失败，返回{"error": "错误信息"}。
+    """
+    try:
+        # 构建请求URL
         url = f"http://{node}:8000/analyse/process/{task_name}/{runtimes}/{pid}/{duration}"
+        # 发送GET请求，获取分析结果
         response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+        # 检查响应状态码
         if response.status_code == 200:
+            # 解析响应内容
             result = response.json()
+            # 检查结果代码
             if result.get('code') == 200:
+                # 如果分析成功，返回成功信息
                 return {"success": "success"}
             else:
+                # 如果分析失败，返回错误信息
                 return {"error": f"{result.get('message')}"}
+            # 记录日志
             app_logger.debug(result)
+        # 无论如何，都返回成功信息（可能会重复返回，但确保函数总是以返回成功结束）
         return {"success": "success"}
     except Exception as e:
+        # 记录错误日志
         app_logger.error(e)
+        # 返回错误信息
         return {"error": f"{e}"}
+
 
 
 def process_analyse_all(task_name, runtimes, duration, node, pid_list):
     """
     根据进程pid进行进程分析
+
+    参数:
+    task_name (str): 任务名称
+    runtimes (int): 运行次数
+    duration (float): 持续时间
+    node (str): 节点信息
+    pid_list (list): 进程ID列表
+
+    返回:
+    dict: 包含错误信息的字典，如果没有错误则为空
     """
     try:
+        # 初始化线程列表
         thread_all = []
+        # 遍历进程ID列表，为每个进程创建并启动一个线程
         for pid in pid_list:
+            # 创建线程，目标函数为process_analyse_pid，参数包括任务名称、运行次数、持续时间、节点信息和进程ID
             thread = threading.Thread(target=process_analyse_pid,
                                       args=(task_name, runtimes, duration, node, pid))
+            # 启动线程
             thread.start()
+            # 将线程添加到线程列表中
             thread_all.append(thread)
+        # 遍历线程列表，等待所有线程完成
         for thread in thread_all:
             thread.join()
+        # 所有线程完成后，更新任务状态为完成
         task_update_status(task_name=task_name, status=f"completed")
     except Exception as e:
+        # 捕获异常，记录错误日志，并返回错误信息
         app_logger.error(e)
         return {"error": f"{e}"}
+
 
 
 def process_analyse_pid(task_name, runtimes, duration, node, pid):
@@ -458,8 +543,10 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
     """
     try:
         result_data_tmp = {}
+        # 调用进程分析函数
         process_analyse_pid_run(task_name, runtimes, duration, node, pid)
         while_number = 0
+        # 等待进程分析完成
         time.sleep(10)
         try:
             while True:
@@ -469,9 +556,11 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
                     result_data_tmp = {}
                     break
                 try:
+                    # 构造请求url
                     url = f"http://{node}:8000/analyse/process/{task_name}/{runtimes}/{pid}"
                     # print(url)
                     app_logger.debug(url)
+                    # 发送http请求获取分析结果
                     response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
                     if response.status_code == 200:
                         # print(response.json())
@@ -492,7 +581,9 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
             result_data_tmp = {}
             return {"error": f"{e}"}
 
+        # 获取任务开始时间
         start_time = task_get_start_time(task_name)
+        # 将分析结果插入数据库
         node_data_insert_db(node, f'process-{pid}', start_time, result_data_tmp, duration, task_name, runtimes)
 
         data = {
@@ -504,6 +595,7 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
             'result_data': analyse_process_all(result_data_tmp)
         }
 
+        # 将处理后的结果插入数据库
         result_insert_porcess_db(data)
 
         return data
@@ -512,51 +604,100 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
         return {"error": f"{e}"}
 
 
-def java_analyse_pid_run(task_name, runtimes, duration, node, pid):
-    try:
 
+def java_analyse_pid_run(task_name, runtimes, duration, node, pid):
+    """
+    远程调用Java分析服务，分析指定进程的性能数据。
+
+    Args:
+        task_name (str): 任务名称，用于标识不同的分析任务。
+        runtimes (int): 运行次数，指示需要进行分析的次数。
+        duration (int): 持续时间，每次分析持续的时间。
+        node (str): 节点地址，指定运行分析服务的节点。
+        pid (int): 进程ID，需要分析的进程标识符。
+
+    Returns:
+        dict: 包含分析结果的字典，如果成功，返回{"success": "success"}，否则返回错误信息。
+    """
+    try:
+        # 构造请求URL
         url = f"http://{node}:8000/analyse/java/{task_name}/{runtimes}/{pid}/{duration}"
+        # 发起GET请求到分析服务
         response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+        # 检查响应状态码
         if response.status_code == 200:
+            # 解析响应内容
             result = response.json()
+            # 检查结果代码
             if result.get('code') == 200:
+                # 如果成功，返回成功信息
                 return {"success": "success"}
             else:
+                # 如果失败，返回错误信息
                 return {"error": f"{result.get('message')}"}
+            # 记录调试信息
             app_logger.debug(result)
+        # 无论如何，都返回成功信息（可能会重复返回，但确保调用方知道请求已被处理）
         return {"success": "success"}
     except Exception as e:
+        # 记录错误信息
         app_logger.error(e)
+        # 返回异常错误信息
         return {"error": f"{e}"}
+
 
 
 def java_analyse_all(task_name, runtimes, duration, node, pid_list):
     """
     根据进程pid进行进程分析
+    :param task_name: 任务名称
+    :param runtimes: 运行次数
+    :param duration: 持续时间
+    :param node: 节点信息
+    :param pid_list: 进程id列表
+    :return: 错误信息字典，若无错误则返回None
     """
     try:
+        # 初始化线程列表
         thread_all = []
+        # 遍历进程id列表
         for pid in pid_list:
+            # 创建线程，每个进程id对应一个线程
             thread = threading.Thread(target=java_analyse_pid,
                                       args=(task_name, runtimes, duration, node, pid))
+            # 启动线程
             thread.start()
+            # 将线程添加到线程列表中
             thread_all.append(thread)
+        # 等待所有线程执行完毕
         for thread in thread_all:
             thread.join()
+        # 所有任务完成后，更新任务状态为完成
         task_update_status(task_name=task_name, status=f"completed")
     except Exception as e:
+        # 捕获异常并记录错误日志
         app_logger.error(e)
+        # 返回错误信息字典
         return {"error": f"{e}"}
+
 
 
 def java_analyse_pid(task_name, runtimes, duration, node, pid):
     """
     根据进程pid进行进程分析
+    :param task_name: 任务名称
+    :param runtimes: 运行次数
+    :param duration: 持续时间
+    :param node: 节点
+    :param pid: 进程ID
+    :return: 分析数据
     """
     try:
         result_data_tmp = {}
+        # 调用其他函数进行分析
         java_analyse_pid_run(task_name, runtimes, duration, node, pid)
         while_number = 0
+        # 等待分析完成
         time.sleep(10)
         try:
             while True:
@@ -566,9 +707,11 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
                     result_data_tmp = {}
                     break
                 try:
+                    # 构造请求URL
                     url = f"http://{node}:8000/analyse/java/{task_name}/{runtimes}/{pid}"
                     # print(url)
                     app_logger.debug(url)
+                    # 发送HTTP请求获取分析结果
                     response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
                     if response.status_code == 200:
                         # print(response.json())
@@ -589,7 +732,9 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
             result_data_tmp = {}
             return {"error": f"{e}"}
 
+        # 获取任务开始时间
         start_time = task_get_start_time(task_name)
+        # 将分析结果插入数据库
         node_data_insert_db(node, f'java-{pid}', start_time, result_data_tmp, duration, task_name, runtimes)
 
         data = {
@@ -601,6 +746,7 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
             'result_data': analyse_java(result_data_tmp)
         }
 
+        # 将数据插入进程数据库
         result_insert_porcess_db(data)
 
         return data
@@ -609,16 +755,9 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
         return {"error": f"{e}"}
 
 
-def process_analyse_command(task_name, runtimes, duration, node, command):
-    """
 
-    """
-    try:
-        pass
-        return {"success": "success"}
-    except Exception as e:
-        app_logger.error(e)
-        return {"error": f"{e}"}
+
+
 
 
 def exec_task(task_name):
@@ -819,62 +958,98 @@ def exec_task(task_name):
 
 def result_select(task_name, runtimes, node):
     """
+    根据任务名称、运行时间和节点选择结果
 
-    :param task_name:
-    :param runtimes:
-    :param node:
-    :return:
+    :param task_name: 任务名称
+    :param runtimes: 运行时间
+    :param node: 节点
+    :return: 选择的结果或错误信息
     """
     try:
-        # if True:
+        # 记录函数入口日志
         app_logger.debug("result_select")
+
+        # 从数据库中获取所有任务名称
         all_name = task_select_all_name_db()
+
+        # 检查任务是否存在
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
+
+        # 获取任务的历史状态
         status = task_get_history_status(task_name, runtimes)
-        # print(status)
+
+        # 处理状态错误
         if status.get('error'):
             return status
+
+        # 处理正在运行的任务
         if status.get("success") == 'running':
             return {"error": "任务运行中"}
+
+        # 从数据库中选择结果
         return_result = result_select_db(task_name, runtimes, node)
+
+        # 对于系统任务，获取性能结果
         if task_get_type(task_name) == 'system':
             perf_result = perf_select_db(task_name, runtimes, node)
             return_result['result']['perf'] = (perf_result)
+
+        # 返回最终结果
         return return_result
     except Exception as e:
+        # 记录并返回任何发生的异常
         app_logger.error(e)
         return {"error": f"{e}"}
 
 
+
 def result_data_select(task_name, runtimes, node):
     """
+    根据任务名称、运行次数和节点选择结果数据
 
-    :param task_name:
-    :param runtimes:
-    :param node:
-    :return:
+    :param task_name: 任务名称，用于标识特定的任务
+    :param runtimes: 任务运行次数，用于获取特定运行的结果
+    :param node: 节点信息，用于细化结果数据的获取
+    :return: 返回结果数据，如果存在错误则返回错误信息
     """
     try:
-        # if True:
+        # 记录调试信息，表明进入result_data_select函数
         app_logger.debug("result_data_select")
+
+        # 获取数据库中所有任务名称
         all_name = task_select_all_name_db()
+
+        # 检查任务名称是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
+
+        # 获取任务的历史状态信息
         status = task_get_history_status(task_name, runtimes)
-        # print(status)
+
+        # 如果状态信息中包含错误，直接返回错误信息
         if status.get('error'):
             return status
+
+        # 如果任务仍在运行中，返回提示信息
         if status.get("success") == 'running':
             return {"error": "任务运行中"}
+
+        # 从数据库中选择并返回结果数据
         return_result = data_select_db(task_name, runtimes, node)
-        # print(return_result)
+
         # perf_result = perf_select_db(task_name, runtimes, node)
         # return_result['result']['perf'] = (perf_result)
+
+        # 返回结果数据
         return return_result
     except Exception as e:
+        # 记录异常信息
         app_logger.error(e)
+
+        # 返回异常信息
         return {"result_data_select": f"{e}"}
+
 
 
 # data_select_db_format
@@ -882,11 +1057,12 @@ def result_data_select(task_name, runtimes, node):
 
 def result_data_select_format(task_name, runtimes, node):
     """
+    根据任务名称、运行次数和节点信息选择并格式化结果数据。
 
-    :param task_name:
-    :param runtimes:
-    :param node:
-    :return:
+    :param task_name: 任务名称，用于标识特定的任务。
+    :param runtimes: 任务运行的次数，用于获取特定运行次数的任务状态。
+    :param node: 节点信息，用于获取特定节点的数据。
+    :return: 返回格式化后的结果数据，如果遇到错误则返回错误信息。
     """
     try:
         # if True:
@@ -910,68 +1086,107 @@ def result_data_select_format(task_name, runtimes, node):
         return {"result_data_select": f"{e}"}
 
 
+
 def perf_select(task_name, runtimes, node):
     """
+    执行性能选择任务。
 
-    :param task_name:
-    :param runtimes:
-    :param node:
-    :return:
+    该函数根据任务名称、运行时间和节点信息来选择性能任务。它首先检查任务是否存在，
+    然后检查任务的当前状态，最后执行性能选择数据库操作并返回结果。
+
+    :param task_name: 任务名称，用于标识特定的任务。
+    :param runtimes: 任务的运行时间，用于选择特定时间的任务。
+    :param node: 节点信息，用于指定任务执行的节点。
+    :return: 返回性能选择的结果，如果遇到错误则返回错误信息。
     """
     try:
+        # 记录日志，表明开始执行perf_select函数
         app_logger.info(f"perf_select")
+
+        # 获取数据库中所有任务名称
         all_name = task_select_all_name_db()
+
+        # 检查任务名称是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
+
+        # 获取任务的历史状态
         status = task_get_history_status(task_name, runtimes)
+
+        # 如果获取状态时出现错误，直接返回错误信息
         if status.get('error'):
             return status
+
+        # 如果任务正在运行，返回错误信息
         if status.get("success") == 'running':
             return {"error": "任务运行中"}
+
+        # 执行性能选择数据库操作并返回结果
         return_result = perf_select_db(task_name, runtimes, node)
         return return_result
     except Exception as e:
+        # 记录异常日志并返回错误信息
         app_logger.error(e)
         return {"error": f"{e}"}
 
 
+
 def get_node_running(node_name):
     """
+    检查指定节点上是否有数据分析任务正在运行
 
-    :param task_name:
-    :param runtimes:
-    :param node:
-    :return:
+    :param node_name: 需要检查的节点名称
+    :return: 如果有任务正在运行，则返回任务信息和节点信息；如果没有任务运行，则返回错误信息
     """
     try:
+        # 读取数据库配置
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
+
+        # 连接数据库
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
         cursor = conn.cursor()
+
+        # 查询正在运行的任务
         sql = f"SELECT `task_name`,`node` from `tasks` WHERE status = 'running'"
         cursor.execute(sql)
+
+        # 初始化节点列表和字符串变量
         all_node_list = []
         all_node_str = cursor.fetchall()
+
+        # 如果查询结果不为空，则遍历所有节点字符串
         if all_node_str:
             for node_str_1 in all_node_str:
                 task_name = node_str_1[0]
                 node_str = node_str_1[1]
+                # 移除节点字符串中的空格并分割成列表
                 node_list_tmp = node_str.replace(' ', '')
                 node_list = node_list_tmp.split(',')
+
+                # 遍历节点列表，检查是否与传入的节点名称匹配
                 for i in node_list:
                     if i == node_name:
+                        # 如果匹配，则返回正在运行的任务信息和节点信息
                         return {"success": f"数据分析任务[{task_name}]在节点{node_name}上运行"}
                     all_node_list.append(i)
+
+        # 如果没有找到正在运行的任务，则返回错误信息
         return {"error": "无任务运行"}
+
+        # 关闭游标和数据库连接
         cursor.close()
         conn.close()
+
     except Exception as e:
         # 异常处理，如果连接已打开，则关闭连接
         if 'conn' in locals():
             conn.close()
+        # 返回异常信息
         return {"error": f"error: {e}"}
+

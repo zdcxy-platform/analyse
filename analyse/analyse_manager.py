@@ -11,32 +11,64 @@ app_logger = setup_logger("analyse_manager", "./logs/app.log")
 def update_dict_cpu(tmp, analyse_data, tele_one):
     """
     更新字典中的值，并根据条件添加百分比符号。
+
+    参数:
+    tmp: 一个字典，包含需要更新的键值对。
+    analyse_data: 包含电信数据的字典，从这里获取更新值。
+    tele_one: 字符串，用于从analyse_data中获取值的键。
+
+    返回:
+    更新后的tmp字典，如果包含'usage'则值会带有百分比符号。
     """
+    # 从analyse_data字典中获取值
     value = analyse_data.get(tele_one)
+    # 确保值存在
     if value is not None:
+        # 如果值是浮点数，检查是否为整数
         if isinstance(value, float):
             if value.is_integer():
+                # 将浮点数转换为整数
                 value = int(value)
+        # 根据指标名称更新采集值和对比值
         if 'usage' in tmp.get('指标'):
+            # 如果指标包含'usage'，则添加百分比符号
             tmp['采集值'] = f"{value}%"
             tmp["对比值"] = f"{tmp.get('对比值')}%"
         else:
+            # 否则直接赋值
             tmp['采集值'] = value
+        # 删除不必要的键
         del tmp["对比值"]
         del tmp["对比规则"]
         del tmp["分类"]
+        # 返回更新后的字典
         return tmp
+    # 如果没有找到值，直接返回None
     return
+
 
 def perform_comparison_cpu(tmp, analyse_data, tele_one):
     """
     根据不同的对比规则执行比较操作。
+
+    参数:
+    tmp: 包含对比规则和对比值的字典。
+    analyse_data: 包含分析数据的字典。
+    tele_one: 需要比较的数据项键。
+
+    返回:
+    如果对比规则匹配，则返回更新后的数据字典，否则返回False。
     """
+    # 获取对比值
     comparison_value = tmp.get("对比值")
     if comparison_value is not None:
         try:
+            # 将对比值转换为浮点数
             float_comparison_value = comparison_value
+            # 获取需要比较的数据项
             value_to_compare = analyse_data.get(tele_one)
+
+            # 根据不同的对比规则执行相应的比较操作
             # 大于
             if tmp.get("对比规则") == "大于" and float(value_to_compare) > float(float_comparison_value):
                 return update_dict_cpu(tmp, analyse_data, tele_one)
@@ -66,6 +98,7 @@ def perform_comparison_cpu(tmp, analyse_data, tele_one):
             # 如果转换为浮点数失败，记录错误
             app_logger.error(f"数值转换失败: {comparison_value}")
     return False
+
 
 
 
@@ -222,11 +255,22 @@ def update_dict_memory(tmp, analyse_data, tele_one):
 def perform_comparison_memory(tmp, analyse_data, tele_one):
     """
     根据不同的对比规则执行比较操作。
+
+    参数:
+    tmp (dict): 包含对比值和对比规则的字典。
+    analyse_data (dict): 包含要比较的数据的字典。
+    tele_one (str): 要比较的数据的键。
+
+    返回:
+    dict 或 bool: 如果比较成功，返回更新后的字典；如果比较失败或出现错误，返回 False。
     """
+    # 获取对比值
     comparison_value = tmp.get("对比值")
     if comparison_value is not None:
         try:
+            # 将对比值转换为浮点数
             float_comparison_value = comparison_value
+            # 获取要比较的数据值
             value_to_compare = analyse_data.get(tele_one)
             # 大于
             if tmp.get("对比规则") == "大于" and float(value_to_compare) > float(float_comparison_value):
@@ -257,6 +301,7 @@ def perform_comparison_memory(tmp, analyse_data, tele_one):
             # 如果转换为浮点数失败，记录错误
             app_logger.error("数值转换失败")
     return False
+
 
 
 def analyse_memory(ip, start_time, duration, task_name, runtimes):
@@ -433,12 +478,26 @@ def convert_bytes2(num):
 def update_dict_disk(tmp, analyse_data, tele_one, device_name, value):
     """
     更新字典中的值，并根据条件添加百分比符号。
+
+    参数:
+    tmp: 字典对象，用于存储和更新数据。
+    analyse_data: 分析后的数据，用于从其中提取特定设备的数据。
+    tele_one: 需要提取的数据在analyse_data中的键。
+    device_name: 设备名称，用于在value字典中作为键。
+    value: 当前值，可以是整数、浮点数或字典。
+
+    返回:
+    更新后的tmp字典对象。
     """
+    # 检查value是否为空
     if value is not None:
+        # 检查value是否为浮点数
         if isinstance(value, float):
+            # 判断浮点数是否为整数
             if value.is_integer():
                 value = int(value)
         # print(value)
+        # 根据指标类型更新字典中的值
         if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
             value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
         else:
@@ -448,22 +507,32 @@ def update_dict_disk(tmp, analyse_data, tele_one, device_name, value):
 
 
 
+
 def analyse_disk(ip, start_time, duration, task_name, runtimes):
     """
+    分析指定IP节点在给定时间范围内的磁盘使用情况。
 
-    :param ip:
-    :param start_time:
-    :return:
+    :param ip: 节点IP地址
+    :param start_time: 开始分析的时间
+    :param duration: 分析的时间段长度
+    :param task_name: 任务名称（未使用）
+    :param runtimes: 运行次数（未使用）
+    :return: 返回分析结果列表
     """
     try:
+        # 记录分析开始的日志
         app_logger.debug(f"分析节点{ip}磁盘，时间为：{start_time}")
+        # 读取存储分析配置
         analyse = read_analyse_db("存储")
+        # 获取指定IP和时间范围的磁盘数据
         analyse_data_all_tmp = disk_influxdb2(ip, start_time, duration)
         analyse_data_all = analyse_data_all_tmp.get('io')
         # print(analyse_data_all)
 
+        # 初始化最大读写字节数
         max_write_bytes = 1
         max_read_bytes = 1
+        # 遍历磁盘数据，找出最大读写字节数
         for disk_info in analyse_data_all:
             disk_info_value = analyse_data_all.get(f"{disk_info}")
             # print(disk_info_value)
@@ -475,11 +544,13 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
 
         # print(max_write_bytes)
         # print(max_read_bytes)
+        # 初始化返回结果列表
         return_result = []
         if analyse_data_all:
             pass
         else:
             return []
+        # 遍历分析配置，对比磁盘数据
         for tele_one in analyse:
             value = {}
             tmp = {}
@@ -489,6 +560,7 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
                 # print(analyse_data.get(tele_one))
                 if analyse_data.get(tele_one) is not None:
                     try:
+                        # 根据指标类型更新对比值
                         if tmp.get("指标") == "read_bytes":
                             tmp.update({"对比值": max_read_bytes})
                         if tmp.get("指标") == "read_bytes":
@@ -497,6 +569,7 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
                         float_analyse_data_value = analyse_data.get(tele_one)
                         float_tmp_value = tmp.get("对比值")
 
+                        # 根据对比规则更新字典
                         if tmp.get("对比规则") == "大于" and float(float_analyse_data_value) > float(float_tmp_value):
                             update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
 
@@ -535,6 +608,7 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
     except Exception as e:
         app_logger.error(e)
         return []
+
 
 
 def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
@@ -687,18 +761,39 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
 def update_dict_network(tmp, analyse_data, tele_one, device_name, value):
     """
     更新字典中的值，并根据条件添加百分比符号。
+
+    参数:
+    - tmp: 临时字典，用于存储更新后的数据。
+    - analyse_data: 包含分析后的数据字典，从中获取值来更新字典。
+    - tele_one: 字典中的键，用于指定需要更新的值。
+    - device_name: 设备名称，用于在更新的字典中标识数据来源。
+    - value: 需要更新的字典对象。
+
+    返回:
+    - tmp: 更新后的临时字典。
     """
+    # 检查值是否不为空
     if value is not None:
+        # 从analyse_data中获取指定键的值
         one_value = analyse_data.get(tele_one)
+        # 如果获取到的值是浮点数
         if isinstance(one_value, float):
+            # 检查浮点数是否是整数
             if one_value.is_integer():
+                # 如果是整数，将其转换为整数类型
                 one_value = int(one_value)
+        # 判断是否是特定的网络字节传输数据
         if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
+            # 如果是，将值转换为更易读的格式，并更新到字典中
             value.update({f"{device_name}": convert_bytes(one_value)})
         else:
+            # 如果不是，直接更新到字典中
             value.update({f"{device_name}": one_value})
+        # 返回更新后的临时字典
         return tmp
+    # 如果值为空，直接返回
     return
+
 
 
 
@@ -972,17 +1067,32 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
 def update_dict_os(tmp, analyse_data, tele_one):
     """
     更新字典中的值，并根据条件添加百分比符号。
+
+    参数:
+    tmp: 字典，包含需要更新的原始数据。
+    analyse_data: 字典，包含用于更新tmp的新数据。
+    tele_one: 字符串，表示特定的键值，用于从analyse_data中获取值来更新tmp。
+
+    返回:
+    tmp: 更新后的字典。
     """
+    # 检查特定的指标，此指标不需要更新采集值
     if tmp.get("指标") == "dirty_background_ration_1":
        pass
+    # 从analyse_data中获取对应的值
     one_value = analyse_data.get(tele_one)
+    # 如果获取到的值是浮点数，并且是整数，则将其转换为整数类型
     if isinstance(one_value, float):
         if one_value.is_integer():
             one_value = int(one_value)
+    # 更新tmp字典中的采集值
     tmp.update({'采集值': one_value})
+    # 删除tmp字典中不再需要的键
     del tmp["对比值"]
     del tmp["对比规则"]
+    # 返回更新后的tmp字典
     return tmp
+
 
 
 def analyse_os(ip, start_time, duration, task_name, runtimes):
@@ -1297,6 +1407,7 @@ def analyse_all_data(ip, start_time, duration, task_name, runtimes):
         # 异常处理：记录错误日志并返回空字典。
         app_logger.error(e)
         return {}
+
 
 def read_optimization_measure(metric_name):
     """

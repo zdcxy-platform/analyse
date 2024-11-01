@@ -102,8 +102,7 @@ def task_insert_db(data):
 def task_history_insert_db(task_name):
     """
     插入任务数据
-    :param task_name:
-    :param data: 任务信息
+    :param task_name: 任务名称
     :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
     """
 
@@ -141,6 +140,7 @@ def task_history_insert_db(task_name):
             conn.close()
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
+
     # 插入数据
     try:
         cursor = conn.cursor()
@@ -165,8 +165,10 @@ def task_history_insert_db(task_name):
             conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
+
     conn.close()
     return {"success": "success"}
+
 
 
 def task_select_db(task_name):
@@ -178,26 +180,38 @@ def task_select_db(task_name):
 
     try:
     # if True:
+        # 查询任务信息的调试日志
         app_logger.debug(f"查询{task_name}任务信息")
+        # 读取数据库配置
         db_config = read_db_config()
+        # 解析数据库配置
         ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
+        # 连接数据库
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
+        # 创建游标
         cursor = conn.cursor()
+        # SQL查询语句
         sql = f"SELECT `task_name`,`task_type`, `duration`,`node`, `pid`, `creator` from `tasks` WHERE task_name = (%s)"
+        # 执行SQL查询
         cursor.execute(sql, (task_name,))
+        # 获取查询结果
         results = cursor.fetchone()
+        # 查询结果的调试日志
         app_logger.debug(results)
+        # 关闭游标和数据库连接
         cursor.close()
         conn.close()
+        # 处理查询结果中的pid字段
         if results[4]:
             pid = ast.literal_eval(results[4])
         else:
             pid = results[4]
+        # 构建返回结果
         return_result = {
             'task_name': results[0],
             'task_type': results[1],
@@ -206,10 +220,14 @@ def task_select_db(task_name):
             'pid': pid,
             'creator': results[5]
         }
+        # 返回查询结果
         return return_result
     except Exception as e:
+        # 错误处理和日志记录
         app_logger.error(f"An error occurred: {str(e)}")
+        # 返回错误信息
         return {"error": f"{e}"}
+
 
 
 def task_history_select_db(task_name):
@@ -220,25 +238,46 @@ def task_history_select_db(task_name):
     """
 
     try:
+        # 日志记录查询操作
         app_logger.debug(f"查询{task_name}任务历史信息")
+
+        # 读取数据库配置
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
+
+        # 连接数据库
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
+
+        # 创建游标
         cursor = conn.cursor()
+
+        # SQL查询语句
         sql = f"""SELECT `task_name`, `task_type`, `creator`,`create_time`, `start_time`,
                                 `status`, `node`, `runtimes` from `tasks_history` WHERE task_name = (%s)
                                 """
+
+        # 执行查询
         cursor.execute(sql, (task_name,))
+
+        # 获取查询结果
         results = cursor.fetchall()
+
+        # 日志记录查询结果
         app_logger.debug(results)
+
+        # 关闭游标和数据库连接
         cursor.close()
         conn.close()
+
+        # 初始化返回结果列表
         return_results = []
+
+        # 如果查询到结果，则遍历结果并构建返回的字典列表
         if results:
             for result in results:
                 return_results.append({
@@ -251,45 +290,72 @@ def task_history_select_db(task_name):
                     "status": f"{result[5]}",
                     "node": f"{result[6]}",
                 })
+
+            # 返回查询到的任务信息列表
             return return_results
         else:
+            # 如果没有查询到结果，返回空列表
             return return_results
     except Exception as e:
+        # 异常处理，确保数据库连接被关闭
         if 'conn' in locals():
             conn.close()
+
+        # 记录错误日志
         app_logger.error(f"An error occurred: {str(e)}")
+
+        # 返回错误信息
         return {"error": f"{e}"}
+
 
 
 def task_history_select_runtimes_db(task_name, runtimes):
     """
     查询任务信息
-    :param runtimes:
+    :param runtimes: 运行次数
     :param task_name: 任务名
     :return: 成功返回任务信息，失败返回错误信息{'error': 'error'}
     """
 
     try:
+        # 日志记录开始
         app_logger.debug(f"查询{task_name}任务历史运行次数")
+
+        # 读取数据库配置
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
+
+        # 连接数据库
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
+
+        # 创建游标
         cursor = conn.cursor()
+
+        # SQL查询语句
         sql = f"""SELECT `task_name`, `task_type`, `create_time`, `start_time`,
                                 `duration`, `node`, `runtimes` from `tasks_history` 
                     WHERE task_name = (%s) AND runtimes = (%s)
                                 """
+
+        # 执行SQL语句
         cursor.execute(sql, (task_name, runtimes))
+
+        # 获取查询结果
         result = cursor.fetchone()
-        # print(result)
+
+        # 日志记录查询结果
         app_logger.debug(result)
+
+        # 关闭游标和数据库连接
         cursor.close()
         conn.close()
+
+        # 处理查询结果
         if result:
             results_data = {
                 "runtimes": f"{result[6]}",
@@ -301,15 +367,23 @@ def task_history_select_runtimes_db(task_name, runtimes):
                 "node": f"{result[5]}",
             }
         else:
+            # 如果没有查询到结果，返回错误信息
             return {"error": "任务获取失败"}
 
+        # 返回查询结果
         return results_data
 
     except Exception as e:
+        # 异常处理，确保数据库连接关闭
         if 'conn' in locals():
             conn.close()
+
+        # 记录错误日志
         app_logger.error(f"An error occurred: {str(e)}")
+
+        # 返回错误信息
         return {"error": f"{e}"}
+
 
 
 def task_select_runtimes_db(task_name):
@@ -320,32 +394,59 @@ def task_select_runtimes_db(task_name):
     """
 
     try:
+        # 日志记录查询任务运行次数的操作
         app_logger.debug(f"查询{task_name}任务运行次数")
+
+        # 读取数据库配置
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
+
+        # 连接数据库
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
+
+        # 创建游标对象
         cursor = conn.cursor()
+
+        # SQL查询语句，获取指定任务的运行次数
         sql = f"SELECT `runtimes` from `tasks` WHERE task_name = (%s)"
+
+        # 执行SQL语句
         cursor.execute(sql, (f"{task_name}",))
+
+        # 获取查询结果
         results = cursor.fetchone()
+
+        # 根据查询结果返回任务运行次数或0
         if results:
             return_results = results[0]
         else:
             return_results = 0
+
+        # 日志记录查询结果
         app_logger.debug(results)
+
+        # 关闭游标和数据库连接
         cursor.close()
         conn.close()
+
+        # 返回查询结果
         return return_results
     except Exception as e:
+        # 异常处理，确保数据库连接被关闭
         if 'conn' in locals():
             conn.close()
+
+        # 记录错误日志
         app_logger.error(f"An error occurred: {str(e)}")
+
+        # 返回错误信息
         return {"error": f"{e}"}
+
 
 
 def task_select_all_db():
@@ -484,62 +585,80 @@ def task_update_db(data):
 def task_delete_db(task_name):
     """
     删除任务数据库信息
-    :param task_name:
+    :param task_name: 任务名称
     :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
     """
 
     # delete数据
     try:
+        # 日志记录开始删除任务
         app_logger.debug(f"删除任务{task_name}")
+
+        # 读取数据库配置
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
+
+        # 连接数据库
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
 
+        # 创建游标
         cursor = conn.cursor()
+
+        # 删除tasks表中的任务
         sql = f""" DELETE FROM `tasks` 
                 where `task_name` = (%s)
                 """
-
         cursor.execute(sql, (f"{task_name}",))
 
+        # 删除tasks_history表中的任务历史
         sql2 = f""" DELETE FROM `tasks_history` 
                 where `task_name` = (%s)
                 """
-
         cursor.execute(sql2, (f"{task_name}",))
 
+        # 删除results表中的结果
         sql3 = f""" DELETE FROM `results` 
                 where `task_name` = (%s)
                 """
-
         cursor.execute(sql3, (f"{task_name}",))
 
+        # 删除node_data表中的节点数据
         sql4 = f""" DELETE FROM `node_data` 
                 where `task_name` = (%s)
                 """
-
         cursor.execute(sql4, (f"{task_name}",))
 
+        # 删除perf表中的性能数据
         sql5 = f""" DELETE FROM `perf` 
                 where `task_name` = (%s)
                 """
-
         cursor.execute(sql5, (f"{task_name}",))
 
+        # 提交事务
         conn.commit()
+
+        # 关闭游标和连接
         cursor.close()
         conn.close()
     except Exception as e:
+        # 如果数据库连接建立，则关闭连接
         if 'conn' in locals():
             conn.close()
+
+        # 记录错误日志
         app_logger.error(e)
+
+        # 返回错误信息
         return {"error": f"{e}"}
+
+    # 返回成功信息
     return {"success": "success"}
+
 
 
 def task_get_status(task_name):
@@ -582,42 +701,57 @@ def task_get_status(task_name):
 def task_get_history_status(task_name, runtimes):
     """
     获取数据库中任务任务的状态
-    :param runtimes:
     :param task_name: 任务名
+    :param runtimes: 任务运行次数
     :return: 成功返回任务信息，失败返回错误信息{'error': 'error'}
     """
 
     try:
+        # 日志记录：开始获取任务历史状态
         app_logger.debug(f"获取任务{task_name}历史状态")
+
+        # 读取数据库配置
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
+
+        # 连接数据库
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
 
         # 更新数据
         cursor = conn.cursor()
+        # SQL查询语句：根据任务名和运行次数获取任务状态
         sql = f""" SELECT `status` FROM `tasks_history` 
                 where `task_name` = (%s) AND `runtimes` = (%s)
                 """
+        # 日志记录：SQL查询语句
         app_logger.debug(sql)
+        # 执行SQL查询
         cursor.execute(sql, (f"{task_name}", f"{runtimes}"))
+        # 获取查询结果
         results = cursor.fetchone()
+        # 关闭游标和数据库连接
         cursor.close()
         conn.close()
+
+        # 日志记录：查询结果
         app_logger.debug(results)
+        # 根据查询结果返回任务状态或错误信息
         if results:
             return {"success": results[0]}
         else:
             return {"error": f"未查到任务{task_name}的第{runtimes}次执行"}
     except Exception as e:
+        # 异常处理：确保数据库连接关闭并记录错误日志
         if 'conn' in locals():
             conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
+
 
 
 def task_update_status(task_name, status):
@@ -1559,36 +1693,62 @@ def perf_insert_db(data):
 
 def perf_select_db(task_name, runtimes, node):
     """
+    从数据库中查询性能测试数据
 
-    :param task_name:
-    :param runtimes:
-    :param node:
-    :return:
+    :param task_name: 任务名称，用于标识特定的性能测试任务
+    :param runtimes: 运行次数，表示该任务执行的特定次数
+    :param node: 节点信息，指明执行任务的特定环境或节点
+    :return: 返回查询到的性能测试结果数据，如果发生错误则返回包含错误信息的字典
     """
 
     try:
+        # 记录查询操作开始的日志信息
         app_logger.debug(f"查询{task_name}perf数据")
+
+        # 读取数据库配置信息
         db_config = read_db_config()
         ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
+
+        # 建立数据库连接
         conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
                                charset="utf8mb4")
+
+        # 创建游标对象
         cursor = conn.cursor()
+
+        # 定义SQL查询语句
         sql = f"SELECT `result` from `perf` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
+
+        # 执行SQL查询
         cursor.execute(sql, (f"{task_name}", f"{runtimes}", f"{node}"))
+
+        # 获取查询结果
         results = cursor.fetchone()
+
+        # 记录查询结果的日志信息
         app_logger.debug(results)
+
+        # 关闭游标和数据库连接
         cursor.close()
         conn.close()
-        result = results[0]
 
+        # 处理并返回查询结果
+        result = results[0]
         return_result = ast.literal_eval(result)
         return return_result
+
     except Exception as e:
+        # 如果发生异常，确保数据库连接被正确关闭
         if 'conn' in locals():
             conn.close()
+
+        # 记录错误日志信息
         app_logger.error(f"An error occurred: {str(e)}")
+
+        # 返回错误信息
         return {"error": f"{e}"}
+

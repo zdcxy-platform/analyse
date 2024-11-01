@@ -34,8 +34,7 @@ class Task(BaseModel):
     creator = "admin"
     node = "192.168.1.1, 192.168.1.2"
     pid = ['1', '2']
-    duration=30
-
+    duration = 30
 
 
 @app.route("/task/create", methods=['POST'])
@@ -416,46 +415,72 @@ def url_data_get_format(name, number, ip):
 def url_read_optimization_measure(name):
     """
     根据指标获取优化措施
-    :param metric_name: usage_user
-    :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+
+    该函数通过GET请求接收一个指标名称作为参数，并返回与该指标相关的优化措施。
+    主要用于根据特定的性能指标提供优化建议，比如CPU使用率过高时，提供具体的优化措施。
+
+    Parameters:
+    - name (str): 指标名称，例如"usage_user"，用于确定需要优化的性能指标。
+
+    Returns:
+    - dict: 包含优化措施的字典，例如{'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
     """
+    # 调用read_optimization_measure函数获取优化措施
     return_result = read_optimization_measure(name)
+
+    # 根据返回结果的类型和内容，决定如何响应请求
     if isinstance(return_result, dict):
+        # 如果返回结果中包含错误信息，则返回400状态码和错误信息
         if return_result.get("error"):
             return return_result, 400
         else:
+            # 如果没有错误信息，则直接返回结果
             return return_result
     else:
+        # 如果返回结果不是字典类型，直接返回结果
         return return_result
-
 
 
 @app.route("/result/process/<name>", methods=['GET'])
 @siwa.doc(tags=["result"], group="result")
 def url_read_optimization_measure_process(name):
     """
-    根据指标获取优化措施
-    :param metric_name: usage_user
-    :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+    根据名称获取优化措施的处理结果。
+
+    该函数是一个Flask路由处理器，用于处理GET请求，获取特定名称的优化措施的处理结果。
+
+    :param name: 优化措施的名称，用于标识特定的优化措施。
+    :return: 返回一个包含优化措施处理结果的字典，如果出现错误，字典中将包含错误信息。
     """
+    # 调用业务逻辑函数获取优化措施的处理结果
     return_result = read_optimization_measure_process(name)
+
+    # 根据返回结果的类型和内容，决定HTTP响应的内容和状态码
     if isinstance(return_result, dict):
         if return_result.get("error"):
+            # 如果存在错误信息，返回400状态码，表示客户端错误
             return return_result, 400
         else:
+            # 如果没有错误信息，直接返回结果
             return return_result
     else:
+        # 如果返回结果不是字典，直接返回结果
         return return_result
-
 
 
 @app.route("/result/java/<name>", methods=['GET'])
 @siwa.doc(tags=["result"], group="result")
 def url_read_optimization_measure_java(name):
     """
-    根据指标获取优化措施
-    :param metric_name: usage_user
-    :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+    根据提供的名称获取Java环境下的资源优化措施。
+
+    该函数首先会根据输入的名称调用read_optimization_measure_java函数来获取优化措施信息，
+    然后根据返回结果的类型及内容决定最终返回给客户端的数据。如果返回结果是字典类型且包含"error"键，
+    表示出现了错误，则返回400状态码及错误信息；如果返回结果是字典类型但不包含"error"键，则直接返回结果；
+    如果返回结果不是字典类型，则直接返回结果。这种设计允许函数灵活处理不同类型的返回值，并给予客户端明确的响应。
+
+    :param name: 用于标识特定资源优化措施的名称
+    :return: 根据资源优化措施的查询结果，返回相应的数据或错误信息及状态码
     """
     return_result = read_optimization_measure_java(name)
     if isinstance(return_result, dict):
@@ -507,11 +532,11 @@ def url_analyse_node():
         if sql_data:
             return eval(sql_data[0])
         else:
-            sql_data = analyse_all(node,start_time,int(duration),"--","0")
+            sql_data = analyse_all(node, start_time, int(duration), "--", "0")
             sql = """INSERT INTO `result_cache` (`node`,`start_time`, `duration`, `data`, `type`)
                                 VALUES ( (%s), (%s), (%s), (%s), 'result')"""
             print(sql)
-            cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}",f"{sql_data}"))
+            cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}", f"{sql_data}"))
             conn.commit()
 
             return sql_data
@@ -556,7 +581,7 @@ def url_analyse_node_data():
         if sql_data:
             return eval(sql_data[0])
         else:
-            sql_data = analyse_all_data(node,start_time,int(duration),"--","0")
+            sql_data = analyse_all_data(node, start_time, int(duration), "--", "0")
             sql = """INSERT INTO `result_cache` (`node`,`start_time`, `duration`, `data`, `type`)
                                        VALUES ( (%s), (%s), (%s), (%s), 'result_all')"""
             cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}", f"{sql_data}"))
@@ -589,7 +614,6 @@ def node_status(ip):
     # 执行停止节点操作并获取结果
     return_result = get_node_running(ip)
     return return_result
-
 
 
 if __name__ == '__main__':
