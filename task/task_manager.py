@@ -889,6 +889,9 @@ def exec_task(task_name):
                                 pass
                             else:
                                 return {"error": response_json.get('message')}
+                        elif response.status_code == 400:
+                            response_json = response.json()
+                            return {"error": f"节点{node}返回：{response_json.get('message')}"}
                         else:
                             return {"error": f"节点{node}返回：{response.status_code}"}
 
@@ -928,6 +931,9 @@ def exec_task(task_name):
                                 pass
                             else:
                                 return {"error": response_json.get('message')}
+                        elif response.status_code == 400:
+                            response_json = response.json()
+                            return {"error": f"节点{node}返回：{response_json.get('message')}"}
                         else:
                             return {"error": f"节点{node}返回：{response.status_code}"}
 
