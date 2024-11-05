@@ -1,12 +1,22 @@
 import threading
 import time
 
+import pymysql
+import requests
+from engineio import json
+
 from analyse.analyse_manager import analyse_all, analyse_all_data
-from analyse.read_db import node_data_insert_db
-from task.input import *
-from task.logmanage import *
-from task.task_manager_db import *
+from analyse.perf_analyse import perf_save_data, perf_analyse_svg, perf_g_run
 from analyse.process_analyse import analyse_process, analyse_process_all, analyse_java, analyse_java_all
+from analyse.read_db import node_data_insert_db
+from task.input import str_num
+from task.logmanage import setup_logger, read_db_config
+from task.task_manager_db import task_select_all_name_db, task_insert_db, task_select_db, task_history_select_db, \
+    task_history_select_runtimes_db, task_select_runtimes_db, task_select_all_db, task_update_db, task_get_status, \
+    task_delete_db, task_get_duration, perf_run, result_insert_db, perf_insert_db, task_update_status, \
+    task_get_start_time, result_insert_porcess_db, task_get_node, task_get_type, task_update_start_time, \
+    task_update_runtimes, task_get_runtimes, task_history_insert_db, task_get_command, task_get_pid, result_select_db, \
+    perf_select_db, task_get_history_status, data_select_db, data_select_db_format
 
 app_logger = setup_logger("task_manager", "./logs/app.log")
 
@@ -244,8 +254,6 @@ def select_task_all():
     try:
         # 记录查询所有任务的开始信息
         app_logger.info(f"查询所有任务")
-        # 初始化一个临时列表，用于存储查询结果
-        tmp = []
         # 调用函数从数据库中查询所有任务的信息
         jmx_list_all = task_select_all_db()
         # 使用debug级别记录查询结果
@@ -406,7 +414,6 @@ def result_insert(task_name, runtimes, start_time, node_list):
         return {"error": f"{e}"}
 
 
-
 def result_analyse(data):
     """
     分析给定任务的结果。此函数首先记录分析开始的信息，然后获取任务的持续时间以计算分析等待时间，模拟耗时过程。
@@ -453,7 +460,6 @@ def result_analyse(data):
         return {"error": f"{e}"}
 
 
-
 def process_analyse_pid_run(task_name, runtimes, duration, node, pid):
     """
     进行任务分析。
@@ -487,8 +493,6 @@ def process_analyse_pid_run(task_name, runtimes, duration, node, pid):
             else:
                 # 如果分析失败，返回错误信息
                 return {"error": f"{result.get('message')}"}
-            # 记录日志
-            app_logger.debug(result)
         # 无论如何，都返回成功信息（可能会重复返回，但确保函数总是以返回成功结束）
         return {"success": "success"}
     except Exception as e:
@@ -496,7 +500,6 @@ def process_analyse_pid_run(task_name, runtimes, duration, node, pid):
         app_logger.error(e)
         # 返回错误信息
         return {"error": f"{e}"}
-
 
 
 def process_analyse_all(task_name, runtimes, duration, node, pid_list):
@@ -536,13 +539,11 @@ def process_analyse_all(task_name, runtimes, duration, node, pid_list):
         return {"error": f"{e}"}
 
 
-
 def process_analyse_pid(task_name, runtimes, duration, node, pid):
     """
     根据进程pid进行进程分析
     """
     try:
-        result_data_tmp = {}
         # 调用进程分析函数
         process_analyse_pid_run(task_name, runtimes, duration, node, pid)
         while_number = 0
@@ -571,14 +572,11 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
                         if result.get('code') == 200:
                             if result.get('data'):
                                 break
-                    else:
-                        result_data_tmp = {}
                 except Exception as e:
                     app_logger.error(e)
 
         except Exception as e:
             app_logger.error(e)
-            result_data_tmp = {}
             return {"error": f"{e}"}
 
         # 获取任务开始时间
@@ -602,7 +600,6 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
     except Exception as e:
         app_logger.error(e)
         return {"error": f"{e}"}
-
 
 
 def java_analyse_pid_run(task_name, runtimes, duration, node, pid):
@@ -635,8 +632,6 @@ def java_analyse_pid_run(task_name, runtimes, duration, node, pid):
             else:
                 # 如果失败，返回错误信息
                 return {"error": f"{result.get('message')}"}
-            # 记录调试信息
-            app_logger.debug(result)
         # 无论如何，都返回成功信息（可能会重复返回，但确保调用方知道请求已被处理）
         return {"success": "success"}
     except Exception as e:
@@ -644,7 +639,6 @@ def java_analyse_pid_run(task_name, runtimes, duration, node, pid):
         app_logger.error(e)
         # 返回异常错误信息
         return {"error": f"{e}"}
-
 
 
 def java_analyse_all(task_name, runtimes, duration, node, pid_list):
@@ -681,7 +675,6 @@ def java_analyse_all(task_name, runtimes, duration, node, pid_list):
         return {"error": f"{e}"}
 
 
-
 def java_analyse_pid(task_name, runtimes, duration, node, pid):
     """
     根据进程pid进行进程分析
@@ -693,7 +686,6 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
     :return: 分析数据
     """
     try:
-        result_data_tmp = {}
         # 调用其他函数进行分析
         java_analyse_pid_run(task_name, runtimes, duration, node, pid)
         while_number = 0
@@ -722,14 +714,12 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
                         if result.get('code') == 200:
                             if result.get('data'):
                                 break
-                    else:
-                        result_data_tmp = {}
+
                 except Exception as e:
                     app_logger.error(e)
 
         except Exception as e:
             app_logger.error(e)
-            result_data_tmp = {}
             return {"error": f"{e}"}
 
         # 获取任务开始时间
@@ -753,11 +743,6 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
     except Exception as e:
         app_logger.error(e)
         return {"error": f"{e}"}
-
-
-
-
-
 
 
 def exec_task(task_name):
@@ -830,7 +815,7 @@ def exec_task(task_name):
                 else:
                     return {"error": f"节点{node}返回：{response.status_code}"}
             task_update_start_time(task_name)
-            start_time = task_get_start_time(task_name)
+            # start_time = task_get_start_time(task_name)
             task_update_runtimes(task_name)
             runtimes = task_get_runtimes(task_name)
 
@@ -897,7 +882,7 @@ def exec_task(task_name):
 
                 # 更新任务的开始时间和运行次数
                 task_update_start_time(task_name)
-                start_time = task_get_start_time(task_name)
+                # start_time = task_get_start_time(task_name)
                 task_update_runtimes(task_name)
                 runtimes = task_get_runtimes(task_name)
                 task_history_insert_db(task_name)
@@ -939,7 +924,7 @@ def exec_task(task_name):
 
                 # 更新任务的开始时间和运行次数
                 task_update_start_time(task_name)
-                start_time = task_get_start_time(task_name)
+                # start_time = task_get_start_time(task_name)
                 task_update_runtimes(task_name)
                 runtimes = task_get_runtimes(task_name)
                 task_history_insert_db(task_name)
@@ -1002,7 +987,7 @@ def result_select(task_name, runtimes, node):
         # 对于系统任务，获取性能结果
         if task_get_type(task_name) == 'system':
             perf_result = perf_select_db(task_name, runtimes, node)
-            return_result['result']['perf'] = (perf_result)
+            return_result['result']['perf'] = perf_result
 
         # 返回最终结果
         return return_result
@@ -1010,7 +995,6 @@ def result_select(task_name, runtimes, node):
         # 记录并返回任何发生的异常
         app_logger.error(e)
         return {"error": f"{e}"}
-
 
 
 def result_data_select(task_name, runtimes, node):
@@ -1060,7 +1044,6 @@ def result_data_select(task_name, runtimes, node):
         return {"result_data_select": f"{e}"}
 
 
-
 # data_select_db_format
 
 
@@ -1093,7 +1076,6 @@ def result_data_select_format(task_name, runtimes, node):
     except Exception as e:
         app_logger.error(e)
         return {"result_data_select": f"{e}"}
-
 
 
 def perf_select(task_name, runtimes, node):
@@ -1139,7 +1121,6 @@ def perf_select(task_name, runtimes, node):
         return {"error": f"{e}"}
 
 
-
 def get_node_running(node_name):
     """
     检查指定节点上是否有数据分析任务正在运行
@@ -1169,6 +1150,10 @@ def get_node_running(node_name):
         all_node_list = []
         all_node_str = cursor.fetchall()
 
+        # 关闭游标和数据库连接
+        cursor.close()
+        conn.close()
+
         # 如果查询结果不为空，则遍历所有节点字符串
         if all_node_str:
             for node_str_1 in all_node_str:
@@ -1187,15 +1172,9 @@ def get_node_running(node_name):
 
         # 如果没有找到正在运行的任务，则返回错误信息
         return {"error": "无任务运行"}
-
-        # 关闭游标和数据库连接
-        cursor.close()
-        conn.close()
-
     except Exception as e:
         # 异常处理，如果连接已打开，则关闭连接
         if 'conn' in locals():
             conn.close()
         # 返回异常信息
         return {"error": f"error: {e}"}
-

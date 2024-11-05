@@ -1,10 +1,10 @@
 import ast
-import json
 
 import pymysql
 import requests
+
+from analyse.perf_analyse import perf_save_data
 from task.logmanage import setup_logger, read_db_config
-from analyse.perf_analyse import perf_analyse_svg, perf_save_data, perf_g_run
 
 app_logger = setup_logger("task_manager_db", "./logs/app.log")
 
@@ -952,7 +952,7 @@ def task_update_start_time(task_name):
                     where `task_name` = (%s)
                     """
         app_logger.debug(sql)
-        cursor.execute(sql, (f"{task_name}"))
+        cursor.execute(sql, f"{task_name}")
         conn.commit()
         cursor.close()
         conn.close()

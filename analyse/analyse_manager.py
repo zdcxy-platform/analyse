@@ -2,7 +2,8 @@ import copy
 
 from analyse.read_db import read_analyse_db, read_optimization_measure_db, node_data_insert_db, \
     read_process_optimization_measure_db, read_java_optimization_measure_db
-from analyse.read_influxdb2 import *
+from analyse.read_influxdb2 import cpu_influxdb2, memory_influxdb2, disk_influxdb2, network_influxdb2, os_influxdb2, \
+    pcie_influxdb2
 from task.logmanage import setup_logger
 
 app_logger = setup_logger("analyse_manager", "./logs/app.log")
@@ -100,8 +101,6 @@ def perform_comparison_cpu(tmp, analyse_data, tele_one):
     return False
 
 
-
-
 def analyse_cpu(ip, start_time, duration, task_name, runtimes):
     """
     分析指定IP地址的CPU使用情况。
@@ -139,7 +138,7 @@ def analyse_cpu(ip, start_time, duration, task_name, runtimes):
             tmp = analyse.get(tele_one)
 
             # 如果当前指标有配置信息，则进行性能比较
-            if (tmp):
+            if tmp:
                 # 对当前指标的CPU使用情况进行分析和比较，返回比较结果
                 perform_comparison_cpu_value = perform_comparison_cpu(tmp, analyse_data, tele_one)
 
@@ -180,11 +179,10 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
         node_data_insert_db(ip, 'CPU', start_time, analyse_data, duration, task_name, runtimes)
 
         # 初始化存储所有分析数据的列表
-        analyse_all_data = []
+        analyse_all_data_tmp = []
         # 遍历分析配置
         for tele_one in analyse:
             tmp = analyse.get(tele_one)
-            tmp_all = {}
             if tmp:
                 value = analyse_data.get(tele_one)
                 if value is None:
@@ -206,7 +204,7 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                analyse_all_data.append(tmp_all)
+                analyse_all_data_tmp.append(tmp_all)
             else:
                 # 如果配置中不存在当前项，处理为"未采集"
                 tmp.update({'采集值': "未采集"})
@@ -215,15 +213,13 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                analyse_all_data.append(tmp_all)
-        return analyse_all_data
+                analyse_all_data_tmp.append(tmp_all)
+        return analyse_all_data_tmp
     except Exception as e:
         # 记录异常信息
         app_logger.error(e)
         # 返回空列表
         return []
-
-
 
 
 def update_dict_memory(tmp, analyse_data, tele_one):
@@ -235,7 +231,7 @@ def update_dict_memory(tmp, analyse_data, tele_one):
         if isinstance(value, float):
             if value.is_integer():
                 value = int(value)
-        if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent")| (
+        if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
                 tmp.get('指标') == "swpcad100") | (tmp.get('指标') == "swapused"):
             tmp.update({'采集值': f"{value}%"})
             tmp["对比值"] = f"{tmp.get('对比值')}%"
@@ -251,6 +247,7 @@ def update_dict_memory(tmp, analyse_data, tele_one):
         del tmp["对比规则"]
         return tmp
     return
+
 
 def perform_comparison_memory(tmp, analyse_data, tele_one):
     """
@@ -303,7 +300,6 @@ def perform_comparison_memory(tmp, analyse_data, tele_one):
     return False
 
 
-
 def analyse_memory(ip, start_time, duration, task_name, runtimes):
     """
     分析指定IP地址在指定时间范围内的内存使用情况。
@@ -334,7 +330,7 @@ def analyse_memory(ip, start_time, duration, task_name, runtimes):
             # 从analyse中获取当前数据点对应的配置信息。
             tmp = analyse.get(tele_one)
             # 如果当前数据点有配置信息，则进行性能比较。
-            if (tmp):
+            if tmp:
                 # 对当前数据点的内存使用情况进行性能比较，返回比较结果。
                 perform_comparison_memory_value = perform_comparison_memory(tmp, analyse_data, tele_one)
                 # 如果比较结果存在，则将其添加到返回结果列表中。
@@ -374,14 +370,13 @@ def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
         node_data_insert_db(ip, '内存', start_time, analyse_data, duration, task_name, runtimes)
 
         # 初始化用于存储全部分析数据和返回结果的列表
-        analyse_all_data = []
+        analyse_all_data_tmp = []
         return_result = []
 
         # 遍历分析配置，处理每个指标的数据
         for tele_one in analyse:
             tmp = analyse.get(tele_one)
-            tmp_all = {}
-            if (tmp):
+            if tmp:
                 # 尝试获取指标的实际采集值
                 value = analyse_data.get(tele_one)
                 # 如果采集值为空，则标记为“未采集”
@@ -398,8 +393,8 @@ def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
                         tmp.update({'采集值': f"{value}%"})
                         # tmp["对比值"] = f"{tmp.get('对比值')}%"
                     elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (
-                         tmp.get('指标') == "swpcad") | (tmp.get('指标') == "available") | (
-                        tmp.get('指标') == "buffered") | (tmp.get('指标') == "cached"):
+                            tmp.get('指标') == "swpcad") | (tmp.get('指标') == "available") | (
+                            tmp.get('指标') == "buffered") | (tmp.get('指标') == "cached"):
                         tmp.update({'采集值': convert_bytes2(value)})
                         # tmp["对比值"] = f"{tmp.get('对比值')}%"
                     else:
@@ -413,16 +408,15 @@ def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                analyse_all_data.append(tmp_all)
+                analyse_all_data_tmp.append(tmp_all)
 
         # 返回处理后的全部分析数据
-        return analyse_all_data
+        return analyse_all_data_tmp
     except Exception as e:
         # 记录错误信息
         app_logger.error(e)
         # 在异常情况下返回空列表
         return []
-
 
 
 def convert_bytes(num):
@@ -474,7 +468,6 @@ def convert_bytes2(num):
         num /= 1024.0
 
 
-
 def update_dict_disk(tmp, analyse_data, tele_one, device_name, value):
     """
     更新字典中的值，并根据条件添加百分比符号。
@@ -504,8 +497,6 @@ def update_dict_disk(tmp, analyse_data, tele_one, device_name, value):
             value.update({f"{device_name}": analyse_data.get(tele_one)})
         return tmp
     return
-
-
 
 
 def analyse_disk(ip, start_time, duration, task_name, runtimes):
@@ -571,25 +562,29 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
 
                         # 根据对比规则更新字典
                         if tmp.get("对比规则") == "大于" and float(float_analyse_data_value) > float(float_tmp_value):
-                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name, value)
 
-                        elif tmp.get("对比规则") == "大于等于" and float(float_analyse_data_value) >= float(float_tmp_value):
-                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
+                        elif tmp.get("对比规则") == "大于等于" and float(float_analyse_data_value) >= float(
+                                float_tmp_value):
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name, value)
 
                         elif tmp.get("对比规则") == "小于" and float(float_analyse_data_value) < float(float_tmp_value):
-                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name, value)
 
-                        elif tmp.get("对比规则") == "小于等于" and float(float_analyse_data_value) <= float(float_tmp_value):
-                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
+                        elif tmp.get("对比规则") == "小于等于" and float(float_analyse_data_value) <= float(
+                                float_tmp_value):
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name, value)
 
-                        elif tmp.get("对比规则") == "等于" and float(float_analyse_data_value) == float(float_tmp_value):
-                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
+                        elif tmp.get("对比规则") == "等于" and float(float_analyse_data_value) == float(
+                                float_tmp_value):
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name, value)
 
-                        elif tmp.get("对比规则") == "不等于" and float(float_analyse_data_value) != float(float_tmp_value):
-                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
+                        elif tmp.get("对比规则") == "不等于" and float(float_analyse_data_value) != float(
+                                float_tmp_value):
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name, value)
 
                         elif tmp.get("对比规则") == "所有":
-                            update_dict_disk(tmp, analyse_data, tele_one, device_name,value)
+                            update_dict_disk(tmp, analyse_data, tele_one, device_name, value)
 
                         else:
                             pass
@@ -610,7 +605,6 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
         return []
 
 
-
 def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
     """
     分析指定IP的磁盘数据，并将结果整理成统一格式。
@@ -625,7 +619,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
     - 一个列表，其中包含所有分析数据的整合结果
     """
     try:
-    # if True:
+        # if True:
         app_logger.debug(f"分析节点{ip}磁盘，时间为：{start_time}")
         analyse = read_analyse_db("存储")
         analyse_data_all_tmp = disk_influxdb2(ip, start_time, duration)
@@ -655,7 +649,6 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
 
             if analyse.get(tele_one).get('分类') == '设备消耗':
                 value = {}
-                tmp = {}
                 tmp_all = {}
                 if analyse_data_all_io:
                     for device_name in analyse_data_all_io:
@@ -673,9 +666,9 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                                 if one_value.is_integer():
                                     one_value = int(one_value)
                             if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                                    value.update({f"{device_name}": convert_bytes(one_value)})
+                                value.update({f"{device_name}": convert_bytes(one_value)})
                             else:
-                                    value.update({f"{device_name}": one_value})
+                                value.update({f"{device_name}": one_value})
                         tmp_all = copy.deepcopy(tmp)
                         del tmp_all["对比值"]
                         del tmp_all["对比规则"]
@@ -692,7 +685,6 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                 analyse_all_data_all.append(tmp_all)
             elif analyse.get(tele_one).get('分类') == '硬盘信息':
                 value = {}
-                tmp = {}
                 tmp_all = {}
                 if analyse_data_all_hard:
                     for device_name in analyse_data_all_hard:
@@ -729,7 +721,6 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                 analyse_all_data_all.append(tmp_all)
             elif analyse.get(tele_one).get('分类') == '文件系统信息':
                 value = {}
-                tmp = {}
                 tmp_all = {}
                 if analyse_data_all_fs:
                     for device_name in analyse_data_all_fs:
@@ -795,8 +786,6 @@ def update_dict_network(tmp, analyse_data, tele_one, device_name, value):
     return
 
 
-
-
 def analyse_network(ip, start_time, duration, task_name, runtimes):
     """
     分析网络状况。
@@ -829,7 +818,6 @@ def analyse_network(ip, start_time, duration, task_name, runtimes):
         # 遍历分析配置中的每个指标
         for tele_one in analyse:
             # 初始化计数器和值字典
-            conture = 0
             value = {}
             # 遍历每个设备名称
             for device_name in analyse_data_all:
@@ -1064,6 +1052,7 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
         app_logger.error(e)
         return []
 
+
 def update_dict_os(tmp, analyse_data, tele_one):
     """
     更新字典中的值，并根据条件添加百分比符号。
@@ -1078,7 +1067,7 @@ def update_dict_os(tmp, analyse_data, tele_one):
     """
     # 检查特定的指标，此指标不需要更新采集值
     if tmp.get("指标") == "dirty_background_ration_1":
-       pass
+        pass
     # 从analyse_data中获取对应的值
     one_value = analyse_data.get(tele_one)
     # 如果获取到的值是浮点数，并且是整数，则将其转换为整数类型
@@ -1092,7 +1081,6 @@ def update_dict_os(tmp, analyse_data, tele_one):
     del tmp["对比规则"]
     # 返回更新后的tmp字典
     return tmp
-
 
 
 def analyse_os(ip, start_time, duration, task_name, runtimes):
@@ -1121,7 +1109,7 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
             return []
         for tele_one in analyse_data:
             tmp = analyse.get(tele_one)
-            if (tmp):
+            if tmp:
                 try:
                     del tmp["分类"]
                     if tmp.get("指标") == "dirty_background_ration_1":
@@ -1165,6 +1153,7 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
                     else:
                         pass
                 except Exception as e:
+                    app_logger.error(f"{e}")
                     try:
                         if tmp.get("对比规则") == "等于":
                             if analyse_data.get(tele_one) == tmp.get("对比值"):
@@ -1180,6 +1169,7 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
         app_logger.error(e)
         return []
 
+
 def analyse_os_data(ip, start_time, duration, task_name, runtimes):
     """
     分析操作系统数据。
@@ -1192,7 +1182,7 @@ def analyse_os_data(ip, start_time, duration, task_name, runtimes):
     - runtimes: 运行次数。
 
     返回:
-    - analyse_all_data: 分析结果数据列表。
+    - analyse_all_data_tmp: 分析结果数据列表。
     """
     try:
         # if True:
@@ -1203,11 +1193,13 @@ def analyse_os_data(ip, start_time, duration, task_name, runtimes):
         analyse_data = os_info
         node_data_insert_db(ip, 'OS配置', start_time, analyse_data, duration, task_name, runtimes)
 
-        analyse_all_data = []
+        analyse_all_data_tmp = []
         for tele_one in analyse:
             tmp = analyse.get(tele_one)
-            if (tmp):
-                if tmp.get("指标") == "dirty_background_ration_1" or tmp.get("指标") == "dirty_expire_centiseconds_1" or tmp.get("指标") == "dirty_ration_1" or tmp.get("指标") == "dirty_writeback_centisecs_1":
+            if tmp:
+                if tmp.get("指标") == "dirty_background_ration_1" or tmp.get(
+                        "指标") == "dirty_expire_centiseconds_1" or tmp.get("指标") == "dirty_ration_1" or tmp.get(
+                        "指标") == "dirty_writeback_centisecs_1":
                     continue
 
                 value = analyse_data.get(tele_one)
@@ -1224,17 +1216,15 @@ def analyse_os_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                analyse_all_data.append(tmp_all)
+                analyse_all_data_tmp.append(tmp_all)
             else:
                 pass
-        # print(analyse_all_data)
+        # print(analyse_all_data_tmp)
 
-        return analyse_all_data
+        return analyse_all_data_tmp
     except Exception as e:
         app_logger.error(e)
         return []
-
-
 
 
 def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
@@ -1276,10 +1266,8 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
                 analyse_all_data_all.append(tmp_all)
             return analyse_all_data_all
         for tele_one in analyse:
-            conture = 0
             value = {}
             tmp = {}
-            tmp_all = {}
             for device_name in analyse_data_all:
 
                 analyse_data = analyse_data_all[f'{device_name}']
@@ -1313,15 +1301,12 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
                 tmp_all.update({'采集值': "未采集"})
                 analyse_all_data_all.append(tmp_all)
 
-
         # print(analyse_all_data_all)
 
         return analyse_all_data_all
     except Exception as e:
         app_logger.error(e)
         return []
-
-
 
 
 def analyse_all(ip, start_time, duration, task_name, runtimes):

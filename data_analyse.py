@@ -1,13 +1,18 @@
 import io
 
-from flask import Flask, request, render_template, send_file
+import pymysql
+from flask import Flask, request, send_file
 from pydantic import BaseModel
-from collections import OrderedDict
-from flask_siwadoc_jm import SiwaDoc
-from task.logmanage import *
-from task.task_manager import *
+
 from analyse.analyse_manager import read_optimization_measure, analyse_all, analyse_all_data, \
     read_optimization_measure_process, read_optimization_measure_java
+from flask_siwadoc_jm import SiwaDoc
+from task.input import ip_address
+from task.logmanage import get_app_path, read_db_config, read_app_config
+from task.task_manager import create_task, update_task, select_task, select_task_all, exec_task, select_task_history, \
+    select_task_runtimes_history, result_select, result_data_select, delete_task, result_data_select_format, \
+    get_node_running
+from task.task_manager_db import task_get_type
 
 app = Flask(__name__, template_folder=f'{get_app_path()}/templates', static_folder=f'{get_app_path()}/static')
 
@@ -100,7 +105,6 @@ def url_task_edit():
 
     通过传入的任务数据更新数据库中的任务信息。如果任务不存在、任务正在运行、任务名格式不正确或更新操作失败，则返回相应的错误信息。
     
-    :param data: 包含任务名称和更新信息的字典。
     :return: 更新操作的结果，成功时返回成功信息，失败时返回错误信息。
     """
     data = request.get_json()
@@ -218,8 +222,6 @@ def url_task_history_number(name, number):
     """
     根据任务名称和运行次数，从数据库中查询并返回指定任务的历史运行时长数据。
     
-    :param task_name: 任务名称，用于查询任务历史数据的关键标识。
-    :param runtimes: 运行次数。
     :return: 返回查询结果，如果任务不存在或参数不合法，则返回错误信息。
     """
     return_result = select_task_runtimes_history(name, number)
@@ -518,11 +520,11 @@ def url_analyse_node():
             return {'error': "参数错误"}, 400
         db_config = read_db_config()
         ip = db_config['ip']
-        port = db_config['port']
+        port_tmp = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
-        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+        conn = pymysql.connect(host=ip, port=int(port_tmp), user=username, password=password, db=database,
                                charset="utf8mb4")
 
         cursor = conn.cursor()
@@ -538,9 +540,10 @@ def url_analyse_node():
             print(sql)
             cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}", f"{sql_data}"))
             conn.commit()
+            cursor.close()
 
             return sql_data
-        cursor.close()
+        
     except Exception as e:
         return {'error': f"参数错误:{e}"}, 400
 
@@ -567,11 +570,11 @@ def url_analyse_node_data():
 
         db_config = read_db_config()
         ip = db_config['ip']
-        port = db_config['port']
+        port_tmp = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
-        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+        conn = pymysql.connect(host=ip, port=int(port_tmp), user=username, password=password, db=database,
                                charset="utf8mb4")
 
         cursor = conn.cursor()
@@ -586,8 +589,9 @@ def url_analyse_node_data():
                                        VALUES ( (%s), (%s), (%s), (%s), 'result_all')"""
             cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}", f"{sql_data}"))
             conn.commit()
+            cursor.close()
             return data
-        cursor.close()
+        
     except Exception as e:
         return {'error': f"参数错误:{e}"}, 400
 

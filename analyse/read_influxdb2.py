@@ -9,10 +9,12 @@ app_logger = setup_logger("read_influxdb2", "./logs/app.log")
 
 def cpu_influxdb2(ip, start_time, duration):
     """
+    从InfluxDB2获取指定IP和时间范围内的CPU使用情况。
 
-    :param ip:
-    :param start_time:
-    :return:{'usage_guest': 0.0, 'usage_guest_nice': 0.0, 'usage_idle': 90.74, 'usage_iowait': 0.03, 'usage_irq': 0.0, 'usage_nice': 0.0, 'usage_softirq': 0.05, 'usage_steal': 0.0, 'usage_system': 2.2, 'usage_user': 6.97, 'plist': 4133.5, 'runq-sz': 19.0, 'context_switches': 133235452144.53, 'blocked': 0.0, 'paging': 0.0, 'sleeping': 625.53, 'unknown': 0.0, 'zombies': 0.0, 'load1': 11.7, 'load15': 12.96, 'load5': 11.77, 'n_cpus': 128.0, 'cpu_type': {'"CPU01"': 'Phytium_S2500/64', '"CPU02"': 'Phytium_S2500/64'}, 'MHz': {'"CPU01"': '2100MHz', '"CPU02"': '2100MHz'}, 'core_sum': '128', 'cpu_model': 'Phytium_S2500/64'}
+    :param ip: 设备IP地址，用于查询特定设备的CPU数据。
+    :param start_time: 开始时间，格式为"%Y-%m-%d %H:%M:%S"，用于指定查询的起始时间。
+    :param duration: 持续时间（秒），用于指定从开始时间起查询的数据持续时间。
+    :return: 包含CPU使用情况的字典，包括各种CPU使用率、负载、内存页等信息。
     """
     # 获取influxdb2配置
     try:
@@ -57,7 +59,6 @@ def cpu_influxdb2(ip, start_time, duration):
                             return_result[f'{field}'].append({f'{record["cpu_interrupt_number"]}': record.get_value()})
                     except Exception as e:
                         app_logger.error(e)
-
 
             query = f"""
                     from(bucket: "{bucket}")
@@ -248,10 +249,12 @@ def cpu_influxdb2(ip, start_time, duration):
 
 def memory_influxdb2(ip, start_time, duration):
     """
+    根据指定的IP和时间范围，从InfluxDB2中查询内存相关数据。
 
-    :param ip:
-    :param start_time:
-    :return:{'context_switches': 34814.35}
+    :param ip: 设备IP地址，用于标识数据来源。
+    :param start_time: 开始时间，格式为"%Y-%m-%d %H:%M:%S"，表示查询的起始时间。
+    :param duration: 持续时间，以秒为单位，表示查询的时间范围长度。
+    :return: 包含内存数据的字典，例如{'context_switches': 34814.35}。
     """
     try:
         app_logger.debug(f"memory_influxdb2")
@@ -390,10 +393,12 @@ def memory_influxdb2(ip, start_time, duration):
 
 def disk_influxdb2(ip, start_time, duration):
     """
+    根据指定的IP和时间范围，从InfluxDB2中查询磁盘相关数据。
 
-    :param ip:
-    :param start_time:
-    :return:{'context_switches': 34814.35}
+    :param ip: 设备IP地址，用于定位设备。
+    :param start_time: 开始时间，以字符串形式给出，格式为"YYYY-MM-DD HH:MM:SS"。
+    :param duration: 持续时间，以秒为单位，用于确定查询的时间范围。
+    :return: 包含磁盘数据的结果字典，例如{'context_switches': 34814.35}。
     """
     try:
         app_logger.debug(f"disk_influxdb2")
@@ -568,7 +573,7 @@ def network_influxdb2(ip, start_time, duration):
         time_utc_end = time_utc + timedelta(seconds=duration)
         start_iso_time = time_utc.isoformat()
         end_iso_time = time_utc_end.isoformat()
-        
+
         # 从配置中获取数据库桶名称
         bucket = influxdb_conf.get('bucket')
 
@@ -682,10 +687,12 @@ def network_influxdb2(ip, start_time, duration):
 
 def os_influxdb2(ip, start_time, duration):
     """
+    根据指定的IP和时间范围，从InfluxDB2中查询操作系统的上下文切换次数。
 
-    :param ip:
-    :param start_time:
-    :return:{'context_switches': 34814.35}
+    :param ip: 设备IP地址，用于定位数据源。
+    :param start_time: 开始时间，以字符串形式给出，格式为"%Y-%m-%d %H:%M:%S"。
+    :param duration: 查询的时间段长度，以秒为单位。
+    :return: 包含上下文切换次数的字典，如{'context_switches': 34814.35}。
     """
     try:
         # if True:
@@ -759,10 +766,12 @@ def os_influxdb2(ip, start_time, duration):
 
 def pcie_influxdb2(ip, start_time, duration):
     """
+    根据给定的IP和时间参数，从InfluxDB2中查询PCIE相关数据。
 
-    :param ip:
-    :param start_time:
-    :return:{'context_switches': 34814.35}
+    :param ip: 设备IP地址，用于定位设备。
+    :param start_time: 开始时间，用于指定查询的起始时间。
+    :param duration: 持续时间，用于指定查询的时间范围。
+    :return: 包含上下文切换次数的字典，如{'context_switches': 34814.35}。
     """
     try:
         app_logger.debug(f"disk_influxdb2")
