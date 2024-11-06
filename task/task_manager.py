@@ -1173,8 +1173,5 @@ def get_node_running(node_name):
         # 如果没有找到正在运行的任务，则返回错误信息
         return {"error": "无任务运行"}
     except Exception as e:
-        # 异常处理，如果连接已打开，则关闭连接
-        if 'conn' in locals():
-            conn.close()
         # 返回异常信息
         return {"error": f"error: {e}"}

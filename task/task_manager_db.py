@@ -61,8 +61,6 @@ def task_insert_db(data):
                     );"""
         cursor.execute(sql2)
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"An error occurred: {str(e)}")
         return e
     # 插入数据
@@ -88,10 +86,6 @@ def task_insert_db(data):
         conn.commit()
         cursor.close()
     except Exception as e:
-        conn.rollback()
-        # 确认关闭连接
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         app_logger.error(data)
         return {"error": f"{e}"}
@@ -136,8 +130,6 @@ def task_history_insert_db(task_name):
                     );"""
         cursor.execute(sql2)
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
 
@@ -159,10 +151,6 @@ def task_history_insert_db(task_name):
         conn.commit()
         cursor.close()
     except Exception as e:
-        conn.rollback()
-        # 确认关闭连接
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -297,10 +285,6 @@ def task_history_select_db(task_name):
             # 如果没有查询到结果，返回空列表
             return return_results
     except Exception as e:
-        # 异常处理，确保数据库连接被关闭
-        if 'conn' in locals():
-            conn.close()
-
         # 记录错误日志
         app_logger.error(f"An error occurred: {str(e)}")
 
@@ -374,10 +358,6 @@ def task_history_select_runtimes_db(task_name, runtimes):
         return results_data
 
     except Exception as e:
-        # 异常处理，确保数据库连接关闭
-        if 'conn' in locals():
-            conn.close()
-
         # 记录错误日志
         app_logger.error(f"An error occurred: {str(e)}")
 
@@ -437,10 +417,6 @@ def task_select_runtimes_db(task_name):
         # 返回查询结果
         return return_results
     except Exception as e:
-        # 异常处理，确保数据库连接被关闭
-        if 'conn' in locals():
-            conn.close()
-
         # 记录错误日志
         app_logger.error(f"An error occurred: {str(e)}")
 
@@ -487,8 +463,6 @@ def task_select_all_db():
             })
         return tmp
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
 
@@ -521,8 +495,6 @@ def task_select_all_name_db():
             tmp.append(f"{jmx_list[0]}")
         return tmp
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
 
@@ -575,8 +547,6 @@ def task_update_db(data):
         cursor.close()
         conn.close()
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
     return {"success": "success"}
@@ -646,10 +616,6 @@ def task_delete_db(task_name):
         cursor.close()
         conn.close()
     except Exception as e:
-        # 如果数据库连接建立，则关闭连接
-        if 'conn' in locals():
-            conn.close()
-
         # 记录错误日志
         app_logger.error(e)
 
@@ -692,8 +658,6 @@ def task_get_status(task_name):
         app_logger.debug(results)
         return {"success": results[0]}
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -746,9 +710,6 @@ def task_get_history_status(task_name, runtimes):
         else:
             return {"error": f"未查到任务{task_name}的第{runtimes}次执行"}
     except Exception as e:
-        # 异常处理：确保数据库连接关闭并记录错误日志
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -789,8 +750,6 @@ def task_update_status(task_name, status):
         cursor.close()
         conn.close()
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return e
     return 1
@@ -826,8 +785,6 @@ def task_get_runtimes(task_name):
         app_logger.debug(results)
         return results[0]
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -873,8 +830,6 @@ def task_update_runtimes(task_name):
         conn.close()
         return {"success": "success"}
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -911,8 +866,6 @@ def task_get_start_time(task_name):
         start_time_tmp = start_time.strftime("%Y-%m-%d %H:%M:%S")
         return start_time_tmp
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -958,8 +911,6 @@ def task_update_start_time(task_name):
         conn.close()
         return {"success": "success"}
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -994,8 +945,6 @@ def task_get_type(task_name):
         app_logger.debug(results)
         return results[0]
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -1030,8 +979,6 @@ def task_get_pid(task_name):
         app_logger.debug(results)
         return eval(results[0])
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -1066,8 +1013,6 @@ def task_get_command(task_name):
         app_logger.debug(results)
         return results[0]
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -1102,8 +1047,6 @@ def task_get_node(task_name):
         app_logger.debug(results)
         return results[0]
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -1142,8 +1085,6 @@ def task_get_duration(task_name):
             duration = 300
         return duration
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         return 300
 
@@ -1179,8 +1120,6 @@ def result_insert_db(data):
                     );"""
         cursor.execute(sql)
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
     # 插入数据
@@ -1195,10 +1134,6 @@ def result_insert_db(data):
         conn.commit()
         cursor.close()
     except Exception as e:
-        conn.rollback()
-        # 确认关闭连接
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         app_logger.error(data)
         return {"error": f"{e}"}
@@ -1237,8 +1172,6 @@ def result_insert_porcess_db(data):
                     );"""
         cursor.execute(sql)
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
     # 插入数据
@@ -1254,10 +1187,6 @@ def result_insert_porcess_db(data):
         conn.commit()
         cursor.close()
     except Exception as e:
-        conn.rollback()
-        # 确认关闭连接
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         app_logger.error(data)
         return {"error": f"{e}"}
@@ -1583,8 +1512,6 @@ def source_data_select_db(task_name, runtimes, node):
         # print(return_result)
         return return_result
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"data_select_db: {str(e)}")
         return_result = {
             'task_name': task_name,
@@ -1650,8 +1577,6 @@ def perf_insert_db(data):
                     );"""
         cursor.execute(sql)
     except Exception as e:
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
     # 插入数据
@@ -1680,10 +1605,6 @@ def perf_insert_db(data):
         conn.commit()
         cursor.close()
     except Exception as e:
-        conn.rollback()
-        # 确认关闭连接
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(e)
         app_logger.error(data)
         return {"error": f"{e}"}
@@ -1742,10 +1663,6 @@ def perf_select_db(task_name, runtimes, node):
         return return_result
 
     except Exception as e:
-        # 如果发生异常，确保数据库连接被正确关闭
-        if 'conn' in locals():
-            conn.close()
-
         # 记录错误日志信息
         app_logger.error(f"An error occurred: {str(e)}")
 

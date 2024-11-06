@@ -69,9 +69,6 @@ def read_analyse_db(module):
         return results_data
 
     except Exception as e:
-        # 如果发生异常，检查并关闭数据库连接
-        if 'conn' in locals():
-            conn.close()
         # 记录异常错误
         app_logger.error(f"read_analyse_db: {str(e)}")
         # 返回空列表表示失败
@@ -149,9 +146,6 @@ def read_process_analyse_db():
         return results_data
 
     except Exception as e:
-        # 如果在执行过程中遇到异常，关闭数据库连接
-        if 'conn' in locals():
-            conn.close()
 
         # 记录错误信息到日志
         app_logger.error(f"read_analyse_db: {str(e)}")
@@ -231,10 +225,6 @@ def read_java_analyse_db():
         return results_data
 
     except Exception as e:
-        # 如果在执行过程中遇到异常，关闭数据库连接
-        if 'conn' in locals():
-            conn.close()
-
         # 记录错误信息到日志
         app_logger.error(f"read_analyse_db: {str(e)}")
 
@@ -290,9 +280,6 @@ def read_optimization_measure_db(metric_name):
         return results_data
 
     except Exception as e:
-        # 在发生异常时关闭数据库连接，并记录错误
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"read_optimization_measure_db: {str(e)}")
         return {}
 
@@ -342,9 +329,6 @@ def read_process_optimization_measure_db(metric_name):
         return results_data
 
     except Exception as e:
-        # 在发生异常时关闭数据库连接并记录错误
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"read_optimization_measure_db: {str(e)}")
         return {"error": f"{e}"}
 
@@ -394,9 +378,6 @@ def read_java_optimization_measure_db(metric_name):
         return results_data
 
     except Exception as e:
-        # 在发生异常时关闭数据库连接并记录错误
-        if 'conn' in locals():
-            conn.close()
         app_logger.error(f"read_optimization_measure_db: {str(e)}")
         return {"error": f"{e}"}
 
@@ -451,9 +432,6 @@ def node_data_insert_db(node, type, start_time, data, duration, task_name, runti
         # 执行建表SQL语句
         cursor.execute(sql2)
     except Exception as e:
-        # 异常处理：关闭数据库连接
-        if 'conn' in locals():
-            conn.close()
         # 记录错误日志并返回错误信息
         app_logger.error(f"任务信息插入历史数据库: {str(e)}")
         return {"error": f"{e}"}
@@ -470,11 +448,6 @@ def node_data_insert_db(node, type, start_time, data, duration, task_name, runti
         # 关闭游标
         cursor.close()
     except Exception as e:
-        # 异常处理：回滚事务
-        conn.rollback()
-        # 确认关闭连接
-        if 'conn' in locals():
-            conn.close()
         # 记录错误日志并返回错误信息
         app_logger.error(f"任务信息插入历史数据库:{e}")
         return {"error": f"{e}"}
