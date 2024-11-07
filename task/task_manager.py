@@ -6,7 +6,7 @@ import requests
 from engineio import json
 
 from analyse.analyse_manager import analyse_all, analyse_all_data
-from analyse.perf_analyse import perf_save_data, perf_analyse_svg, perf_g_run
+from analyse.perf_analyse import perf_save_data, perf_analyse_svg, perf_g_run, perf_analyse_top30
 from analyse.process_analyse import analyse_process, analyse_process_all, analyse_java, analyse_java_all
 from analyse.read_db import node_data_insert_db
 from task.input import str_num
@@ -443,6 +443,15 @@ def result_analyse(data):
 
         # 生成性能分析图表
         perf_analyse_svg(data)
+        data_result = perf_analyse_top30(data)
+        data_result_all = {
+                'task_name': data.get("task_name"),
+                'runtimes': data.get("runtimes"),
+                'node': data.get("node"),
+                'result': data_result,
+                'result_data': data_result
+            }
+        result_insert_db(data_result_all)
 
         # 更新任务状态为完成
         task_update_status(task_name=data.get("task_name"), status=f"completed")
