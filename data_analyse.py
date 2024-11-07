@@ -321,14 +321,7 @@ def url_data_get(name, number, ip):
     # 获取任务类型
     task_type = task_get_type(name)
 
-    if task_type == "function":
-        # 构建SVG文件路径并读取文件内容
-        path = f"{get_app_path()}/data/{name}/{number}/{ip}/out.svg"
-        with open(path, 'rb') as f:
-            svg = f.read()
-        # 返回SVG文件内容
-        return send_file(io.BytesIO(svg), mimetype='image/svg+xml')
-    elif task_type == "system":
+    if task_type == "system" or task_type == "function":
         # 对于系统任务，查询并返回结果数据
         return_result1 = result_data_select(name, number, ip)
         return_result = return_result1
