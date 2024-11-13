@@ -21,8 +21,13 @@ def update_dict_cpu(tmp, analyse_data, tele_one):
     返回:
     更新后的tmp字典，如果包含'usage'则值会带有百分比符号。
     """
+    # 输入验证
+    if not isinstance(analyse_data, dict) or not isinstance(tele_one, str) or not isinstance(tmp, dict):
+        raise ValueError("Invalid input types")
+
     # 从analyse_data字典中获取值
     value = analyse_data.get(tele_one)
+
     # 确保值存在
     if value is not None:
         # 如果值是浮点数，检查是否为整数
@@ -30,22 +35,27 @@ def update_dict_cpu(tmp, analyse_data, tele_one):
             if value.is_integer():
                 # 将浮点数转换为整数
                 value = int(value)
+
         # 根据指标名称更新采集值和对比值
-        if 'usage' in tmp.get('指标'):
+        if 'usage' in tmp.get('指标', ''):
             # 如果指标包含'usage'，则添加百分比符号
             tmp['采集值'] = f"{value}%"
-            tmp["对比值"] = f"{tmp.get('对比值')}%"
+            if '对比值' in tmp:
+                tmp["对比值"] = f"{tmp.get('对比值')}%"
         else:
             # 否则直接赋值
             tmp['采集值'] = value
+
         # 删除不必要的键
-        del tmp["对比值"]
-        del tmp["对比规则"]
-        del tmp["分类"]
+        for key in ["对比值", "对比规则", "分类"]:
+            if key in tmp:
+                del tmp[key]
+
         # 返回更新后的字典
         return tmp
-    # 如果没有找到值，直接返回None
-    return
+
+    # 如果没有找到值，返回空字典
+    return {}
 
 
 def perform_comparison_cpu(tmp, analyse_data, tele_one):
@@ -60,45 +70,42 @@ def perform_comparison_cpu(tmp, analyse_data, tele_one):
     返回:
     如果对比规则匹配，则返回更新后的数据字典，否则返回False。
     """
-    # 获取对比值
+    # 提取对比规则和对比值
+    comparison_rule = tmp.get("对比规则")
     comparison_value = tmp.get("对比值")
+
     if comparison_value is not None:
         try:
             # 将对比值转换为浮点数
-            float_comparison_value = comparison_value
+            float_comparison_value = float(comparison_value)
             # 获取需要比较的数据项
             value_to_compare = analyse_data.get(tele_one)
 
+            if value_to_compare is None:
+                app_logger.error(f"数据项 {tele_one} 不存在: {analyse_data}")
+                return False
+
+            # 将数据项转换为浮点数
+            float_value_to_compare = float(value_to_compare)
+
             # 根据不同的对比规则执行相应的比较操作
-            # 大于
-            if tmp.get("对比规则") == "大于" and float(value_to_compare) > float(float_comparison_value):
-                return update_dict_cpu(tmp, analyse_data, tele_one)
-            # 大于等于
-            elif tmp.get("对比规则") == "大于等于" and float(value_to_compare) >= float(float_comparison_value):
-                return update_dict_cpu(tmp, analyse_data, tele_one)
-            # 小于
-            elif tmp.get("对比规则") == "小于" and float(value_to_compare) < float(float_comparison_value):
-                return update_dict_cpu(tmp, analyse_data, tele_one)
-            # 小于等于
-            elif tmp.get("对比规则") == "小于等于" and float(value_to_compare) <= float(float_comparison_value):
-                return update_dict_cpu(tmp, analyse_data, tele_one)
-            # 等于
-            elif tmp.get("对比规则") == "等于" and float(value_to_compare) == float(float_comparison_value):
-                return update_dict_cpu(tmp, analyse_data, tele_one)
-            # 不等于
-            elif tmp.get("对比规则") == "不等于" and float(value_to_compare) != float(float_comparison_value):
-                return update_dict_cpu(tmp, analyse_data, tele_one)
-            # 所有
-            elif tmp.get("对比规则") == "所有":
+            if (comparison_rule == "大于" and float_value_to_compare > float_comparison_value) or \
+               (comparison_rule == "大于等于" and float_value_to_compare >= float_comparison_value) or \
+               (comparison_rule == "小于" and float_value_to_compare < float_comparison_value) or \
+               (comparison_rule == "小于等于" and float_value_to_compare <= float_comparison_value) or \
+               (comparison_rule == "等于" and float_value_to_compare == float_comparison_value) or \
+               (comparison_rule == "不等于" and float_value_to_compare != float_comparison_value) or \
+               (comparison_rule == "所有"):
                 return update_dict_cpu(tmp, analyse_data, tele_one)
             else:
                 # 如果对比规则无效，记录错误
-                app_logger.error(f"无效的对比规则: {tmp.get('对比规则')}")
+                app_logger.error(f"无效的对比规则: {comparison_rule}, tmp: {tmp}, analyse_data: {analyse_data}")
                 return False
-        except ValueError:
+        except (ValueError, TypeError) as e:
             # 如果转换为浮点数失败，记录错误
-            app_logger.error(f"数值转换失败: {comparison_value}")
+            app_logger.error(f"数值转换失败: {comparison_value}, error: {e}, tmp: {tmp}, analyse_data: {analyse_data}")
     return False
+
 
 
 def analyse_cpu(ip, start_time, duration, task_name, runtimes):
@@ -1199,7 +1206,7 @@ def analyse_os_data(ip, start_time, duration, task_name, runtimes):
             if tmp:
                 if tmp.get("指标") == "dirty_background_ration_1" or tmp.get(
                         "指标") == "dirty_expire_centiseconds_1" or tmp.get("指标") == "dirty_ration_1" or tmp.get(
-                        "指标") == "dirty_writeback_centisecs_1":
+                    "指标") == "dirty_writeback_centisecs_1":
                     continue
 
                 value = analyse_data.get(tele_one)
