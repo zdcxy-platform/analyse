@@ -11,7 +11,7 @@ from task.input import ip_address
 from task.logmanage import get_app_path, read_db_config, read_app_config
 from task.task_manager import create_task, update_task, select_task, select_task_all, exec_task, select_task_history, \
     select_task_runtimes_history, result_select, result_data_select, delete_task, result_data_select_format, \
-    get_node_running
+    get_node_running, delete_task_history
 from task.task_manager_db import task_get_type
 
 app = Flask(__name__, template_folder=f'{get_app_path()}/templates', static_folder=f'{get_app_path()}/static')
@@ -88,6 +88,31 @@ def url_task_delete(name):
             return return_result
     else:
         return return_result
+
+
+@app.route("/task/delete/<name>/<number>", methods=['GET'])
+@siwa.doc(tags=["task"], group="task")
+def url_task_history_delete(name,number):
+    """
+    删除指定的任务执行历史。
+
+    参数:
+    name (str): 要删除的任务名称。
+    number (str): 要删除的任务执行次数。
+
+    返回:
+    dict: 删除操作的结果。如果任务删除成功，返回包含"success"键的消息；
+          如果任务删除失败，返回包含"error"键和错误消息的字典。
+    """
+    return_result = delete_task_history(name, number)
+    if isinstance(return_result, dict):
+        if return_result.get("error"):
+            return return_result, 400
+        else:
+            return return_result
+    else:
+        return return_result
+
 
 
 class TaskEdit(BaseModel):

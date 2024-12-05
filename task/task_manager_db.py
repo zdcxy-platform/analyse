@@ -158,7 +158,6 @@ def task_history_insert_db(task_name):
     return {"success": "success"}
 
 
-
 def task_select_db(task_name):
     """
     查询任务信息
@@ -167,7 +166,7 @@ def task_select_db(task_name):
     """
 
     try:
-    # if True:
+        # if True:
         # 查询任务信息的调试日志
         app_logger.debug(f"查询{task_name}任务信息")
         # 读取数据库配置
@@ -217,7 +216,6 @@ def task_select_db(task_name):
         return {"error": f"{e}"}
 
 
-
 def task_history_select_db(task_name):
     """
     查询任务信息
@@ -246,7 +244,7 @@ def task_history_select_db(task_name):
 
         # SQL查询语句
         sql = f"""SELECT `task_name`, `task_type`, `creator`,`create_time`, `start_time`,
-                                `status`, `node`, `runtimes` from `tasks_history` WHERE task_name = (%s)
+                                `status`, `node`, `runtimes` from `tasks_history` WHERE task_name = (%s) and `status` != 'deleted'
                                 """
 
         # 执行查询
@@ -290,7 +288,6 @@ def task_history_select_db(task_name):
 
         # 返回错误信息
         return {"error": f"{e}"}
-
 
 
 def task_history_select_runtimes_db(task_name, runtimes):
@@ -365,7 +362,6 @@ def task_history_select_runtimes_db(task_name, runtimes):
         return {"error": f"{e}"}
 
 
-
 def task_select_runtimes_db(task_name):
     """
     查询任务信息
@@ -422,7 +418,6 @@ def task_select_runtimes_db(task_name):
 
         # 返回错误信息
         return {"error": f"{e}"}
-
 
 
 def task_select_all_db():
@@ -530,8 +525,9 @@ def task_update_db(data):
             else:
                 duration = 300
             cursor.execute(sql, (
-            data.get("task_type"), f"{duration}", f"{data.get('node')}", f"{data.get('command')}", f"{data.get('pid')}",
-            data["task_name"]))
+                data.get("task_type"), f"{duration}", f"{data.get('node')}", f"{data.get('command')}",
+                f"{data.get('pid')}",
+                data["task_name"]))
         else:
             sql = """ UPDATE `tasks` 
                                 set `task_type`= (%s), `duration`= (%s), `node`= (%s)
@@ -626,7 +622,6 @@ def task_delete_db(task_name):
     return {"success": "success"}
 
 
-
 def task_get_status(task_name):
     """
     获取数据库中任务任务的状态
@@ -714,7 +709,6 @@ def task_get_history_status(task_name, runtimes):
         return {"error": f"{e}"}
 
 
-
 def task_update_status(task_name, status):
     """
     更新任务任务的状态
@@ -753,6 +747,42 @@ def task_update_status(task_name, status):
         app_logger.error(e)
         return e
     return 1
+
+
+def task_update_history_status(task_name,number, status):
+    """
+    更新任务历史的状态
+    :param task_name: 任务名
+    :param number: 执行次数
+    :param status: 任务状态，一般为running、prepare、completed
+    :return: 成功返回{'success': 'success'}，失败返回错误信息{'error': 'error'}
+    """
+
+    try:
+        app_logger.debug(f"更新任务{task_name}状态{status}")
+        db_config = read_db_config()
+        ip = db_config['ip']
+        port = db_config['port']
+        username = db_config['username']
+        password = db_config['password']
+        database = db_config['database']
+        conn = pymysql.connect(host=ip, port=int(port), user=username, password=password, db=database,
+                               charset="utf8mb4")
+        # 更新数据
+        cursor = conn.cursor()
+        sql = """ UPDATE `tasks_history` 
+                set `status` = (%s)
+                where `task_name` = (%s) and `runtimes` = (%s)
+                """
+        cursor.execute(sql, (f"{status}", f"{task_name}",f"{number}"))
+        conn.commit()
+        cursor.close()
+        conn.close()
+    except Exception as e:
+        app_logger.error(e)
+        return {"error": f"{e}"}
+    return {"success": "success"}
+
 
 
 def task_get_runtimes(task_name):
@@ -1376,7 +1406,7 @@ def data_select_db_format(task_name, runtimes, node):
     """
 
     try:
-    # if True:
+        # if True:
         app_logger.debug(f"查询{task_name}任务结果信息")
         db_config = read_db_config()
         ip = db_config['ip']
@@ -1668,4 +1698,3 @@ def perf_select_db(task_name, runtimes, node):
 
         # 返回错误信息
         return {"error": f"{e}"}
-

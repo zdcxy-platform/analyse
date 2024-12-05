@@ -16,7 +16,7 @@ from task.task_manager_db import task_select_all_name_db, task_insert_db, task_s
     task_delete_db, task_get_duration, perf_run, result_insert_db, perf_insert_db, task_update_status, \
     task_get_start_time, result_insert_porcess_db, task_get_node, task_get_type, task_update_start_time, \
     task_update_runtimes, task_get_runtimes, task_history_insert_db, task_get_command, task_get_pid, result_select_db, \
-    perf_select_db, task_get_history_status, data_select_db, data_select_db_format
+    perf_select_db, task_get_history_status, data_select_db, data_select_db_format, task_update_history_status
 
 app_logger = setup_logger("task_manager", "./logs/app.log")
 
@@ -349,6 +349,52 @@ def delete_task(task_name):
         # 根据删除结果返回相应的信息
         if "success" in result:
             return {"success": f"删除任务 {task_name} 成功"}
+        else:
+            return result
+    except Exception as e:
+        # 记录异常信息
+        app_logger.error(e)
+        # 返回异常信息
+        return {"error": f"{e}"}
+
+
+def delete_task_history(task_name, number):
+    """
+    删除指定的任务执行历史。
+
+    参数:
+    task_name (str): 要删除的任务名称。
+    number (str): 要删除的任务执行次数。
+
+
+    返回:
+    dict: 删除操作的结果。如果任务删除成功，返回包含"success"键的消息；
+          如果任务删除失败，返回包含"error"键和错误消息的字典。
+    """
+    try:
+        # 记录删除任务的开始信息
+        app_logger.info(f"删除任务")
+        # 获取所有任务名称，用于后续判断任务是否存在
+        all_name = task_select_all_name_db()
+        # 检查任务是否存在于数据库中
+        if task_name not in all_name:
+            return {"error": f"任务{task_name}不存在"}
+        # 获取任务的状态
+        status = task_get_history_status(task_name,number)
+        # 如果状态获取失败，直接返回错误信息
+        if status.get('error'):
+            return status
+        # 如果任务正在运行，则不能删除
+        if status.get("success") == 'running':
+            return {"error": "任务运行中"}
+        # 检查任务名称是否符合规定
+        if not str_num(task_name):
+            return {"error": "任务名只支持字母、数字、下划线、中文组合"}
+        # 删除任务 from 数据库
+        result = task_update_history_status(task_name,number,'deleted')
+        # 根据删除结果返回相应的信息
+        if "success" in result:
+            return {"success": f"删除任务 {task_name}执行次数{number}成功"}
         else:
             return result
     except Exception as e:
