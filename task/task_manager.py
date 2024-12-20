@@ -965,8 +965,10 @@ def exec_task(task_name):
                         # print(url)
                         app_logger.debug(url)
                         response = requests.get(url, timeout=10, headers={'Content-Type': 'application/json'})
+
                         if response.status_code == 200:
                             response_json = response.json()
+                            print(response_json)
                             if response_json.get('code') == 200:
                                 pass
                             else:

@@ -92,7 +92,7 @@ def url_task_delete(name):
 
 @app.route("/task/delete/<name>/<number>", methods=['GET'])
 @siwa.doc(tags=["task"], group="task")
-def url_task_history_delete(name,number):
+def url_task_history_delete(name, number):
     """
     删除指定的任务执行历史。
 
@@ -112,7 +112,6 @@ def url_task_history_delete(name,number):
             return return_result
     else:
         return return_result
-
 
 
 class TaskEdit(BaseModel):
@@ -430,9 +429,13 @@ def url_data_get_format(name, number, ip):
             return return_result
 
 
-@app.route("/result/<name>", methods=['GET'])
-@siwa.doc(tags=["result"], group="result")
-def url_read_optimization_measure(name):
+class QuerModel(BaseModel):
+    name: str = "test"
+
+
+@app.route("/result/all", methods=['GET'])
+@siwa.doc(query=QuerModel, tags=["result"], group="result")
+def url_read_optimization_measure():
     """
     根据指标获取优化措施
 
@@ -446,6 +449,7 @@ def url_read_optimization_measure(name):
     - dict: 包含优化措施的字典，例如{'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
     """
     # 调用read_optimization_measure函数获取优化措施
+    name = request.args.get('name')
     return_result = read_optimization_measure(name)
 
     # 根据返回结果的类型和内容，决定如何响应请求
@@ -461,9 +465,9 @@ def url_read_optimization_measure(name):
         return return_result
 
 
-@app.route("/result/process/<name>", methods=['GET'])
-@siwa.doc(tags=["result"], group="result")
-def url_read_optimization_measure_process(name):
+@app.route("/result/process", methods=['GET'])
+@siwa.doc(query=QuerModel, tags=["result"], group="result")
+def url_read_optimization_measure_process():
     """
     根据名称获取优化措施的处理结果。
 
@@ -473,6 +477,7 @@ def url_read_optimization_measure_process(name):
     :return: 返回一个包含优化措施处理结果的字典，如果出现错误，字典中将包含错误信息。
     """
     # 调用业务逻辑函数获取优化措施的处理结果
+    name = request.args.get('name')
     return_result = read_optimization_measure_process(name)
 
     # 根据返回结果的类型和内容，决定HTTP响应的内容和状态码
@@ -488,9 +493,9 @@ def url_read_optimization_measure_process(name):
         return return_result
 
 
-@app.route("/result/java/<name>", methods=['GET'])
-@siwa.doc(tags=["result"], group="result")
-def url_read_optimization_measure_java(name):
+@app.route("/result/java", methods=['GET'])
+@siwa.doc(query=QuerModel, tags=["result"], group="result")
+def url_read_optimization_measure_java():
     """
     根据提供的名称获取Java环境下的资源优化措施。
 
@@ -502,6 +507,7 @@ def url_read_optimization_measure_java(name):
     :param name: 用于标识特定资源优化措施的名称
     :return: 根据资源优化措施的查询结果，返回相应的数据或错误信息及状态码
     """
+    name = request.args.get('name')
     return_result = read_optimization_measure_java(name)
     if isinstance(return_result, dict):
         if return_result.get("error"):
@@ -561,7 +567,7 @@ def url_analyse_node():
             cursor.close()
 
             return sql_data
-        
+
     except Exception as e:
         return {'error': f"参数错误:{e}"}, 400
 
@@ -609,7 +615,7 @@ def url_analyse_node_data():
             conn.commit()
             cursor.close()
             return data
-        
+
     except Exception as e:
         return {'error': f"参数错误:{e}"}, 400
 
