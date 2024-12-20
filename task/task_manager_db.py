@@ -244,7 +244,7 @@ def task_history_select_db(task_name):
 
         # SQL查询语句
         sql = f"""SELECT `task_name`, `task_type`, `creator`,`create_time`, `start_time`,
-                                `status`, `node`, `runtimes` from `tasks_history` WHERE task_name = (%s) and `status` != 'deleted'
+                                `status`, `node`,  `runtimes`,`pid` from `tasks_history` WHERE task_name = (%s) and `status` != 'deleted'
                                 """
 
         # 执行查询
@@ -275,6 +275,7 @@ def task_history_select_db(task_name):
                     "start_time": f"{result[4]}",
                     "status": f"{result[5]}",
                     "node": f"{result[6]}",
+                    "pid": f"{result[8]}",
                 })
 
             # 返回查询到的任务信息列表
@@ -1249,6 +1250,11 @@ def result_select_db(task_name, runtimes, node):
             sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s)"
             cursor.execute(sql, (task_name, f"{runtimes}", f"{node}"))
             results = cursor.fetchone()
+            all_result = task_history_select_db(task_name)
+            for i in all_result:
+                if i.get("runtimes") == runtimes:
+                    all_pid = i.get("pid")
+                    all_node = i.get("node")
 
             app_logger.debug(results)
             cursor.close()
@@ -1259,7 +1265,9 @@ def result_select_db(task_name, runtimes, node):
                     'task_name': task_name,
                     'runtimes': runtimes,
                     'pid': node,
-                    'result': ast.literal_eval(result)
+                    'result': ast.literal_eval(result),
+                    "all_pid": all_pid,
+                    "node": all_node
                     # 'result': json.loads(result.replace("'", "\"")),
                 }
             else:
@@ -1267,7 +1275,9 @@ def result_select_db(task_name, runtimes, node):
                     'task_name': task_name,
                     'runtimes': runtimes,
                     'pid': node,
-                    'result': {}
+                    'result': {},
+                    "all_pid": all_pid,
+                    "node": all_node
                     # 'result': json.loads(result.replace("'", "\"")),
                 }
             return return_result
