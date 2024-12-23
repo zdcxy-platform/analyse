@@ -787,8 +787,8 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
             'runtimes': runtimes,
             'node': node,
             'pid': pid,
-            'result': analyse_java_all(result_data_tmp),
-            'result_data': analyse_java(result_data_tmp)
+            'result': analyse_java(result_data_tmp),
+            'result_data': analyse_java_all(result_data_tmp)
         }
 
         # 将数据插入进程数据库

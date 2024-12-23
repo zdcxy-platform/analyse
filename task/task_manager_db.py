@@ -320,7 +320,7 @@ def task_history_select_runtimes_db(task_name, runtimes):
 
         # SQL查询语句
         sql = f"""SELECT `task_name`, `task_type`, `create_time`, `start_time`,
-                                `duration`, `node`, `runtimes` from `tasks_history` 
+                                `duration`, `node`, `runtimes`, `pid` from `tasks_history` 
                     WHERE task_name = (%s) AND runtimes = (%s)
                                 """
 
@@ -347,6 +347,7 @@ def task_history_select_runtimes_db(task_name, runtimes):
                 "start_time": f"{result[3]}",
                 # "duration": f"{result[4]}",
                 "node": f"{result[5]}",
+                "pid": f"{result[7]}",
             }
         else:
             # 如果没有查询到结果，返回错误信息
