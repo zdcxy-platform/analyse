@@ -14,7 +14,7 @@ from task.logmanage import setup_logger, read_db_config
 from task.task_manager_db import task_select_all_name_db, task_insert_db, task_select_db, task_history_select_db, \
     task_history_select_runtimes_db, task_select_runtimes_db, task_select_all_db, task_update_db, task_get_status, \
     task_delete_db, task_get_duration, perf_run, result_insert_db, perf_insert_db, task_update_status, \
-    task_get_start_time, result_insert_porcess_db, task_get_node, task_get_type, task_update_start_time, \
+    task_get_start_time, result_insert_porcess_db, task_get_node, task_update_start_time, \
     task_update_runtimes, task_get_runtimes, task_history_insert_db, task_get_command, task_get_pid, result_select_db, \
     perf_select_db, task_get_history_status, data_select_db, data_select_db_format, task_update_history_status
 
@@ -39,9 +39,8 @@ def create_task(data):
 
         # 从数据中获取任务名
         task_name = data.get('task_name')
-
-        # 获取数据库中所有任务的名称
-        all_name = task_select_all_name_db()
+        task_type = data.get("task_type")
+        all_name = task_select_all_name_db(task_type)
 
         # 检查任务名是否已存在
         if task_name in all_name:
@@ -68,7 +67,7 @@ def create_task(data):
         return {"error": f"{e}"}
 
 
-def select_task(task_name):
+def select_task(task_name, task_type):
     """
     根据任务名称选择任务。
     
@@ -86,7 +85,7 @@ def select_task(task_name):
         # 查询任务
         app_logger.info(f"查询任务")
         # 从数据库中获取所有任务名称
-        all_name = task_select_all_name_db()
+        all_name = task_select_all_name_db(task_type)
         # 检查任务名称是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
@@ -96,7 +95,7 @@ def select_task(task_name):
         else:
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
         # 根据任务名称从数据库中查询任务的JMX列表
-        jmx_list = task_select_db(task_name)
+        jmx_list = task_select_db(task_name, task_type)
         # 输出查询结果到日志
         app_logger.debug(jmx_list)
         # 检查查询结果是否为空
@@ -111,7 +110,7 @@ def select_task(task_name):
         return {"error": f"{e}"}
 
 
-def select_task_history(task_name):
+def select_task_history(task_name, task_type):
     """
     根据任务名称查询任务的历史记录。
 
@@ -132,7 +131,7 @@ def select_task_history(task_name):
         app_logger.info(f"select_task_history")
 
         # 查询所有任务名称
-        all_name = task_select_all_name_db()
+        all_name = task_select_all_name_db(task_type)
 
         # 检查任务名称是否存在
         if task_name not in all_name:
@@ -154,10 +153,11 @@ def select_task_history(task_name):
         return {"error": f"{e}"}
 
 
-def select_task_runtimes_history(task_name, runtimes):
+def select_task_runtimes_history(task_name, runtimes, task_type):
     """
     根据任务名称和运行次数，从数据库中查询并返回指定任务的历史运行时长数据。
     
+    :param task_type:
     :param task_name: 任务名称，用于查询任务历史数据的关键标识。
     :param runtimes: 运行次数。
     :return: 返回查询结果，如果任务不存在或参数不合法，则返回错误信息。
@@ -167,7 +167,7 @@ def select_task_runtimes_history(task_name, runtimes):
         app_logger.info(f"select_task_runtimes_history")
 
         # 查询数据库中所有任务的名称
-        all_name = task_select_all_name_db()
+        all_name = task_select_all_name_db(task_type)
 
         # 检查请求的任务名称是否存在于数据库中
         if task_name not in all_name:
@@ -180,7 +180,7 @@ def select_task_runtimes_history(task_name, runtimes):
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
 
         # 从数据库中查询并返回指定任务的历史运行时长数据
-        return_results = task_history_select_runtimes_db(task_name, runtimes)
+        return_results = task_history_select_runtimes_db(task_name, runtimes, task_type)
         app_logger.debug(return_results)  # 记录查询结果的调试信息
         return return_results
     except Exception as e:
@@ -190,12 +190,13 @@ def select_task_runtimes_history(task_name, runtimes):
         return {"error": f"{e}"}
 
 
-def select_task_runtimes(task_name):
+def select_task_runtimes(task_name, task_type):
     """
     根据任务名称选择任务的运行时信息。
     
     从数据库中查询指定任务名称的运行时信息，并返回。如果任务名称不存在或格式不正确，则返回错误信息。
     
+    :param task_type:
     :param task_name: 任务名称
     :return: 任务的运行时信息列表，如果任务不存在或出现异常，则返回包含错误信息的字典。
     """
@@ -204,7 +205,7 @@ def select_task_runtimes(task_name):
         app_logger.info(f"select_task_runtimes")
 
         # 从数据库中查询所有任务名称
-        all_name = task_select_all_name_db()
+        all_name = task_select_all_name_db(task_type)
 
         # 检查任务名称是否存在于数据库中
         if task_name not in all_name:
@@ -217,7 +218,7 @@ def select_task_runtimes(task_name):
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
 
         # 从数据库中查询指定任务的运行时信息
-        jmx_list = task_select_runtimes_db(task_name)
+        jmx_list = task_select_runtimes_db(task_name, task_type)
         app_logger.debug(jmx_list)
 
         # 检查查询结果是否为空
@@ -283,13 +284,14 @@ def update_task(data):
         app_logger.info(f"更新任务")
         # 从传入的数据中获取任务名称
         task_name = data.get('task_name')
+        task_type = data.get('task_type')
         # 获取数据库中所有任务的名称
-        all_name = task_select_all_name_db()
+        all_name = task_select_all_name_db(task_type)
         # 检查任务名称是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
         # 获取任务的当前状态
-        status = task_get_status(task_name)
+        status = task_get_status(task_name, task_type)
         # 如果状态获取失败，则直接返回错误信息
         if status.get('error'):
             return status
@@ -314,7 +316,7 @@ def update_task(data):
         return {"error": f"{e}"}
 
 
-def delete_task(task_name):
+def delete_task(task_name, task_type):
     """
     删除指定的任务。
 
@@ -329,12 +331,12 @@ def delete_task(task_name):
         # 记录删除任务的开始信息
         app_logger.info(f"删除任务")
         # 获取所有任务名称，用于后续判断任务是否存在
-        all_name = task_select_all_name_db()
+        all_name = task_select_all_name_db(task_type)
         # 检查任务是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
         # 获取任务的状态
-        status = task_get_status(task_name)
+        status = task_get_status(task_name, task_type)
         # 如果状态获取失败，直接返回错误信息
         if status.get('error'):
             return status
@@ -345,7 +347,7 @@ def delete_task(task_name):
         if not str_num(task_name):
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
         # 删除任务 from 数据库
-        result = task_delete_db(task_name)
+        result = task_delete_db(task_name, task_type)
         # 根据删除结果返回相应的信息
         if "success" in result:
             return {"success": f"删除任务 {task_name} 成功"}
@@ -358,7 +360,7 @@ def delete_task(task_name):
         return {"error": f"{e}"}
 
 
-def delete_task_history(task_name, number):
+def delete_task_history(task_name, number, task_type):
     """
     删除指定的任务执行历史。
 
@@ -375,12 +377,12 @@ def delete_task_history(task_name, number):
         # 记录删除任务的开始信息
         app_logger.info(f"删除任务")
         # 获取所有任务名称，用于后续判断任务是否存在
-        all_name = task_select_all_name_db()
+        all_name = task_select_all_name_db(task_type)
         # 检查任务是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
         # 获取任务的状态
-        status = task_get_history_status(task_name,number)
+        status = task_get_history_status(task_name, number, task_type)
         # 如果状态获取失败，直接返回错误信息
         if status.get('error'):
             return status
@@ -391,7 +393,7 @@ def delete_task_history(task_name, number):
         if not str_num(task_name):
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
         # 删除任务 from 数据库
-        result = task_update_history_status(task_name,number,'deleted')
+        result = task_update_history_status(task_name, number, 'deleted', task_type)
         # 根据删除结果返回相应的信息
         if "success" in result:
             return {"success": f"删除任务 {task_name}执行次数{number}成功"}
@@ -404,13 +406,14 @@ def delete_task_history(task_name, number):
         return {"error": f"{e}"}
 
 
-def result_insert(task_name, runtimes, start_time, node_list):
+def result_insert(task_name, runtimes, start_time, node_list, task_type):
     """
     插入任务结果数据。
 
     该函数负责将给定任务在指定节点上运行的结果插入到数据库中。它首先计算任务持续时间，
     然后为每个节点生成性能运行数据，之后暂停一段时间，接着分析并插入任务结果数据，并更新任务状态。
 
+    :param task_type:
     :param task_name: 任务名称，用于标识特定的任务。
     :param runtimes: 任务运行次数，表示任务执行的轮次。
     :param start_time: 任务开始时间，用于计算任务持续时间和分析任务结果。
@@ -423,7 +426,7 @@ def result_insert(task_name, runtimes, start_time, node_list):
         # 记录函数开始执行的日志。
         app_logger.info(f"result_insert")
         # 获取任务持续时间。
-        duration = task_get_duration(task_name)
+        duration = task_get_duration(task_name, task_type)
         # 为每个节点生成性能运行数据。
         for node in node_list:
             data = {
@@ -451,12 +454,12 @@ def result_insert(task_name, runtimes, start_time, node_list):
             result_insert_db(data)
             perf_insert_db(data)
         # 更新任务状态为完成。
-        task_update_status(task_name=task_name, status=f"completed")
+        task_update_status(task_name=task_name, status=f"completed", task_type=task_type)
         return {"success": "success"}
     except Exception as e:
         # 记录错误信息，并更新任务状态为错误。
         app_logger.error(e)
-        task_update_status(task_name=task_name, status=f"error:{e}")
+        task_update_status(task_name=task_name, status=f"error:{e}", task_type=task_type)
         return {"error": f"{e}"}
 
 
@@ -474,9 +477,10 @@ def result_analyse(data):
 
         # 获取任务名称
         task_name = data.get("task_name")
+        task_type = data.get("task_type")
 
         # 获取任务持续时间并计算等待时间
-        duration = task_get_duration(task_name)
+        duration = task_get_duration(task_name, task_type)
 
         # 模拟耗时过程
         time.sleep(duration * 2 + 120)
@@ -491,16 +495,16 @@ def result_analyse(data):
         perf_analyse_svg(data)
         data_result = perf_analyse_top30(data)
         data_result_all = {
-                'task_name': data.get("task_name"),
-                'runtimes': data.get("runtimes"),
-                'node': data.get("node"),
-                'result': data_result,
-                'result_data': data_result
-            }
+            'task_name': data.get("task_name"),
+            'runtimes': data.get("runtimes"),
+            'node': data.get("node"),
+            'result': data_result,
+            'result_data': data_result
+        }
         result_insert_db(data_result_all)
 
         # 更新任务状态为完成
-        task_update_status(task_name=data.get("task_name"), status=f"completed")
+        task_update_status(task_name=data.get("task_name"), status=f"completed", task_type=task_type)
 
         # 返回成功信息
         return {"success": "success"}
@@ -509,7 +513,7 @@ def result_analyse(data):
         app_logger.error(e)
 
         # 更新任务状态为错误
-        task_update_status(task_name=data.get("task_name"), status=f"error:{e}")
+        task_update_status(task_name=data.get("task_name"), status=f"error:{e}", task_type=task_type)
 
         # 返回错误信息
         return {"error": f"{e}"}
@@ -587,7 +591,7 @@ def process_analyse_all(task_name, runtimes, duration, node, pid_list):
         for thread in thread_all:
             thread.join()
         # 所有线程完成后，更新任务状态为完成
-        task_update_status(task_name=task_name, status=f"completed")
+        task_update_status(task_name=task_name, status=f"completed", task_type='process')
     except Exception as e:
         # 捕获异常，记录错误日志，并返回错误信息
         app_logger.error(e)
@@ -635,7 +639,7 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
             return {"error": f"{e}"}
 
         # 获取任务开始时间
-        start_time = task_get_start_time(task_name)
+        start_time = task_get_start_time(task_name, 'process')
         # 将分析结果插入数据库
         node_data_insert_db(node, f'process-{pid}', start_time, result_data_tmp, duration, task_name, runtimes)
 
@@ -645,7 +649,8 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
             'node': node,
             'pid': pid,
             'result': analyse_process(result_data_tmp),
-            'result_data': analyse_process_all(result_data_tmp)
+            'result_data': analyse_process_all(result_data_tmp),
+            'task_type': 'process'
         }
 
         # 将处理后的结果插入数据库
@@ -722,7 +727,7 @@ def java_analyse_all(task_name, runtimes, duration, node, pid_list):
         for thread in thread_all:
             thread.join()
         # 所有任务完成后，更新任务状态为完成
-        task_update_status(task_name=task_name, status=f"completed")
+        task_update_status(task_name=task_name, status=f"completed", task_type='java')
     except Exception as e:
         # 捕获异常并记录错误日志
         app_logger.error(e)
@@ -778,7 +783,7 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
             return {"error": f"{e}"}
 
         # 获取任务开始时间
-        start_time = task_get_start_time(task_name)
+        start_time = task_get_start_time(task_name, 'java')
         # 将分析结果插入数据库
         node_data_insert_db(node, f'java-{pid}', start_time, result_data_tmp, duration, task_name, runtimes)
 
@@ -788,7 +793,8 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
             'node': node,
             'pid': pid,
             'result': analyse_java(result_data_tmp),
-            'result_data': analyse_java_all(result_data_tmp)
+            'result_data': analyse_java_all(result_data_tmp),
+            'task_type': 'java'
         }
 
         # 将数据插入进程数据库
@@ -800,7 +806,7 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
         return {"error": f"{e}"}
 
 
-def exec_task(task_name):
+def exec_task(task_name, task_type):
     """
     执行指定的任务。
     
@@ -820,7 +826,7 @@ def exec_task(task_name):
         app_logger.info(f"执行任务{task_name}")
 
         # 从数据库中获取所有任务名称，检查指定任务是否存在
-        all_name = task_select_all_name_db()
+        all_name = task_select_all_name_db(task_type)
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
 
@@ -829,7 +835,7 @@ def exec_task(task_name):
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
 
         # 获取任务当前状态
-        status = task_get_status(task_name)
+        status = task_get_status(task_name, task_type)
         if status.get('error'):
             return status
         if status.get("success") == 'running':
@@ -837,17 +843,15 @@ def exec_task(task_name):
             # pass
 
         # 获取任务节点信息，并处理成列表形式
-        node_all_tmp = task_get_node(task_name)
+        node_all_tmp = task_get_node(task_name, task_type)
         node_all = node_all_tmp.replace(' ', '')
         node_list = node_all.split(",")
         app_logger.debug(node_list)
 
-        # 获取任务类型
-        task_type = task_get_type(task_name)
         # print(task_type)
 
         # 获取任务持续时间
-        duration = task_get_duration(task_name)
+        duration = task_get_duration(task_name, task_type)
 
         # 根据任务类型执行相应的操作
         if task_type == "function":
@@ -869,20 +873,21 @@ def exec_task(task_name):
                     return {"error": f"节点{node}返回：{response_json.get('message')}"}
                 else:
                     return {"error": f"节点{node}返回：{response.status_code}"}
-            task_update_start_time(task_name)
+            task_update_start_time(task_name, task_type)
             # start_time = task_get_start_time(task_name)
-            task_update_runtimes(task_name)
-            runtimes = task_get_runtimes(task_name)
+            task_update_runtimes(task_name, task_type)
+            runtimes = task_get_runtimes(task_name, task_type)
 
-            task_history_insert_db(task_name)
+            task_history_insert_db(task_name, task_type)
 
-            task_update_status(task_name=task_name, status=f"running")
+            task_update_status(task_name=task_name, status=f"running", task_type=task_type)
             for node in node_list:
                 data = {
                     'task_name': task_name,
                     'runtimes': runtimes,
                     'node': node,
-                    'duration': duration
+                    'duration': duration,
+                    'task_type': task_type
                 }
                 perf_g_run(data)
 
@@ -891,7 +896,8 @@ def exec_task(task_name):
                     'task_name': task_name,
                     'runtimes': runtimes,
                     'node': node,
-                    'duration': duration
+                    'duration': duration,
+                    'task_type': task_type
                 }
 
                 thread = threading.Thread(target=result_analyse, args=(data,))
@@ -900,21 +906,22 @@ def exec_task(task_name):
         elif task_type == "system":
             # 对于系统类型任务，启动一个线程处理所有节点
             # 更新任务的开始时间和运行次数
-            task_update_start_time(task_name)
-            start_time = task_get_start_time(task_name)
-            task_update_runtimes(task_name)
-            runtimes = task_get_runtimes(task_name)
+            task_update_start_time(task_name, task_type)
+            start_time = task_get_start_time(task_name, task_type)
+            task_update_runtimes(task_name, task_type)
+            runtimes = task_get_runtimes(task_name, task_type)
 
-            task_history_insert_db(task_name)
-            task_update_status(task_name=task_name, status=f"running")
-            thread = threading.Thread(target=result_insert, args=(task_name, runtimes, start_time, node_list))
+            task_history_insert_db(task_name, task_type)
+            task_update_status(task_name=task_name, status=f"running", task_type=task_type)
+            thread = threading.Thread(target=result_insert,
+                                      args=(task_name, runtimes, start_time, node_list, task_type))
             thread.start()
             return {"success": "success"}
         elif task_type == "process":
             # 对于进程类型任务，根据PID或命令行启动处理线程
-            pid = task_get_pid(task_name)
+            pid = task_get_pid(task_name, task_type)
             app_logger.debug(pid)
-            command = task_get_command(task_name)
+            command = task_get_command(task_name, task_type)
             if pid:
 
                 for node in node_list:
@@ -936,12 +943,12 @@ def exec_task(task_name):
                             return {"error": f"节点{node}返回：{response.status_code}"}
 
                 # 更新任务的开始时间和运行次数
-                task_update_start_time(task_name)
+                task_update_start_time(task_name, task_type)
                 # start_time = task_get_start_time(task_name)
-                task_update_runtimes(task_name)
-                runtimes = task_get_runtimes(task_name)
-                task_history_insert_db(task_name)
-                task_update_status(task_name=task_name, status=f"running")
+                task_update_runtimes(task_name, task_type)
+                runtimes = task_get_runtimes(task_name, task_type)
+                task_history_insert_db(task_name, task_type)
+                task_update_status(task_name=task_name, status=f"running", task_type=task_type)
 
                 for node in node_list:
                     thread = threading.Thread(target=process_analyse_all,
@@ -954,9 +961,9 @@ def exec_task(task_name):
             return {"success": "success"}
         elif task_type == "java":
             # 对于进程类型任务，根据PID或命令行启动处理线程
-            pid = task_get_pid(task_name)
+            pid = task_get_pid(task_name, task_type)
             app_logger.debug(pid)
-            command = task_get_command(task_name)
+            command = task_get_command(task_name, task_type)
             if pid:
 
                 for node in node_list:
@@ -980,12 +987,12 @@ def exec_task(task_name):
                             return {"error": f"节点{node}返回：{response.status_code}"}
 
                 # 更新任务的开始时间和运行次数
-                task_update_start_time(task_name)
+                task_update_start_time(task_name, task_type)
                 # start_time = task_get_start_time(task_name)
-                task_update_runtimes(task_name)
-                runtimes = task_get_runtimes(task_name)
-                task_history_insert_db(task_name)
-                task_update_status(task_name=task_name, status=f"running")
+                task_update_runtimes(task_name, task_type)
+                runtimes = task_get_runtimes(task_name, task_type)
+                task_history_insert_db(task_name, task_type)
+                task_update_status(task_name=task_name, status=f"running", task_type=task_type)
 
                 for node in node_list:
                     thread = threading.Thread(target=java_analyse_all,
@@ -1002,15 +1009,16 @@ def exec_task(task_name):
     except Exception as e:
         # 记录任务执行过程中出现的异常
         app_logger.error(e)
-        task_history_insert_db(task_name)
-        task_update_status(task_name=task_name, status=f"error:{e}")
+        task_history_insert_db(task_name, task_type)
+        task_update_status(task_name=task_name, status=f"error:{e}", task_type=task_type)
         return {"error": f"{e}"}
 
 
-def result_select(task_name, runtimes, node):
+def result_select(task_name, runtimes, node, task_type):
     """
     根据任务名称、运行时间和节点选择结果
 
+    :param task_type:
     :param task_name: 任务名称
     :param runtimes: 运行时间
     :param node: 节点
@@ -1021,14 +1029,14 @@ def result_select(task_name, runtimes, node):
         app_logger.debug("result_select")
 
         # 从数据库中获取所有任务名称
-        all_name = task_select_all_name_db()
+        all_name = task_select_all_name_db(task_type)
 
         # 检查任务是否存在
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
 
         # 获取任务的历史状态
-        status = task_get_history_status(task_name, runtimes)
+        status = task_get_history_status(task_name, runtimes, task_type)
 
         # 处理状态错误
         if status.get('error'):
@@ -1039,10 +1047,10 @@ def result_select(task_name, runtimes, node):
             return {"error": "任务运行中"}
 
         # 从数据库中选择结果
-        return_result = result_select_db(task_name, runtimes, node)
+        return_result = result_select_db(task_name, runtimes, node, task_type)
 
         # 对于系统任务，获取性能结果
-        if task_get_type(task_name) == 'system':
+        if task_type == 'system':
             perf_result = perf_select_db(task_name, runtimes, node)
             return_result['result']['perf'] = perf_result
 
@@ -1054,10 +1062,11 @@ def result_select(task_name, runtimes, node):
         return {"error": f"{e}"}
 
 
-def result_data_select(task_name, runtimes, node):
+def result_data_select(task_name, runtimes, node, task_type):
     """
     根据任务名称、运行次数和节点选择结果数据
 
+    :param task_type:
     :param task_name: 任务名称，用于标识特定的任务
     :param runtimes: 任务运行次数，用于获取特定运行的结果
     :param node: 节点信息，用于细化结果数据的获取
@@ -1068,14 +1077,14 @@ def result_data_select(task_name, runtimes, node):
         app_logger.debug("result_data_select")
 
         # 获取数据库中所有任务名称
-        all_name = task_select_all_name_db()
+        all_name = task_select_all_name_db(task_type)
 
         # 检查任务名称是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
 
         # 获取任务的历史状态信息
-        status = task_get_history_status(task_name, runtimes)
+        status = task_get_history_status(task_name, runtimes, task_type)
 
         # 如果状态信息中包含错误，直接返回错误信息
         if status.get('error'):
@@ -1086,7 +1095,7 @@ def result_data_select(task_name, runtimes, node):
             return {"error": "任务运行中"}
 
         # 从数据库中选择并返回结果数据
-        return_result = data_select_db(task_name, runtimes, node)
+        return_result = data_select_db(task_name, runtimes, node, task_type)
 
         # perf_result = perf_select_db(task_name, runtimes, node)
         # return_result['result']['perf'] = (perf_result)
@@ -1104,10 +1113,11 @@ def result_data_select(task_name, runtimes, node):
 # data_select_db_format
 
 
-def result_data_select_format(task_name, runtimes, node):
+def result_data_select_format(task_name, runtimes, node, task_type):
     """
     根据任务名称、运行次数和节点信息选择并格式化结果数据。
 
+    :param task_type:
     :param task_name: 任务名称，用于标识特定的任务。
     :param runtimes: 任务运行的次数，用于获取特定运行次数的任务状态。
     :param node: 节点信息，用于获取特定节点的数据。
@@ -1116,16 +1126,16 @@ def result_data_select_format(task_name, runtimes, node):
     try:
         # if True:
         app_logger.debug("result_data_select")
-        all_name = task_select_all_name_db()
+        all_name = task_select_all_name_db(task_type)
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
-        status = task_get_history_status(task_name, runtimes)
+        status = task_get_history_status(task_name, runtimes, task_type)
         # print(status)
         if status.get('error'):
             return status
         if status.get("success") == 'running':
             return {"error": "任务运行中"}
-        return_result = data_select_db_format(task_name, runtimes, node)
+        return_result = data_select_db_format(task_name, runtimes, node, task_type)
         # print(return_result)
         # perf_result = perf_select_db(task_name, runtimes, node)
         # return_result['result']['perf'] = (perf_result)
@@ -1135,13 +1145,14 @@ def result_data_select_format(task_name, runtimes, node):
         return {"result_data_select": f"{e}"}
 
 
-def perf_select(task_name, runtimes, node):
+def perf_select(task_name, runtimes, node, task_type):
     """
     执行性能选择任务。
 
     该函数根据任务名称、运行时间和节点信息来选择性能任务。它首先检查任务是否存在，
     然后检查任务的当前状态，最后执行性能选择数据库操作并返回结果。
 
+    :param task_type:
     :param task_name: 任务名称，用于标识特定的任务。
     :param runtimes: 任务的运行时间，用于选择特定时间的任务。
     :param node: 节点信息，用于指定任务执行的节点。
@@ -1152,14 +1163,14 @@ def perf_select(task_name, runtimes, node):
         app_logger.info(f"perf_select")
 
         # 获取数据库中所有任务名称
-        all_name = task_select_all_name_db()
+        all_name = task_select_all_name_db(task_type)
 
         # 检查任务名称是否存在于数据库中
         if task_name not in all_name:
             return {"error": f"任务{task_name}不存在"}
 
         # 获取任务的历史状态
-        status = task_get_history_status(task_name, runtimes)
+        status = task_get_history_status(task_name, runtimes, task_type)
 
         # 如果获取状态时出现错误，直接返回错误信息
         if status.get('error'):
