@@ -394,7 +394,7 @@ def analyse_java(data):
                 # 比较性能指标的值与预定义的阈值，生成比较结果
                 one_result = compare_value(metrics_java, key, data[metrics_java[key]['分类']].get(key))
                 # 如果比较结果满足条件
-                if one_result is not None:
+                if one_result:
                     # 如果当前分类已经存在于返回结果中，则追加比较结果
                     if return_result.get(metrics_java[key]['分类']):
                         return_result[metrics_java[key]['分类']].append(one_result)
