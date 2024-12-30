@@ -144,7 +144,7 @@ def select_task_history(task_name, task_type):
             return {"error": "任务名只支持字母、数字、下划线、中文组合"}
 
         # 查询并返回指定任务的历史记录
-        return_results = task_history_select_db(task_name)
+        return_results = task_history_select_db(task_name,task_type)
         app_logger.debug(return_results)
         return return_results
     except Exception as e:

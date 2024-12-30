@@ -58,23 +58,39 @@ def compare_value(metrics_process, key, value):
                 }
         else:
             # 如果对比规则不匹配，返回包含采集值的字典
+            if value is None:
+                return {
+                    '指标': metrics_process[key]['指标'],
+                    '指标描述': metrics_process[key]['指标描述'],
+                    '优化建议': metrics_process[key]['优化建议'],
+                    '采集值': "未采集"
+                }
+            else:
+                return {
+                    '指标': metrics_process[key]['指标'],
+                    '指标描述': metrics_process[key]['指标描述'],
+                    '优化建议': metrics_process[key]['优化建议'],
+                    '采集值': value
+                }
+        # 如果没有满足的条件，返回空字典
+        return {}
+    except Exception as e:
+        # 记录错误日志并返回包含采集值的字典
+        app_logger.error(f"{e}")
+        if value is None:
+            return {
+                '指标': metrics_process[key]['指标'],
+                '指标描述': metrics_process[key]['指标描述'],
+                '优化建议': metrics_process[key]['优化建议'],
+                '采集值': "未采集"
+            }
+        else:
             return {
                 '指标': metrics_process[key]['指标'],
                 '指标描述': metrics_process[key]['指标描述'],
                 '优化建议': metrics_process[key]['优化建议'],
                 '采集值': value
             }
-        # 如果没有满足的条件，返回空字典
-        return {}
-    except Exception as e:
-        # 记录错误日志并返回包含采集值的字典
-        app_logger.error(f"{e}")
-        return {
-            '指标': metrics_process[key]['指标'],
-            '指标描述': metrics_process[key]['指标描述'],
-            '优化建议': metrics_process[key]['优化建议'],
-            '采集值': value
-        }
 
 
 def analyse_process(data):
@@ -378,7 +394,7 @@ def analyse_java(data):
                 # 比较性能指标的值与预定义的阈值，生成比较结果
                 one_result = compare_value(metrics_java, key, data[metrics_java[key]['分类']].get(key))
                 # 如果比较结果满足条件
-                if one_result:
+                if one_result is not None:
                     # 如果当前分类已经存在于返回结果中，则追加比较结果
                     if return_result.get(metrics_java[key]['分类']):
                         return_result[metrics_java[key]['分类']].append(one_result)
@@ -434,12 +450,15 @@ def analyse_java_all(data):
         else:
             key_value = data[metrics_java[key]['分类']]
             if key_value:
+                tmp_value = data[metrics_java[key]['分类']].get(key)
+                if tmp_value is None:
+                    tmp_value = "未采集"
                 if return_result.get(metrics_java[key]['分类']):
                     return_result[metrics_java[key]['分类']].append({
                         '指标': metrics_java[key]['指标'],
                         '指标描述': metrics_java[key]['指标描述'],
                         '优化建议': metrics_java[key]['优化建议'],
-                        '采集值': data[metrics_java[key]['分类']]
+                        '采集值': tmp_value
                     })
                 else:
                     return_result[metrics_java[key]['分类']] = []
@@ -447,7 +466,7 @@ def analyse_java_all(data):
                         '指标': metrics_java[key]['指标'],
                         '指标描述': metrics_java[key]['指标描述'],
                         '优化建议': metrics_java[key]['优化建议'],
-                        '采集值': data[metrics_java[key]['分类']]
+                        '采集值': tmp_value
                     })
 
         # 处理特定的读写操作性能指标
