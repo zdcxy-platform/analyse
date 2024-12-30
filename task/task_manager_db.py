@@ -216,7 +216,7 @@ def task_select_db(task_name, task_type):
         return {"error": f"{e}"}
 
 
-def task_history_select_db(task_name):
+def task_history_select_db(task_name, task_type):
     """
     查询任务信息
     :param task_name: 任务名
@@ -244,11 +244,11 @@ def task_history_select_db(task_name):
 
         # SQL查询语句
         sql = f"""SELECT `task_name`, `task_type`, `creator`,`create_time`, `start_time`,
-                                `status`, `node`,  `runtimes`,`pid` from `tasks_history` WHERE task_name = (%s) and `status` != 'deleted'
+                                `status`, `node`,  `runtimes`,`pid` from `tasks_history` WHERE task_name = (%s) and `status` != 'deleted' and `task_type` = (%s)
                                 """
 
         # 执行查询
-        cursor.execute(sql, (task_name,))
+        cursor.execute(sql, (task_name,task_type))
 
         # 获取查询结果
         results = cursor.fetchall()
@@ -1105,7 +1105,7 @@ def result_insert_db(data):
 
         # 建表
         cursor = conn.cursor()
-        sql = f"""CREATE TABLE `results` (
+        sql = f"""CREATE TABLE IF NOT EXISTS  `results` (
                           `id` int(11) NOT NULL AUTO_INCREMENT,
                           `task_name` varchar(255) NOT NULL,
                           `task_type` varchar(255) NOT NULL DEFAULT 'system',
@@ -1160,7 +1160,7 @@ def result_insert_porcess_db(data):
 
         # 建表
         cursor = conn.cursor()
-        sql = f"""CREATE TABLE `results` (
+        sql = f"""CREATE TABLE IF NOT EXISTS  `results` (
                                   `id` int(11) NOT NULL AUTO_INCREMENT,
                                   `task_name` varchar(255) NOT NULL,
                                   `task_type` varchar(255) NOT NULL DEFAULT 'system',
@@ -1219,7 +1219,7 @@ def result_select_db(task_name, runtimes, node, task_type):
             sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s) AND task_type = (%s)"
             cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
             results = cursor.fetchone()
-            all_result = task_history_select_db(task_name)
+            all_result = task_history_select_db(task_name,task_type)
             for i in all_result:
                 if i.get("runtimes") == runtimes:
                     all_pid = i.get("pid")
