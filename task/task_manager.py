@@ -607,12 +607,12 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
         process_analyse_pid_run(task_name, runtimes, duration, node, pid)
         while_number = 0
         # 等待进程分析完成
-        time.sleep(10)
+        time.sleep(30)
         try:
             while True:
-                time.sleep(10)
+                time.sleep(30)
                 while_number += 1
-                if while_number > 80:
+                if while_number > 600:
                     result_data_tmp = {}
                     break
                 try:
@@ -750,12 +750,12 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
         java_analyse_pid_run(task_name, runtimes, duration, node, pid)
         while_number = 0
         # 等待分析完成
-        time.sleep(10)
+        time.sleep(30)
         try:
             while True:
-                time.sleep(10)
+                time.sleep(30)
                 while_number += 1
-                if while_number > 80:
+                if while_number > 600:
                     result_data_tmp = {}
                     break
                 try:
