@@ -449,6 +449,7 @@ def result_insert(task_name, runtimes, start_time, node_list, task_type):
                 'runtimes': runtimes,
                 'node': node,
                 'result': result_tmp,
+                'task_type': task_type,
                 'result_data': result_data_tmp
             }
             result_insert_db(data)
