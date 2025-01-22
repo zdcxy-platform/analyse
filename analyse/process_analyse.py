@@ -217,7 +217,7 @@ def compare_value_all(metrics_process, key, value):
         return {
             '指标': metrics_process[key]['指标'],
             '指标描述': metrics_process[key]['指标描述'],
-            '优化建议': metrics_process[key]['优化建议'],
+            # '优化建议': metrics_process[key]['优化建议'],
             '采集值': float(value)
         }
     except Exception as e:
@@ -276,7 +276,7 @@ def analyse_process_all(data):
                     return_result[metrics_process[key]['分类']].append({
                         '指标': metrics_process[key]['指标'],
                         '指标描述': metrics_process[key]['指标描述'],
-                        '优化建议': metrics_process[key]['优化建议'],
+                        # '优化建议': metrics_process[key]['优化建议'],
                         '采集值': data[metrics_process[key]['分类']]
                     })
                 else:
@@ -284,7 +284,7 @@ def analyse_process_all(data):
                     return_result[metrics_process[key]['分类']].append({
                         '指标': metrics_process[key]['指标'],
                         '指标描述': metrics_process[key]['指标描述'],
-                        '优化建议': metrics_process[key]['优化建议'],
+                        # '优化建议': metrics_process[key]['优化建议'],
                         '采集值': data[metrics_process[key]['分类']]
                     })
 
@@ -297,7 +297,7 @@ def analyse_process_all(data):
                     return_result[metrics_process[key]['分类']].append({
                         '指标': metrics_process[key]['指标'],
                         '指标描述': metrics_process[key]['指标描述'],
-                        '优化建议': metrics_process[key]['优化建议'],
+                        # '优化建议': metrics_process[key]['优化建议'],
                         '采集值': data[metrics_process[key]['分类']][key]
                     })
                 else:
@@ -305,7 +305,7 @@ def analyse_process_all(data):
                     return_result[metrics_process[key]['分类']].append({
                         '指标': metrics_process[key]['指标'],
                         '指标描述': metrics_process[key]['指标描述'],
-                        '优化建议': metrics_process[key]['优化建议'],
+                        # '优化建议': metrics_process[key]['优化建议'],
                         '采集值': data[metrics_process[key]['分类']][key]
                     })
 
@@ -323,7 +323,7 @@ def analyse_process_all(data):
                     return_result[metrics_process[key]['分类']].append({
                         '指标': metrics_process[key]['指标'],
                         '指标描述': metrics_process[key]['指标描述'],
-                        '优化建议': metrics_process[key]['优化建议'],
+                        # '优化建议': metrics_process[key]['优化建议'],
                         '采集值': i_value
                     })
                 else:
@@ -331,7 +331,7 @@ def analyse_process_all(data):
                     return_result[metrics_process[key]['分类']].append({
                         '指标': metrics_process[key]['指标'],
                         '指标描述': metrics_process[key]['指标描述'],
-                        '优化建议': metrics_process[key]['优化建议'],
+                        # '优化建议': metrics_process[key]['优化建议'],
                         '采集值': i_value
                     })
 
@@ -457,7 +457,7 @@ def analyse_java_all(data):
                     return_result[metrics_java[key]['分类']].append({
                         '指标': metrics_java[key]['指标'],
                         '指标描述': metrics_java[key]['指标描述'],
-                        '优化建议': metrics_java[key]['优化建议'],
+                        # '优化建议': metrics_java[key]['优化建议'],
                         '采集值': tmp_value
                     })
                 else:
@@ -465,7 +465,7 @@ def analyse_java_all(data):
                     return_result[metrics_java[key]['分类']].append({
                         '指标': metrics_java[key]['指标'],
                         '指标描述': metrics_java[key]['指标描述'],
-                        '优化建议': metrics_java[key]['优化建议'],
+                        # '优化建议': metrics_java[key]['优化建议'],
                         '采集值': tmp_value
                     })
 
@@ -477,7 +477,7 @@ def analyse_java_all(data):
                     return_result[metrics_java[key]['分类']].append({
                         '指标': metrics_java[key]['指标'],
                         '指标描述': metrics_java[key]['指标描述'],
-                        '优化建议': metrics_java[key]['优化建议'],
+                        # '优化建议': metrics_java[key]['优化建议'],
                         '采集值': data[metrics_java[key]['分类']][key]
                     })
                 else:
@@ -485,7 +485,7 @@ def analyse_java_all(data):
                     return_result[metrics_java[key]['分类']].append({
                         '指标': metrics_java[key]['指标'],
                         '指标描述': metrics_java[key]['指标描述'],
-                        '优化建议': metrics_java[key]['优化建议'],
+                        # '优化建议': metrics_java[key]['优化建议'],
                         '采集值': data[metrics_java[key]['分类']][key]
                     })
 
