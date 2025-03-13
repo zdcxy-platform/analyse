@@ -1,9 +1,12 @@
+import datetime
 import io
-
+import argparse
+import jwt
 import pymysql
-from flask import Flask, request, send_file
+from flask import Flask, request, send_file, jsonify
+from gunicorn.app.base import BaseApplication
 from pydantic import BaseModel
-
+from apscheduler.schedulers.background import BackgroundScheduler
 from analyse.analyse_manager import read_optimization_measure, analyse_all, analyse_all_data, \
     read_optimization_measure_process, read_optimization_measure_java
 from flask_siwadoc_jm import SiwaDoc
@@ -18,6 +21,7 @@ app = Flask(__name__, template_folder=f'{get_app_path()}/templates', static_fold
 siwa = SiwaDoc(app, title="analyse", description="分析", )
 app.config['SIWA_USER'] = "root"
 app.config['SIWA_PASSWORD'] = "root"
+scheduler = BackgroundScheduler()
 
 
 class Task(BaseModel):
@@ -64,6 +68,34 @@ class Analyse(BaseModel):
     node = "192.168.1.1"
     start_time = "2023-08-01 15:25:26"
     duration = "60"
+
+
+@app.before_request
+def verify_internal_request():
+    """ 检验请求中的头部 token """
+    # 节点管理共享密钥
+    if False:
+        pass
+    else:
+        API_SECRET = "The platform allow token"
+        token = request.headers.get("Authorization")
+        if not token:
+            return jsonify({"error": "Missing token"}), 401
+
+        try:
+            # 解析 JWT 令牌
+            decoded_token = jwt.decode(token, API_SECRET, algorithms=["HS256"])
+            # 1. 校验令牌是否过期
+            exp = decoded_token.get("exp")
+            if exp is None or datetime.utcnow() > datetime.utcfromtimestamp(exp):
+                return jsonify({"error": "Token expired"}), 403
+
+            # 2. 校验 api_secret 是否为 "api_allow"
+            if decoded_token.get("api_secret") != "api_allow":
+                return jsonify({"error": "Forbidden"}), 403
+
+        except jwt.InvalidTokenError:
+            return jsonify({"error": "Invalid token"}), 403  # 处理其他无效令牌的错误
 
 
 @app.route("/")
@@ -708,9 +740,39 @@ def node_status(ip):
     return return_result
 
 
+class Application(BaseApplication):
+    def load_config(self):
+        app_config = read_app_config()
+        s = self.cfg.set;
+        s("bind", f"{app_config.get('host')}:{app_config['port']}")
+        s("workers", app_config['process_num'])
+        s("timeout", 30)
+        s("worker_class", 'gevent')
+        s("worker_connections", 10240)
+        # s("log_lever", "warning")
+        s("accesslog", f"logs/access_log")
+        s("errorlog", f"logs/access_log")
+        s("access_log_format", '%(t)s "%(r)s" %(s)s %(b)s %(D)s "%(a)s"')
+
+    def load(self):
+        return app
+
+
 if __name__ == '__main__':
     app_config = read_app_config()
     host = app_config.get("host")
     port = app_config.get("port")
     app.config['JSON_AS_ASCII'] = False
     app.run(host=host, port=port, debug=False)
+
+    parser = argparse.ArgumentParser(description="My Python Application")
+    parser.add_argument("--version", action="store_true", help="Show the version and exit")
+    args = parser.parse_args()
+    if args.version:
+        print("analyse v3.0.0 Build on 202503130931")
+    else:
+        try:
+            Application().run()
+        except Exception as e:
+            print(111111)
+            print(f"{e}")
