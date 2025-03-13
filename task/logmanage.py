@@ -55,7 +55,7 @@ def read_app_config():
     except configparser.NoOptionError:
         port_config = 5011
     try:
-        process_num = int(config.get('load', 'process_num'))
+        process_num = int(config.get('analyse', 'process_num'))
     except configparser.NoOptionError:
         process_num = 4
     app_config_config = {'host': host_config, 'port': port_config, 'process_num': process_num}
