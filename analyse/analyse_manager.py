@@ -181,6 +181,7 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
         # 从InfluxDB中获取指定节点的CPU使用数据
         cpu_info = cpu_influxdb2(ip, start_time, duration)
         analyse_data = cpu_info
+        print(analyse_data)
 
         # 将分析数据插入到数据库中
         node_data_insert_db(ip, 'CPU', start_time, analyse_data, duration, task_name, runtimes)

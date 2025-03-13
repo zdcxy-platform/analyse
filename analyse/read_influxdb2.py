@@ -1,3 +1,4 @@
+import traceback
 from datetime import datetime, timedelta
 
 from influxdb_client import InfluxDBClient
@@ -58,6 +59,7 @@ def cpu_influxdb2(ip, start_time, duration):
                         else:
                             return_result[f'{field}'].append({f'{record["cpu_interrupt_number"]}': record.get_value()})
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
             query = f"""
@@ -84,6 +86,7 @@ def cpu_influxdb2(ip, start_time, duration):
                     try:
                         return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
             query = f"""
                     from(bucket: "{bucket}")
@@ -117,6 +120,7 @@ def cpu_influxdb2(ip, start_time, duration):
                         # print(record)
                         return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
             query = f"""
@@ -140,6 +144,7 @@ def cpu_influxdb2(ip, start_time, duration):
                         # print(record)
                         return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
             query = f"""
@@ -158,6 +163,7 @@ def cpu_influxdb2(ip, start_time, duration):
                     try:
                         return_result[f'{record.get_field()}'] = {}
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
             for table in tables:
                 # print(table)
@@ -165,6 +171,7 @@ def cpu_influxdb2(ip, start_time, duration):
                     try:
                         return_result[f'{record.get_field()}'][f"{record['cpu_name']}"] = record.get_value()
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
             # 关闭连接
@@ -208,9 +215,10 @@ def cpu_influxdb2(ip, start_time, duration):
             for table in tables:
                 for record in table.records:
                     try:
-                        # print(record)
-                        return_result[f'{record.get_field()}'] = record.get_value()
+                        if record.get_value():
+                            return_result[f'{record.get_field()}'] = record.get_value()
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
             query = f"""
@@ -231,18 +239,23 @@ def cpu_influxdb2(ip, start_time, duration):
                     try:
                         return_result[f'{record.get_field()}'] = {}
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
             for table in tables:
                 for record in table.records:
                     try:
-                        return_result[f'{record.get_field()}'][f'{record["node_name"]}'] = record.get_value()
+                        record["node_name"] = record["node_name"].replace("\"", "")
+                        if record["node_name"]:
+                            return_result[f'{record.get_field()}'][str(record["node_name"])] = record.get_value()
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
             client.close()
         return return_result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -298,16 +311,15 @@ def memory_influxdb2(ip, start_time, duration):
                     try:
                         field = record.get_field()
                         if field not in tmp_var:
-                            # print(field)
                             tmp_var.append(field)
                             return_result[f'{field}'] = []
 
                         if record.get_value() is None:
                             return_result[f'{field}'].append({f'{record["id"]}': '未采集'})
                         else:
-                            # print()
                             return_result[f'{field}'].append({f'{record["id"]}': record.get_value()})
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
             # return return_result
             query = f"""
@@ -344,15 +356,14 @@ def memory_influxdb2(ip, start_time, duration):
                       |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                       |> yield(name: "mean")
                             """
-            # print(query)
 
             tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
             for table in tables:
                 for record in table.records:
                     try:
-                        # print(record)
                         return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
             query = f"""
                     from(bucket: "{bucket}")
@@ -372,21 +383,20 @@ def memory_influxdb2(ip, start_time, duration):
                           |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)
                           |> yield(name: "mean")
                                 """
-            # print(query)
             tables = client.query_api().query(org=influxdb_conf.get('orange'), query=query)
             for table in tables:
                 for record in table.records:
                     try:
-                        # print(record)
                         return_result[f'{record.get_field()}'] = round(record.get_value(), 2)
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
             # 关闭连接
             client.close()
-        # print(return_result)
         return return_result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -438,7 +448,6 @@ def disk_influxdb2(ip, start_time, duration):
             for table in tables:
                 for record in table.records:
                     try:
-                        # print(record)
                         name = record["name"]
                         if result_io.get(f"{name}"):
                             result_io[f"{name}"][f'{record.get_field()}'] = round(record.get_value(), 2)
@@ -446,6 +455,7 @@ def disk_influxdb2(ip, start_time, duration):
                             result_io[f"{name}"] = {}
                             result_io[f"{name}"][f'{record.get_field()}'] = round(record.get_value(), 2)
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
             result_hard = {}
             query = f"""
@@ -477,6 +487,7 @@ def disk_influxdb2(ip, start_time, duration):
                             result_hard[f"{name}"] = {}
                             result_hard[f"{name}"][f'{record.get_field()}'] = record.get_value()
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
             result_raid = {}
@@ -502,6 +513,7 @@ def disk_influxdb2(ip, start_time, duration):
                         # print(record)
                         result_raid[f'{record.get_field()}'] = record.get_value()
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
             result_fs = {}
             query = f"""
@@ -529,18 +541,16 @@ def disk_influxdb2(ip, start_time, duration):
                             result_fs[f"{name}"] = {}
                             result_fs[f"{name}"][f'{record.get_field()}'] = record.get_value()
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
             # 关闭连接
             client.close()
-        return_result = {
-            'hard': result_hard,
-            'io': result_io,
-            'raid': result_raid,
-            'fs': result_fs,
+        return_result = {'hard': result_hard, 'io': result_io, 'raid': result_raid, 'fs': result_fs,
 
         }
         return return_result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -622,6 +632,7 @@ def network_influxdb2(ip, start_time, duration):
                             result_io[interface] = {}
                         result_io[interface][field] = value
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
             # 构建查询硬件信息的QL查询语句
@@ -668,6 +679,7 @@ def network_influxdb2(ip, start_time, duration):
                             result_hard[interface] = {}
                         result_hard[interface][field] = value
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
             # 关闭数据库连接
@@ -675,12 +687,10 @@ def network_influxdb2(ip, start_time, duration):
             client.close()
 
             # 组装最终返回的结果字典
-            return_result = {
-                'io': result_io,
-                'hard': result_hard,
-            }
+            return_result = {'io': result_io, 'hard': result_hard, }
             return return_result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -754,12 +764,14 @@ def os_influxdb2(ip, start_time, duration):
                         interface = record["_field"]
                         return_result[f"{interface}"] = record.get_value()
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
             # 关闭连接
             client.close()
         return return_result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -816,9 +828,11 @@ def pcie_influxdb2(ip, start_time, duration):
                             return_result[f"{name}"] = {}
                             return_result[f"{name}"][f'{record.get_field()}'] = record.get_value()
                     except Exception as e:
+                        traceback.print_exc()
                         app_logger.error(e)
 
         return return_result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}

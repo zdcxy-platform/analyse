@@ -243,8 +243,9 @@ def task_history_select_db(task_name, task_type):
         cursor = conn.cursor()
 
         # SQL查询语句
-        sql = f"""SELECT `task_name`, `task_type`, `creator`,`create_time`, `start_time`,
-                                `status`, `node`,  `runtimes`,`pid` from `tasks_history` WHERE task_name = (%s) and `status` != 'deleted' and `task_type` = (%s)
+        sql = f"""SELECT `task_name`, `task_type`, `creator`,`create_time`, `start_time`, 
+        `status`, `node`,  `runtimes`,`pid` from `tasks_history` 
+        WHERE task_name = (%s) and `status` != 'deleted' and `task_type` = (%s) order by `id` desc
                                 """
 
         # 执行查询
