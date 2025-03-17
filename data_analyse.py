@@ -769,7 +769,7 @@ if __name__ == '__main__':
     parser.add_argument("--version", action="store_true", help="Show the version and exit")
     args = parser.parse_args()
     if args.version:
-        print("analyse v3.0.0 Build on 202503130931")
+        print("analyse v3.0.0 Build on 202503170942")
     else:
         try:
             Application().run()
