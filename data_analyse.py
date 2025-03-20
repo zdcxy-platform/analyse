@@ -1,12 +1,14 @@
-from datetime import datetime
-import io
 import argparse
+import io
+from datetime import datetime
+
 import jwt
 import pymysql
+from apscheduler.schedulers.background import BackgroundScheduler
 from flask import Flask, request, send_file, jsonify
 from gunicorn.app.base import BaseApplication
 from pydantic import BaseModel
-from apscheduler.schedulers.background import BackgroundScheduler
+
 from analyse.analyse_manager import read_optimization_measure, analyse_all, analyse_all_data, \
     read_optimization_measure_process, read_optimization_measure_java
 from flask_siwadoc_jm import SiwaDoc
@@ -107,7 +109,7 @@ def url_analyse():
     Returns:
         str: 返回分析的版本信息，此处为硬编码的字符串，表明所使用的分析版本。
     """
-    return "analyse V1.0.0"
+    return jsonify("analyse v3.1.0 Build on 202503170942")
 
 
 @app.route("/task/create", methods=['POST'])
@@ -769,7 +771,7 @@ if __name__ == '__main__':
     parser.add_argument("--version", action="store_true", help="Show the version and exit")
     args = parser.parse_args()
     if args.version:
-        print("analyse v3.0.0 Build on 202503170942")
+        print("analyse v3.1.0 Build on 202503170942")
     else:
         try:
             Application().run()
