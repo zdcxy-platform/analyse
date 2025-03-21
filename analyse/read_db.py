@@ -1,3 +1,5 @@
+import traceback
+
 import pymysql
 
 from task.logmanage import setup_logger, read_db_config
@@ -8,66 +10,42 @@ app_logger = setup_logger("read_analyse_db", "./logs/app.log")
 def read_analyse_db(module):
     """
     根据模块读取并分析数据库。
-
     该函数连接到数据库，执行查询以获取特定模块的指标信息，并返回结果的字典。
-
     参数:
     - module: str，要查询的模块名称。
-
     返回:
     - dict，包含查询结果的字典，键为指标名称，值为包含指标详情的字典。
-
     异常处理:
     - 如果发生Exception异常，将记录错误并关闭数据库连接（如果已打开）。
     """
     try:
-        # 记录进入函数的日志
         app_logger.debug(f"read_analyse_db")
-        # 读取数据库配置
         db_config = read_db_config()
-        # 解包数据库配置
         mysql_ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
-
-        # 使用上下文管理器管理数据库连接和游标
         with pymysql.connect(host=mysql_ip, port=int(port), user=username, password=password, db=database,
                              charset="utf8mb4") as conn:
             with conn.cursor() as cursor:
-                # 定义查询SQL
                 sql = """SELECT `module`, `category`, `metric_name`, `metric_description`, `comparison_value`, `matching_rule`,
                          `optimization_suggestion`, `optimization_measure`
                          FROM `metrics`
                          WHERE `module` = %s"""
-                # 执行查询
                 cursor.execute(sql, (module,))
-                # 获取所有查询结果
                 results = cursor.fetchall()
-
-        # 初始化结果数据字典
         results_data = {}
-        # 遍历结果集，构建返回数据结构
         for result in results:
-            results_data[result[2]] = {
-                "分类": result[1],
-                "指标": result[2],
-                "指标描述": result[3],
-                "对比值": result[4],
-                "对比规则": result[5],
-                "优化建议": result[6],
-            }
-
-        # 返回结果数据字典
+            results_data[result[2]] = {"分类": result[1], "指标": result[2], "指标描述": result[3], "对比值": result[4],
+                                       "对比规则": result[5], "优化建议": result[6], }
         return results_data
-
     except pymysql.Error as e:
-        # 记录数据库相关异常错误
+        traceback.print_exc()
         app_logger.error(f"read_analyse_db: {str(e)}")
         return []
     except Exception as e:
-        # 记录其他异常错误
+        traceback.print_exc()
         app_logger.error(f"read_analyse_db: {str(e)}")
         return []
 
@@ -75,169 +53,97 @@ def read_analyse_db(module):
 def read_process_analyse_db():
     """
     从数据库中读取、处理分析数据，并返回结果。
-
     该函数尝试连接到MySQL数据库，执行特定的SQL查询，收集指标信息，
     并将这些信息组织成字典格式返回。如果在过程中遇到任何异常，
     函数将记录错误并返回一个表示错误的字典。
-
     返回:
         - 如果查询成功，返回一个字典，其中键是指标名称，值是包含指标详细信息的字典。
         - 如果发生异常，返回一个包含错误信息的字典。
     """
-
     try:
-        # 调用日志记录器记录函数开始执行
         app_logger.debug(f"read_process_analyse_db")
-
-        # 读取数据库配置
         db_config = read_db_config()
-        # 解包数据库配置
         mysql_ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
-
-        # 使用上下文管理器管理数据库连接和游标
         with pymysql.connect(host=mysql_ip, port=int(port), user=username, password=password, db=database,
                              charset="utf8mb4") as conn:
             with conn.cursor() as cursor:
-
-                # 构造SQL查询语句，用于从metrics_process表中获取所有指标信息
                 sql = """SELECT `module`, `category`, `metric_name`, `metric_description`, `comparison_value`, 
                          `matching_rule`, `optimization_suggestion`, `optimization_measure` 
                          FROM `metrics_process`"""
-
-                # 执行SQL查询
                 cursor.execute(sql)
-
-                # 获取所有查询结果
                 results = cursor.fetchall()
-
-                # 调用日志记录器记录查询结果
                 app_logger.debug(results)
-
-        # 使用字典推导式构建结果字典
-        results_data = {
-            result[2]: {
-                "模块": result[0],
-                "分类": result[1],
-                "指标": result[2],
-                "指标描述": result[3],
-                "对比值": result[4],
-                "对比规则": result[5],
-                "优化建议": result[6],
-                # "优化措施": result[7],
-            }
-            for result in results
-        }
-
-        # 返回处理后的指标数据
+        results_data = {result[2]: {"模块": result[0], "分类": result[1], "指标": result[2], "指标描述": result[3],
+                                    "对比值": result[4], "对比规则": result[5], "优化建议": result[6], } for result in
+                        results}
         return results_data
-
     except pymysql.MySQLError as e:
-        # 记录MySQL相关的错误信息到日志
+        traceback.print_exc()
         app_logger.error(f"MySQL error in read_analyse_db: {str(e)}")
         return {"error": f"MySQL error: {e}"}
-
     except ValueError as e:
-        # 记录值错误信息到日志
+        traceback.print_exc()
         app_logger.error(f"Value error in read_analyse_db: {str(e)}")
         return {"error": f"Value error: {e}"}
-
     except Exception as e:
-        # 记录其他类型的错误信息到日志
+        traceback.print_exc()
         app_logger.error(f"General error in read_analyse_db: {str(e)}")
         return {"error": f"General error: {e}"}
-
 
 
 def read_java_analyse_db():
     """
     从数据库中读取、处理分析数据，并返回结果。
-
     该函数尝试连接到MySQL数据库，执行特定的SQL查询，收集指标信息，
     并将这些信息组织成字典格式返回。如果在过程中遇到任何异常，
     函数将记录错误并返回一个表示错误的字典。
-
     返回:
         - 如果查询成功，返回一个字典，其中键是指标名称，值是包含指标详细信息的字典。
         - 如果发生异常，返回一个包含错误信息的字典。
     """
-
     try:
-        # 调用日志记录器记录函数开始执行
         app_logger.debug(f"read_process_analyse_db")
-
-        # 读取数据库配置信息
         db_config = read_db_config()
-
-        # 从配置中提取数据库连接参数
         mysql_ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
-
         with pymysql.connect(host=mysql_ip, port=int(port), user=username, password=password, db=database,
                              charset="utf8mb4") as conn:
             with conn.cursor() as cursor:
-
-                # 构造SQL查询语句，用于从metrics_process表中获取所有指标信息
                 sql = f"""SELECT `module`, `category`, `metric_name`, `metric_description`,`comparison_value`, `matching_rule`,
                             `optimization_suggestion`, `optimization_measure`
                             from `metrics_java`
                                         """
-
-                # 执行SQL查询
                 cursor.execute(sql)
-
-                # 获取所有查询结果
                 results = cursor.fetchall()
-
-                # 调用日志记录器记录查询结果
                 app_logger.debug(results)
-
-
-        # 初始化一个字典，用于存储处理后的指标数据
         results_data = {}
-
-        # 遍历所有查询结果，将每个结果组织成字典格式，并添加到results_data中
         for result in results:
-            results_data[f'{result[2]}'] = {
-                "模块": f"{result[0]}",
-                "分类": f"{result[1]}",
-                "指标": f"{result[2]}",
-                "指标描述": f"{result[3]}",
-                "对比值": f"{result[4]}",
-                "对比规则": f"{result[5]}",
-                "优化建议": f"{result[6]}",
-                # "优化措施": f"{result[7]}",
-            }
-
-        # 返回处理后的指标数据
+            results_data[f'{result[2]}'] = {"模块": f"{result[0]}", "分类": f"{result[1]}", "指标": f"{result[2]}",
+                                            "指标描述": f"{result[3]}", "对比值": f"{result[4]}",
+                                            "对比规则": f"{result[5]}", "优化建议": f"{result[6]}", }
         return results_data
-
     except Exception as e:
-        # 记录错误信息到日志
+        traceback.print_exc()
         app_logger.error(f"read_analyse_db: {str(e)}")
-
-        # 返回一个表示错误的字典
         return {"error": f"{e}"}
 
 
 def read_optimization_measure_db(metric_name):
     """
     从数据库中读取指定指标的优化措施和优化建议。
-
     参数:
     metric_name (str): 指标的名称。
-
     返回:
     dict: 包含优化建议和优化措施的字典。如果查询失败，返回空字典。
     """
     try:
-        # 初始化数据库连接
         app_logger.debug(f"read_optimization_measure_db")
         db_config = read_db_config()
         mysql_ip = db_config['ip']
@@ -245,31 +151,20 @@ def read_optimization_measure_db(metric_name):
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
-
-        # 连接到MySQL数据库
         with pymysql.connect(host=mysql_ip, port=int(port), user=username, password=password, db=database,
                              charset="utf8mb4") as conn:
             with conn.cursor() as cursor:
-                # 构造SQL查询语句
                 sql = f"""SELECT `optimization_measure`,`optimization_suggestion`
                             from `metrics`
                             WHERE `metric_name` = (%s)
                                         """
-                # 执行SQL查询
                 cursor.execute(sql, (metric_name,))
-                # 获取查询结果
                 result = cursor.fetchone()
                 app_logger.debug(result)
-
-        # 构造并返回结果字典
-        results_data = {
-            "优化建议": f"{result[1]}",
-            "优化措施": f"{result[0]}"
-        }
-
+        results_data = {"优化建议": f"{result[1]}", "优化措施": f"{result[0]}"}
         return results_data
-
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(f"read_optimization_measure_db: {str(e)}")
         return {}
 
@@ -277,17 +172,13 @@ def read_optimization_measure_db(metric_name):
 def read_process_optimization_measure_db(metric_name):
     """
     从数据库中读取特定指标的优化措施和建议。
-
     根据给定的指标名称，查询数据库中的优化措施和建议。此函数旨在为性能优化提供指导信息。
-
     参数:
     metric_name (str): 指标名称，用于查询数据库。
-
     返回:
     dict: 包含优化建议和优化措施的字典。如果查询失败，返回包含错误信息的字典。
     """
     try:
-        # 初始化数据库连接
         app_logger.debug(f"read_optimization_measure_db")
         db_config = read_db_config()
         mysql_ip = db_config['ip']
@@ -295,8 +186,6 @@ def read_process_optimization_measure_db(metric_name):
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
-
-        # 建立数据库连接并准备执行查询
         with pymysql.connect(host=mysql_ip, port=int(port), user=username, password=password, db=database,
                              charset="utf8mb4") as conn:
             with conn.cursor() as cursor:
@@ -307,16 +196,10 @@ def read_process_optimization_measure_db(metric_name):
                 cursor.execute(sql, (metric_name,))
                 result = cursor.fetchone()
                 app_logger.debug(result)
-
-        # 构建并返回查询结果
-        results_data = {
-            "优化建议": f"{result[1]}",
-            "优化措施": f"{result[0]}"
-        }
-
+        results_data = {"优化建议": f"{result[1]}", "优化措施": f"{result[0]}"}
         return results_data
-
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(f"read_optimization_measure_db: {str(e)}")
         return {"error": f"{e}"}
 
@@ -324,17 +207,13 @@ def read_process_optimization_measure_db(metric_name):
 def read_java_optimization_measure_db(metric_name):
     """
     从数据库中读取特定指标的优化措施和建议。
-
     根据给定的指标名称，查询数据库中的优化措施和建议。此函数旨在为性能优化提供指导信息。
-
     参数:
     metric_name (str): 指标名称，用于查询数据库。
-
     返回:
     dict: 包含优化建议和优化措施的字典。如果查询失败，返回包含错误信息的字典。
     """
     try:
-        # 初始化数据库连接
         app_logger.debug(f"read_optimization_measure_db")
         db_config = read_db_config()
         mysql_ip = db_config['ip']
@@ -342,8 +221,6 @@ def read_java_optimization_measure_db(metric_name):
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
-
-        # 建立数据库连接并准备执行查询
         with pymysql.connect(host=mysql_ip, port=int(port), user=username, password=password, db=database,
                              charset="utf8mb4") as conn:
             with conn.cursor() as cursor:
@@ -354,16 +231,10 @@ def read_java_optimization_measure_db(metric_name):
                 cursor.execute(sql, (metric_name,))
                 result = cursor.fetchone()
                 app_logger.debug(result)
-
-        # 构建并返回查询结果
-        results_data = {
-            "优化建议": f"{result[1]}",
-            "优化措施": f"{result[0]}"
-        }
-
+        results_data = {"优化建议": f"{result[1]}", "优化措施": f"{result[0]}"}
         return results_data
-
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(f"read_optimization_measure_db: {str(e)}")
         return {"error": f"{e}"}
 
@@ -371,7 +242,6 @@ def read_java_optimization_measure_db(metric_name):
 def node_data_insert_db(node, type, start_time, data, duration, task_name, runtimes):
     """
     将节点数据插入数据库。
-
     参数:
     - node: 节点名称
     - type: 数据类型
@@ -380,26 +250,20 @@ def node_data_insert_db(node, type, start_time, data, duration, task_name, runti
     - duration: 持续时间
     - task_name: 任务名称
     - runtimes: 运行次数
-
     返回:
     - 字典类型，包含插入结果信息
     """
     try:
-        # 初始化日志记录，表明开始插入数据库操作
         app_logger.debug(f"任务信息插入历史数据库")
-        # 读取数据库配置信息
         db_config = read_db_config()
-        # 从配置中提取数据库连接参数
         mysql_ip = db_config['ip']
         port = db_config['port']
         username = db_config['username']
         password = db_config['password']
         database = db_config['database']
-        # 建立数据库连接
         with pymysql.connect(host=mysql_ip, port=int(port), user=username, password=password, db=database,
                              charset="utf8mb4") as conn:
             with conn.cursor() as cursor:
-                # 定义建表SQL语句，如果表不存在则创建
                 sql2 = f"""CREATE TABLE IF NOT EXISTS `node_data` (
                               `id` int(11) NOT NULL AUTO_INCREMENT,
                               `node` varchar(255) DEFAULT NULL,
@@ -413,21 +277,15 @@ def node_data_insert_db(node, type, start_time, data, duration, task_name, runti
                               UNIQUE KEY `runtimes_task_name_type_node` (`runtimes`,`task_name`,`type`,`node`)
                             ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
                             """
-                # 执行建表SQL语句
                 cursor.execute(sql2)
                 conn.commit()
-                # 定义插入数据的SQL语句
                 sql = f"""INSERT INTO `node_data` (`node`, `type`, `start_time`, `data`, `duration`, `task_name`, `runtimes`)
                         VALUES ( (%s), (%s), (%s),(%s), (%s), (%s),(%s))"""
-                # 执行插入操作
-                cursor.execute(sql,
-                               (f"{node}", f"{type}", f"{start_time}", f"{data}", f"{duration}", f"{task_name}", f"{runtimes}"))
-                # 提交事务
+                cursor.execute(sql, (
+                    f"{node}", f"{type}", f"{start_time}", f"{data}", f"{duration}", f"{task_name}", f"{runtimes}"))
                 conn.commit()
-
     except Exception as e:
-        # 记录错误日志并返回错误信息
+        traceback.print_exc()
         app_logger.error(f"任务信息插入历史数据库:{e}")
         return {"error": f"{e}"}
-    # 返回成功信息
     return {"success": "success"}
