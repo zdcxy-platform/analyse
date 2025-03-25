@@ -1,7 +1,255 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="b26d15ea-95d8-42c3-8351-fbb5bdaac61e" name="更改" comment="fix: 修改文件名大小写">
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/logs/app.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/app.log" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="ProjectId" id="2ommTXxDRiiFH3Kya5qjpkGPKpy" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/kylin/lxf/analyse&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$" />
+    </key>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="应用程序级" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="默认任务">
+      <changelist id="b26d15ea-95d8-42c3-8351-fbb5bdaac61e" name="更改" comment="build: 添加 PyInstaller 规格文件并更新 README&#10;&#10;- 新增 data_analyse_jm.spec 文件，用于配置 PyInstaller 打包&#10;- 更新 README.md，添加加密打包方法说明" />
+      <created>1731483133429</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1731483133429</updated>
+      <workItem from="1731483135342" duration="2687000" />
+      <workItem from="1731917697154" duration="629000" />
+      <workItem from="1731980084615" duration="595000" />
+      <workItem from="1731982037368" duration="596000" />
+      <workItem from="1732002322722" duration="598000" />
+      <workItem from="1733103474025" duration="598000" />
+      <workItem from="1733196057544" duration="9870000" />
+      <workItem from="1734593418802" duration="34834000" />
+      <workItem from="1735551897120" duration="4333000" />
+      <workItem from="1735870984698" duration="2969000" />
+      <workItem from="1737508965743" duration="2210000" />
+      <workItem from="1737615367241" duration="964000" />
+      <workItem from="1739761443254" duration="1587000" />
+      <workItem from="1741767013670" duration="3584000" />
+      <workItem from="1741828454419" duration="5897000" />
+      <workItem from="1742175433583" duration="107000" />
+      <workItem from="1742264183530" duration="105000" />
+      <workItem from="1742363679473" duration="761000" />
+      <workItem from="1742439348629" duration="56000" />
+      <workItem from="1742460706521" duration="34000" />
+      <workItem from="1742463570571" duration="4032000" />
+    </task>
+    <task id="LOCAL-00001" summary="feat(task): 添加任务历史删除功能&#10;&#10;- 在 data_analyse.py 中添加了删除任务历史的路由和处理函数&#10;- 在 task_manager.py 中实现了 delete_task_history 函数，用于删除指定任务的执行历史&#10;- 在 task_manager_db.py 中添加了 task_update_history_status 函数，用于更新任务历史的状态&#10;- 优化了任务查询相关的 SQL语句，排除已删除的任务">
+      <option name="closed" value="true" />
+      <created>1733367316142</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1733367316142</updated>
+    </task>
+    <task id="LOCAL-00002" summary="refactor(data_analyse):优化任务历史删除功能和结果查询接口&#10;&#10;- 优化任务历史删除函数的参数接收方式&#10;-重构结果查询接口，使用查询参数替代路径参数&#10;- 添加 QuerModel 类用于定义查询参数&#10;- 优化代码结构，提高可读性和可维护性">
+      <option name="closed" value="true" />
+      <created>1734677432294</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1734677432294</updated>
+    </task>
+    <task id="LOCAL-00003" summary="feat(task): 优化任务信息查询接口&#10;&#10;- 在任务历史查询中添加 pid 字段&#10;- 在结果查询中增加 all_pid 和 node 字段&#10;- 优化了任务信息的返回结构，包含更多详细信息">
+      <option name="closed" value="true" />
+      <created>1734678517484</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1734678517484</updated>
+    </task>
+    <task id="LOCAL-00004" summary="fix(task): 修复 Java 任务结果分析错误&#10;&#10;- 调整 analyse_java 和 analyse_java_all函数的调用顺序&#10;- 在任务历史记录查询中添加 pid 字段&#10;- 更新查询结果处理逻辑，增加 pid 信息">
+      <option name="closed" value="true" />
+      <created>1734931510748</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1734931510749</updated>
+    </task>
+    <task id="LOCAL-00005" summary="refactor(data_analyse):重构数据处理接口&#10;&#10;- 更新了多个路由的参数获取方式，使用 query 参数替代路径参数&#10;-重新定义了 TaskEdit、SelectModel 等数据模型，提高了代码的可读性和可维护性- 移除了未使用的 Analyse 类&#10;- 优化了部分函数的参数传递，提高了代码的灵活性">
+      <option name="closed" value="true" />
+      <created>1735203399337</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1735203399337</updated>
+    </task>
+    <task id="LOCAL-00006" summary="refactor(task): 调整任务管理器中进程分析和 Java 分析的等待时间&#10;&#10;-将进程分析和 Java 分析的初始等待时间从 10秒调整为 30 秒&#10;- 将最大等待次数从 80 次调整为 600 次，以允许更长时间的分析">
+      <option name="closed" value="true" />
+      <created>1735614687597</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1735614687597</updated>
+    </task>
+    <task id="LOCAL-00007" summary="refactor(analyse): 注释掉优化建议字段&#10;&#10;在 process_analyse.py 文件中，多个地方移除了 '优化建议' 字段的输出。&#10;这可能是为了简化输出内容或暂时禁用该功能。受影响的主要部分包括：&#10;- metrics_process 数据处理&#10;- metrics_java 数据处理&#10;- 各种数据格式的返回结果&#10;&#10;如果需要恢复输出优化">
+      <option name="closed" value="true" />
+      <created>1737515576594</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1737515576594</updated>
+    </task>
+    <task id="LOCAL-00008" summary="refactor(analyse): 优化数据获取和错误处理&#10;&#10;- 在 analyse_manager.py 中添加了调试打印语句，便于分析问题&#10;- 在 read_influxdb2.py 中增加了异常捕获和日志记录，提高了错误处理能力&#10;-优化了数据查询和处理逻辑，提高了代码的稳定性和可读性&#10;- 在 task_manager_db.py 中调整了 SQL 查询语句，可能会影响任务历史记录的获取顺序">
+      <option name="closed" value="true" />
+      <created>1741828889402</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1741828889402</updated>
+    </task>
+    <task id="LOCAL-00009" summary="feat(analyse): 增加多进程支持并优化日志验证功能&#10;&#10;- 在 config/app.ini 中添加 process_num 配置项，用于指定工作进程数量&#10;- 实现了基于 JWT 的请求头 token 验证功能&#10;- 添加了定时任务调度器 APScheduler- 重构了主程序入口，支持命令行参数解析&#10;- 更新了日志管理模块，简化了日志配置流程">
+      <option name="closed" value="true" />
+      <created>1741829774595</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1741829774595</updated>
+    </task>
+    <task id="LOCAL-00010" summary="refactor(data_analyse, logmanage): 调整导入语句和配置项读取&#10;&#10;- 在 data_analyse.py 中，将 import datetime 改为 from datetime import datetime&#10;- 在 logmanage.py 中，将配置项 process_num 的读取路径从 'load'改为 'analyse'">
+      <option name="closed" value="true" />
+      <created>1741835918285</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1741835918285</updated>
+    </task>
+    <task id="LOCAL-00011" summary="版本修改">
+      <option name="closed" value="true" />
+      <created>1742176312562</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1742176312562</updated>
+    </task>
+    <task id="LOCAL-00012" summary="refactor(data_analyse): 更新分析版本信息并调整代码结构- 修改版本信息返回函数，使用新版本号 v3.1.0&#10;- 调整代码导入顺序，提高代码可读性&#10;- 更新版本号至 202503170942">
+      <option name="closed" value="true" />
+      <created>1742439391869</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1742439391869</updated>
+    </task>
+    <task id="LOCAL-00013" summary="fix: 修改文件名大小写">
+      <option name="closed" value="true" />
+      <created>1742530438921</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1742530438921</updated>
+    </task>
+    <option name="localTasksCounter" value="14" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="origin/main" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="build: 添加 PyInstaller 规格文件并更新 README&#10;&#10;- 新增 data_analyse_jm.spec 文件，用于配置 PyInstaller 打包&#10;- 更新 README.md，添加加密打包方法说明" />
+    <MESSAGE value="feat(task): 添加任务历史删除功能&#10;&#10;- 在 data_analyse.py 中添加了删除任务历史的路由和处理函数&#10;- 在 task_manager.py 中实现了 delete_task_history 函数，用于删除指定任务的执行历史&#10;- 在 task_manager_db.py 中添加了 task_update_history_status 函数，用于更新任务历史的状态&#10;- 优化了任务查询相关的 SQL语句，排除已删除的任务" />
+    <MESSAGE value="refactor(data_analyse):优化任务历史删除功能和结果查询接口&#10;&#10;- 优化任务历史删除函数的参数接收方式&#10;-重构结果查询接口，使用查询参数替代路径参数&#10;- 添加 QuerModel 类用于定义查询参数&#10;- 优化代码结构，提高可读性和可维护性" />
+    <MESSAGE value="feat(task): 优化任务信息查询接口&#10;&#10;- 在任务历史查询中添加 pid 字段&#10;- 在结果查询中增加 all_pid 和 node 字段&#10;- 优化了任务信息的返回结构，包含更多详细信息" />
+    <MESSAGE value="fix(task): 修复 Java 任务结果分析错误&#10;&#10;- 调整 analyse_java 和 analyse_java_all函数的调用顺序&#10;- 在任务历史记录查询中添加 pid 字段&#10;- 更新查询结果处理逻辑，增加 pid 信息" />
+    <MESSAGE value="refactor(data_analyse):重构数据处理接口&#10;&#10;- 更新了多个路由的参数获取方式，使用 query 参数替代路径参数&#10;-重新定义了 TaskEdit、SelectModel 等数据模型，提高了代码的可读性和可维护性- 移除了未使用的 Analyse 类&#10;- 优化了部分函数的参数传递，提高了代码的灵活性" />
+    <MESSAGE value="refactor(task): 调整任务管理器中进程分析和 Java 分析的等待时间&#10;&#10;-将进程分析和 Java 分析的初始等待时间从 10秒调整为 30 秒&#10;- 将最大等待次数从 80 次调整为 600 次，以允许更长时间的分析" />
+    <MESSAGE value="refactor(analyse): 注释掉优化建议字段&#10;&#10;在 process_analyse.py 文件中，多个地方移除了 '优化建议' 字段的输出。&#10;这可能是为了简化输出内容或暂时禁用该功能。" />
+    <MESSAGE value="refactor(analyse): 优化数据获取和错误处理&#10;&#10;- 在 analyse_manager.py 中添加了调试打印语句，便于分析问题&#10;- 在 read_influxdb2.py 中增加了异常捕获和日志记录，提高了错误处理能力&#10;-优化了数据查询和处理逻辑，提高了代码的稳定性和可读性&#10;- 在 task_manager_db.py 中调整了 SQL 查询语句，可能会影响任务历史记录的获取顺序" />
+    <MESSAGE value="feat(analyse): 增加多进程支持并优化日志验证功能&#10;&#10;- 在 config/app.ini 中添加 process_num 配置项，用于指定工作进程数量&#10;- 实现了基于 JWT 的请求头 token 验证功能&#10;- 添加了定时任务调度器 APScheduler- 重构了主程序入口，支持命令行参数解析&#10;- 更新了日志管理模块，简化了日志配置流程" />
+    <MESSAGE value="refactor(data_analyse, logmanage): 调整导入语句和配置项读取&#10;&#10;- 在 data_analyse.py 中，将 import datetime 改为 from datetime import datetime&#10;- 在 logmanage.py 中，将配置项 process_num 的读取路径从 'load'改为 'analyse'" />
+    <MESSAGE value="版本修改" />
+    <MESSAGE value="refactor(data_analyse): 更新分析版本信息并调整代码结构- 修改版本信息返回函数，使用新版本号 v3.1.0&#10;- 调整代码导入顺序，提高代码可读性&#10;- 更新版本号至 202503170942" />
+    <MESSAGE value="fix: 修改文件名大小写" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix: 修改文件名大小写" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/task/task_manager.py</url>
+          <line>243</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+  <component name="com.intellij.coverage.CoverageDataManagerImpl">
+    <SUITE FILE_PATH="coverage/analyse$task_manager_db.coverage" NAME="task_manager_db 覆盖结果" MODIFIED="1734593754493" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/task" />
+    <SUITE FILE_PATH="coverage/analyse$2.coverage" NAME="2 覆盖结果" MODIFIED="1735608670309" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/analyse$ttt.coverage" NAME="ttt 覆盖结果" MODIFIED="1730958631238" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/analyse$process_analyse.coverage" NAME="process_analyse 覆盖结果" MODIFIED="1729820666466" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/analyse" />
+    <SUITE FILE_PATH="coverage/analyse$task_manager.coverage" NAME="task_manager 覆盖结果" MODIFIED="1730355868065" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/task" />
+    <SUITE FILE_PATH="coverage/analyse$asdsa.coverage" NAME="asdsa 覆盖结果" MODIFIED="1730960310314" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/analyse$read_influxdb2.coverage" NAME="read_influxdb2 覆盖结果" MODIFIED="1741769105232" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/analyse" />
+    <SUITE FILE_PATH="coverage/analyse$.coverage" NAME=" 覆盖结果" MODIFIED="1716270536016" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/analyse$tt.coverage" NAME="tt 覆盖结果" MODIFIED="1742463669907" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
   </component>
 </project>

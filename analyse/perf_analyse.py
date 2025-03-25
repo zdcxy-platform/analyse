@@ -1,5 +1,6 @@
 import os
 import subprocess
+import traceback
 
 import requests
 
@@ -30,6 +31,7 @@ def perf_g_run(data):
             result = response.json()
             app_logger.debug(result)
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
     return {"success": "success"}
@@ -55,6 +57,7 @@ def perf_save_data(data):
         else:
             return {"error": response.json()}
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
     return {"success": "success"}
@@ -79,6 +82,7 @@ def perf_analyse_svg(data):
         subprocess.run(command, shell=True, check=True, text=True, capture_output=False)
         return {"success": "success"}
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -100,6 +104,7 @@ def perf_analyse_top30(data):
         data_children = read_file_and_split_lines(f"{path2}/out.txt")
         return data_children
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -227,8 +232,10 @@ def read_file_and_split_lines(file_path):
         app_logger.error(data_children)
         return data_children
     except FileNotFoundError:
+        traceback.print_exc()
         app_logger.error(f"文件未找到: {file_path}")
         return []
     except IOError:
+        traceback.print_exc()
         app_logger.error(f"读取文件时发生错误: {file_path}")
         return []

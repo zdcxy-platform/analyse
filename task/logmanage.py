@@ -1,6 +1,7 @@
 import configparser
 import logging
 import os
+import traceback
 from logging.handlers import TimedRotatingFileHandler
 
 
@@ -76,6 +77,7 @@ def get_app_path():
     try:
         app_path = config.get('analyse', 'path')
     except configparser.NoOptionError as e:
+        traceback.print_exc()
         app_logger.warning(e)
         app_path = os.getcwd()
         app_logger.warning(f"未指定安装路径（下载功能接口需要指定安装路径)，使用默认路径:{app_path}")
