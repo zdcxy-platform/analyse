@@ -418,7 +418,7 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
             while True:
                 time.sleep(30)
                 while_number += 1
-                if while_number > 600:
+                if while_number > 60:
                     result_data_tmp = {}
                     break
                 try:
