@@ -735,8 +735,8 @@ class Application(BaseApplication):
         s("worker_class", 'gevent')
         s("worker_connections", 10240)
         # s("log_lever", "warning")
-        s("accesslog", f"logs/access_log")
-        s("errorlog", f"logs/access_log")
+        s("accesslog", f"logs/access.log")
+        s("errorlog", f"logs/access.log")
         s("access_log_format", '%(t)s "%(r)s" %(s)s %(b)s %(D)s "%(a)s"')
 
     def load(self):
