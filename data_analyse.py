@@ -1,6 +1,9 @@
 import argparse
 import io
+import shutil
+import time
 from datetime import datetime
+from multiprocessing import Process
 
 import jwt
 import pymysql
@@ -740,6 +743,31 @@ class Application(BaseApplication):
         return app
 
 
+def monitor_processes():
+    log_times = 0
+    while True:
+        time.sleep(90)
+        try:
+            file_path = 'logs/app.log'
+            file_path_access = 'logs/access.log'
+            now_time = datetime.now()
+            hour = now_time.hour
+
+            if hour == 0 and log_times == 0:
+                shutil.copy(file_path, f'logs/app_{datetime.now().strftime("%Y-%m-%d")}.log')
+                shutil.copy(file_path_access, f'logs/access_{datetime.now().strftime("%Y-%m-%d")}.log')
+                log_times = 1
+                with open(file_path, 'w') as file:
+                    pass
+                with open(file_path_access, 'w') as file:
+                    pass
+            elif hour == 1:
+                log_times = 0
+            pass
+        except Exception as e:
+            pass
+
+
 if __name__ == '__main__':
     app_config = read_app_config()
     host = app_config.get("host")
@@ -753,6 +781,8 @@ if __name__ == '__main__':
     if args.version:
         print("analyse v3.1.0 Build on 202503170942")
     else:
+        thread9 = Process(target=monitor_processes, name='monitor_processes')
+        thread9.start()
         try:
             Application().run()
         except Exception as e:
