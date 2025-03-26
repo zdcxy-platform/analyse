@@ -1,10 +1,11 @@
 import ast
 import traceback
 
+import pymysql
 import requests
 
 from analyse.perf_analyse import perf_save_data
-from task import conn
+from task import db_config_pymysql
 from task.logmanage import setup_logger
 
 app_logger = setup_logger("task_manager_db", "./logs/app.log")
@@ -33,8 +34,9 @@ def task_insert_db(data):
                         command VARCHAR(255),
                         pid VARCHAR(255)
                     );"""
-        with conn.cursor() as cursor:
-            cursor.execute(sql)
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(sql)
         sql2 = f"""CREATE TABLE  IF NOT EXISTS  tasks_history (
                         id INT AUTO_INCREMENT PRIMARY KEY,
                         task_name VARCHAR(255),
@@ -50,8 +52,9 @@ def task_insert_db(data):
                         command VARCHAR(255),
                         pid VARCHAR(255)
                     );"""
-        with conn.cursor() as cursor:
-            cursor.execute(sql2)
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(sql2)
     except Exception as e:
         traceback.print_exc()
         app_logger.error(f"An error occurred: {str(e)}")
@@ -61,18 +64,21 @@ def task_insert_db(data):
             duration = data.get("duration")
         else:
             duration = 300
-        with conn.cursor() as cursor:
-            if data.get("task_type") == "process" or data.get("task_type") == "java":
-                sql = f"""INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`,`command`,`pid`)
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                if data.get("task_type") == "process" or data.get("task_type") == "java":
+                    sql = f"""INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`,`command`,`pid`)
                                     VALUES ( (%s), (%s), (%s), 'prepare', NOW(), (%s), (%s), 0, (%s), (%s))"""
-                cursor.execute(sql, (data.get("task_name"), data.get("task_type"), data.get("creator"), f"{duration}",
-                                     f"{data.get('node')}", f"{data.get('command')}", f"{data.get('pid')}"))
-            else:
-                sql = f"""INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`)
+                    cursor.execute(sql, (
+                    data.get("task_name"), data.get("task_type"), data.get("creator"), f"{duration}",
+                    f"{data.get('node')}", f"{data.get('command')}", f"{data.get('pid')}"))
+                else:
+                    sql = f"""INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`)
                         VALUES ( (%s), (%s), (%s), 'prepare', NOW(), (%s), (%s), 0)"""
-                cursor.execute(sql, (data.get("task_name"), data.get("task_type"), data.get("creator"), f"{duration}",
-                                     f"{data.get('node')}"))
-            conn.commit()
+                    cursor.execute(sql, (
+                    data.get("task_name"), data.get("task_type"), data.get("creator"), f"{duration}",
+                    f"{data.get('node')}"))
+                conn.commit()
     except Exception as e:
         app_logger.error(e)
         app_logger.error(data)
@@ -88,8 +94,9 @@ def task_history_insert_db(task_name, task_type):
     """
     try:
         app_logger.debug(f"任务信息插入历史数据库")
-        with conn.cursor() as cursor:
-            sql2 = f"""CREATE TABLE  IF NOT EXISTS  tasks_history (
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql2 = f"""CREATE TABLE  IF NOT EXISTS  tasks_history (
                             id INT AUTO_INCREMENT PRIMARY KEY,
                             task_name VARCHAR(255),
                             task_type VARCHAR(255),
@@ -104,23 +111,24 @@ def task_history_insert_db(task_name, task_type):
                             command VARCHAR(255),
                             pid VARCHAR(255)
                         );"""
-            cursor.execute(sql2)
+                cursor.execute(sql2)
     except Exception as e:
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
     try:
-        with conn.cursor() as cursor:
-            sql = f"""SELECT `task_name`, `task_type`,`creator`, `status`, `create_time`,`duration`, `node`, `runtimes` ,`command`,`pid`
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"""SELECT `task_name`, `task_type`,`creator`, `status`, `create_time`,`duration`, `node`, `runtimes` ,`command`,`pid`
                         from `tasks` WHERE `task_name` = (%s) AND task_type = (%s)"""
-            cursor.execute(sql, (task_name, task_type))
-            results = cursor.fetchone()
-            sql2 = f"""INSERT INTO `tasks_history` (`task_name`, `task_type`,`creator`,`status`, `create_time`, `start_time`,
-                                    `duration`, `node`, `runtimes`,`command`,`pid`)
-                    VALUES ( (%s), (%s), (%s),(%s), (%s),NOW(), (%s),(%s),(%s),(%s),(%s))"""
-            cursor.execute(sql2, (
-                f"{results[0]}", f"{results[1]}", f"{results[2]}", f"{results[3]}", f"{results[4]}", f"{results[5]}",
-                f"{results[6]}", f"{results[7]}", f"{results[8]}", f"{results[9]}"))
-            conn.commit()
+                cursor.execute(sql, (task_name, task_type))
+                results = cursor.fetchone()
+                sql2 = f"""INSERT INTO `tasks_history` (`task_name`, `task_type`,`creator`,`status`, `create_time`, `start_time`,
+                                        `duration`, `node`, `runtimes`,`command`,`pid`)
+                        VALUES ( (%s), (%s), (%s),(%s), (%s),NOW(), (%s),(%s),(%s),(%s),(%s))"""
+                cursor.execute(sql2, (
+                    f"{results[0]}", f"{results[1]}", f"{results[2]}", f"{results[3]}", f"{results[4]}", f"{results[5]}",
+                    f"{results[6]}", f"{results[7]}", f"{results[8]}", f"{results[9]}"))
+                conn.commit()
     except Exception as e:
         app_logger.error(e)
         return {"error": f"{e}"}
@@ -135,10 +143,11 @@ def task_select_db(task_name, task_type):
     """
     try:
         app_logger.debug(f"查询{task_name}任务信息")
-        with conn.cursor() as cursor:
-            sql = f"SELECT `task_name`,`task_type`, `duration`,`node`, `pid`, `creator` from `tasks` WHERE task_name = (%s) AND task_type = (%s)"
-            cursor.execute(sql, (task_name, task_type))
-            results = cursor.fetchone()
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"SELECT `task_name`,`task_type`, `duration`,`node`, `pid`, `creator` from `tasks` WHERE task_name = (%s) AND task_type = (%s)"
+                cursor.execute(sql, (task_name, task_type))
+                results = cursor.fetchone()
         app_logger.debug(results)
         if results[4]:
             pid = ast.literal_eval(results[4])
@@ -161,14 +170,15 @@ def task_history_select_db(task_name, task_type):
     """
     try:
         app_logger.debug(f"查询{task_name}任务历史信息")
-        with conn.cursor() as cursor:
-            sql = f"""SELECT `task_name`, `task_type`, `creator`,`create_time`, `start_time`, 
-            `status`, `node`,  `runtimes`,`pid` from `tasks_history` 
-            WHERE task_name = (%s) and `status` != 'deleted' and `task_type` = (%s) order by `id` desc
-                                    """
-            cursor.execute(sql, (task_name, task_type))
-            results = cursor.fetchall()
-            app_logger.debug(results)
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"""SELECT `task_name`, `task_type`, `creator`,`create_time`, `start_time`, 
+                `status`, `node`,  `runtimes`,`pid` from `tasks_history` 
+                WHERE task_name = (%s) and `status` != 'deleted' and `task_type` = (%s) order by `id` desc
+                                        """
+                cursor.execute(sql, (task_name, task_type))
+                results = cursor.fetchall()
+        app_logger.debug(results)
         return_results = []
         if results:
             for result in results:
@@ -194,14 +204,15 @@ def task_history_select_runtimes_db(task_name, runtimes, task_type):
     """
     try:
         app_logger.debug(f"查询{task_name}任务历史运行次数")
-        with conn.cursor() as cursor:
-            sql = f"""SELECT `task_name`, `task_type`, `create_time`, `start_time`,
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"""SELECT `task_name`, `task_type`, `create_time`, `start_time`,
                                     `duration`, `node`, `runtimes`, `pid` from `tasks_history` 
                         WHERE task_name = (%s) AND runtimes = (%s) AND task_type = (%s)
                                     """
-            cursor.execute(sql, (task_name, runtimes, task_type))
-            result = cursor.fetchone()
-            app_logger.debug(result)
+                cursor.execute(sql, (task_name, runtimes, task_type))
+                result = cursor.fetchone()
+                app_logger.debug(result)
         if result:
             results_data = {"runtimes": f"{result[6]}", "task_name": f"{result[0]}", "task_type": f"{result[1]}",
                             "create_time": f"{result[2]}", "start_time": f"{result[3]}", "node": f"{result[5]}",
@@ -223,10 +234,11 @@ def task_select_runtimes_db(task_name, task_type):
     """
     try:
         app_logger.debug(f"查询{task_name}任务运行次数")
-        with conn.cursor() as cursor:
-            sql = f"SELECT `runtimes` from `tasks` WHERE task_name = (%s) AND task_type = (%s)"
-            cursor.execute(sql, (f"{task_name}", f"{task_type}"))
-            results = cursor.fetchone()
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"SELECT `runtimes` from `tasks` WHERE task_name = (%s) AND task_type = (%s)"
+                cursor.execute(sql, (f"{task_name}", f"{task_type}"))
+                results = cursor.fetchone()
             if results:
                 return_results = results[0]
             else:
@@ -246,12 +258,13 @@ def task_select_all_db():
     """
     try:
         app_logger.debug(f"查询所有任务信息")
-        with conn.cursor() as cursor:
-            sql = f"""SELECT `id`, `task_name`, `task_type`, `creator`, `create_time`,
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"""SELECT `id`, `task_name`, `task_type`, `creator`, `create_time`,
                                     `duration`, `node`, `status` from `tasks`"""
-            cursor.execute(sql)
-            results = cursor.fetchall()
-            app_logger.debug(results)
+                cursor.execute(sql)
+                results = cursor.fetchall()
+                app_logger.debug(results)
         tmp = []
         for jmx_list in results:
             tmp.append({'id': f"{jmx_list[0]}", 'task_name': f"{jmx_list[1]}", 'task_type': f"{jmx_list[2]}",
@@ -271,11 +284,12 @@ def task_select_all_name_db(task_type):
     """
     try:
         app_logger.debug(f"查询所有任务名")
-        with conn.cursor() as cursor:
-            sql = f"""SELECT `task_name` from `tasks` where task_type = '{task_type}'"""
-            cursor.execute(sql)
-            results = cursor.fetchall()
-            app_logger.debug(results)
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"""SELECT `task_name` from `tasks` where task_type = '{task_type}'"""
+                cursor.execute(sql)
+                results = cursor.fetchall()
+        app_logger.debug(results)
         tmp = []
         for jmx_list in results:
             tmp.append(f"{jmx_list[0]}")
@@ -294,32 +308,34 @@ def task_update_db(data):
     """
     try:
         app_logger.debug(f"更新任务信息{data}")
-        with conn.cursor() as cursor:
-            if data.get("task_type") == "process" or data.get("task_type") == "java":
-                sql = """ UPDATE `tasks` 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                if data.get("task_type") == "process" or data.get("task_type") == "java":
+                    sql = """ UPDATE `tasks` 
                         set `duration`= (%s), `node`= (%s), `command` = (%s),`pid` = (%s)
                         WHERE `task_name` = (%s) AND `task_type`= (%s)
                         """
-                app_logger.debug(sql)
-                if data.get("duration"):
-                    duration = data.get("duration")
+                    app_logger.debug(sql)
+                    if data.get("duration"):
+                        duration = data.get("duration")
+                    else:
+                        duration = 300
+                    cursor.execute(sql, (
+                        f"{duration}", f"{data.get('node')}", f"{data.get('command')}", f"{data.get('pid')}",
+                        data["task_name"], data.get("task_type")))
                 else:
-                    duration = 300
-                cursor.execute(sql, (
-                    f"{duration}", f"{data.get('node')}", f"{data.get('command')}", f"{data.get('pid')}",
-                    data["task_name"], data.get("task_type")))
-            else:
-                sql = """ UPDATE `tasks` 
+                    sql = """ UPDATE `tasks` 
                                     set `duration`= (%s), `node`= (%s)
                                     WHERE `task_name` = (%s) AND `task_type`= (%s)
                                     """
-                app_logger.debug(sql)
-                if data.get("duration"):
-                    duration = data.get("duration")
-                else:
-                    duration = 300
-                cursor.execute(sql, (f"{duration}", f"{data.get('node')}", data["task_name"], data.get("task_type")))
-            conn.commit()
+                    app_logger.debug(sql)
+                    if data.get("duration"):
+                        duration = data.get("duration")
+                    else:
+                        duration = 300
+                    cursor.execute(sql,
+                                   (f"{duration}", f"{data.get('node')}", data["task_name"], data.get("task_type")))
+                conn.commit()
     except Exception as e:
         traceback.print_exc()
         app_logger.error(e)
@@ -335,29 +351,30 @@ def task_delete_db(task_name, task_type):
     """
     try:
         app_logger.debug(f"删除任务{task_name}")
-        with conn.cursor() as cursor:
-            sql = f""" DELETE FROM `tasks` 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f""" DELETE FROM `tasks` 
                     where `task_name` = (%s) AND `task_type` = (%s)
                     """
-            cursor.execute(sql, (f"{task_name}", task_type))
-            sql2 = f""" DELETE FROM `tasks_history` 
-                    where `task_name` = (%s) AND `task_type` = (%s)
-                    """
-            cursor.execute(sql2, (f"{task_name}", task_type))
-            sql3 = f""" DELETE FROM `results` 
-                    where `task_name` = (%s) AND `task_type` = (%s)
-                    """
-            cursor.execute(sql3, (f"{task_name}", task_type))
-            if task_type == "system":
-                sql4 = f""" DELETE FROM `node_data` 
-                        where `task_name` = (%s) 
+                cursor.execute(sql, (f"{task_name}", task_type))
+                sql2 = f""" DELETE FROM `tasks_history` 
+                        where `task_name` = (%s) AND `task_type` = (%s)
                         """
-                cursor.execute(sql4, (f"{task_name}",))
-                sql5 = f""" DELETE FROM `perf` 
-                        where `task_name` = (%s)
+                cursor.execute(sql2, (f"{task_name}", task_type))
+                sql3 = f""" DELETE FROM `results` 
+                        where `task_name` = (%s) AND `task_type` = (%s)
                         """
-                cursor.execute(sql5, (f"{task_name}",))
-            conn.commit()
+                cursor.execute(sql3, (f"{task_name}", task_type))
+                if task_type == "system":
+                    sql4 = f""" DELETE FROM `node_data` 
+                            where `task_name` = (%s) 
+                            """
+                    cursor.execute(sql4, (f"{task_name}",))
+                    sql5 = f""" DELETE FROM `perf` 
+                            where `task_name` = (%s)
+                            """
+                    cursor.execute(sql5, (f"{task_name}",))
+                conn.commit()
     except Exception as e:
         traceback.print_exc()
         app_logger.error(e)
@@ -373,13 +390,14 @@ def task_get_status(task_name, task_type):
     """
     try:
         app_logger.debug(f"获取任务{task_name}状态")
-        with conn.cursor() as cursor:
-            sql = f""" SELECT `status` FROM `tasks` 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f""" SELECT `status` FROM `tasks` 
                     where `task_name` = (%s) AND `task_type` = (%s)
                     """
-            app_logger.debug(sql)
-            cursor.execute(sql, (f"{task_name}", task_type))
-            results = cursor.fetchone()
+                app_logger.debug(sql)
+                cursor.execute(sql, (f"{task_name}", task_type))
+                results = cursor.fetchone()
         app_logger.debug(results)
         return {"success": results[0]}
     except Exception as e:
@@ -397,13 +415,14 @@ def task_get_history_status(task_name, runtimes, task_type):
     """
     try:
         app_logger.debug(f"获取任务{task_name}历史状态")
-        with conn.cursor() as cursor:
-            sql = f""" SELECT `status` FROM `tasks_history` 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f""" SELECT `status` FROM `tasks_history` 
                     where `task_name` = (%s) AND `runtimes` = (%s) AND `task_type` = (%s)
                     """
-            app_logger.debug(sql)
-            cursor.execute(sql, (f"{task_name}", f"{runtimes}", f"{task_type}"))
-            results = cursor.fetchone()
+                app_logger.debug(sql)
+                cursor.execute(sql, (f"{task_name}", f"{runtimes}", f"{task_type}"))
+                results = cursor.fetchone()
         app_logger.debug(results)
         if results:
             return {"success": results[0]}
@@ -424,19 +443,20 @@ def task_update_status(task_name, status, task_type):
     """
     try:
         app_logger.debug(f"更新任务{task_name}状态{status}")
-        with conn.cursor() as cursor:
-            sql = """ UPDATE `tasks` 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = """ UPDATE `tasks` 
                     set `status` = (%s)
                     where `task_name` = (%s) AND `task_type` = (%s)
                     """
-            cursor.execute(sql, (f"{status}", f"{task_name}", task_type))
-            conn.commit()
-            sql2 = """ UPDATE `tasks_history` 
-                    set `status` = (%s)
-                    where `task_name` = (%s) AND `task_type` = (%s) AND `runtimes` = (SELECT runtimes FROM tasks WHERE `task_name` = (%s) AND `task_type` = (%s))
-                    """
-            cursor.execute(sql2, (f"{status}", f"{task_name}", task_type, f"{task_name}", task_type))
-            conn.commit()
+                cursor.execute(sql, (f"{status}", f"{task_name}", task_type))
+                conn.commit()
+                sql2 = """ UPDATE `tasks_history` 
+                        set `status` = (%s)
+                        where `task_name` = (%s) AND `task_type` = (%s) AND `runtimes` = (SELECT runtimes FROM tasks WHERE `task_name` = (%s) AND `task_type` = (%s))
+                        """
+                cursor.execute(sql2, (f"{status}", f"{task_name}", task_type, f"{task_name}", task_type))
+                conn.commit()
     except Exception as e:
         traceback.print_exc()
         app_logger.error(e)
@@ -454,13 +474,14 @@ def task_update_history_status(task_name, number, status, task_type):
     """
     try:
         app_logger.debug(f"更新任务{task_name}状态{status}")
-        with conn.cursor() as cursor:
-            sql = """ UPDATE `tasks_history` 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = """ UPDATE `tasks_history` 
                     set `status` = (%s)
                     where `task_name` = (%s) and `runtimes` = (%s) and `task_type` = (%s)
                     """
-            cursor.execute(sql, (f"{status}", f"{task_name}", f"{number}", task_type))
-            conn.commit()
+                cursor.execute(sql, (f"{status}", f"{task_name}", f"{number}", task_type))
+                conn.commit()
     except Exception as e:
         traceback.print_exc()
         app_logger.error(e)
@@ -476,12 +497,13 @@ def task_get_runtimes(task_name, task_type):
     """
     try:
         app_logger.debug(f"获取任务{task_name}的运行次数")
-        with conn.cursor() as cursor:
-            sql = f""" SELECT `runtimes` FROM `tasks` 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f""" SELECT `runtimes` FROM `tasks` 
                         where `task_name` = (%s) and `task_type` = (%s)
                         """
-            cursor.execute(sql, (f"{task_name}", task_type))
-            results = cursor.fetchone()
+                cursor.execute(sql, (f"{task_name}", task_type))
+                results = cursor.fetchone()
         app_logger.debug(results)
         return results[0]
     except Exception as e:
@@ -510,13 +532,14 @@ def task_update_runtimes(task_name, task_type):
             runtimes = 1
         else:
             runtimes = runtimes + 1
-        with conn.cursor() as cursor:
-            sql = f""" UPDATE `tasks` SET `runtimes` = (%s) 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f""" UPDATE `tasks` SET `runtimes` = (%s) 
                         where `task_name` = (%s) and  `task_type` = (%s)
                         """
-            app_logger.debug(sql)
-            cursor.execute(sql, (f"{runtimes}", f"{task_name}", task_type))
-            conn.commit()
+                app_logger.debug(sql)
+                cursor.execute(sql, (f"{runtimes}", f"{task_name}", task_type))
+                conn.commit()
         return {"success": "success"}
     except Exception as e:
         traceback.print_exc()
@@ -532,12 +555,13 @@ def task_get_start_time(task_name, task_type):
     """
     try:
         app_logger.debug(f"获取任务{task_name}的运行时间")
-        with conn.cursor() as cursor:
-            sql = f""" SELECT `start_time` FROM `tasks` 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f""" SELECT `start_time` FROM `tasks` 
                         where `task_name` = (%s) and  task_type = (%s)
                         """
-            cursor.execute(sql, (f"{task_name}", task_type))
-            results = cursor.fetchone()
+                cursor.execute(sql, (f"{task_name}", task_type))
+                results = cursor.fetchone()
         app_logger.debug(results)
         start_time = results[0]
         start_time_tmp = start_time.strftime("%Y-%m-%d %H:%M:%S")
@@ -568,13 +592,14 @@ def task_update_start_time(task_name, task_type):
             runtimes = 1
         else:
             runtimes = runtimes + 1
-        with conn.cursor() as cursor:
-            sql = f""" UPDATE `tasks` SET `start_time` = NOW()
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f""" UPDATE `tasks` SET `start_time` = NOW()
                         where `task_name` = (%s) and task_type = (%s)
                         """
-            app_logger.debug(sql)
-            cursor.execute(sql, (f"{task_name}", task_type))
-            conn.commit()
+                app_logger.debug(sql)
+                cursor.execute(sql, (f"{task_name}", task_type))
+                conn.commit()
         return {"success": "success"}
     except Exception as e:
         traceback.print_exc()
@@ -590,12 +615,13 @@ def task_get_pid(task_name, task_type):
     """
     try:
         app_logger.debug(f"获取任务{task_name}类型")
-        with conn.cursor() as cursor:
-            sql = f""" SELECT `pid` FROM `tasks` 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f""" SELECT `pid` FROM `tasks` 
                         where `task_name` = (%s) and task_type = (%s)
                         """
-            cursor.execute(sql, (task_name, task_type))
-            results = cursor.fetchone()
+                cursor.execute(sql, (task_name, task_type))
+                results = cursor.fetchone()
         app_logger.debug(results)
         return eval(results[0])
     except Exception as e:
@@ -612,12 +638,13 @@ def task_get_command(task_name, task_type):
     """
     try:
         app_logger.debug(f"获取任务{task_name}类型")
-        with conn.cursor() as cursor:
-            sql = f""" SELECT `command` FROM `tasks` 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f""" SELECT `command` FROM `tasks` 
                         where `task_name` = (%s) and task_type =(%s)
                         """
-            cursor.execute(sql, (task_name, task_type))
-            results = cursor.fetchone()
+                cursor.execute(sql, (task_name, task_type))
+                results = cursor.fetchone()
         app_logger.debug(results)
         return results[0]
     except Exception as e:
@@ -634,12 +661,13 @@ def task_get_node(task_name, task_type):
     """
     try:
         app_logger.debug(f"获取任务{task_name}的运行节点")
-        with conn.cursor() as cursor:
-            sql = f""" SELECT `node` FROM `tasks` 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f""" SELECT `node` FROM `tasks` 
                         where `task_name` = (%s) and task_type = (%s)
                         """
-            cursor.execute(sql, (task_name, task_type))
-            results = cursor.fetchone()
+                cursor.execute(sql, (task_name, task_type))
+                results = cursor.fetchone()
         app_logger.debug(results)
         return results[0]
     except Exception as e:
@@ -656,12 +684,13 @@ def task_get_duration(task_name, task_type):
     """
     try:
         app_logger.debug(f"获取任务{task_name}的运行节点")
-        with conn.cursor() as cursor:
-            sql = f""" SELECT `duration` FROM `tasks` 
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f""" SELECT `duration` FROM `tasks` 
                         where `task_name` = (%s) and task_type =(%s)
                         """
-            cursor.execute(sql, (task_name, task_type))
-            results = cursor.fetchone()
+                cursor.execute(sql, (task_name, task_type))
+                results = cursor.fetchone()
         app_logger.debug(results)
         if results:
             duration = int(results[0])
@@ -682,8 +711,9 @@ def result_insert_db(data):
     """
     try:
         app_logger.debug(f"任务信息结果数据插入数据库：{data}")
-        with conn.cursor() as cursor:
-            sql = f"""CREATE TABLE IF NOT EXISTS  `results` (
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"""CREATE TABLE IF NOT EXISTS  `results` (
                               `id` int(11) NOT NULL AUTO_INCREMENT,
                               `task_name` varchar(255) NOT NULL,
                               `task_type` varchar(255) NOT NULL DEFAULT 'system',
@@ -694,18 +724,19 @@ def result_insert_db(data):
                               `result_data` longtext,
                               PRIMARY KEY (`id`)
                             ) ENGINE=InnoDB DEFAULT CHARSET=utf8;;"""
-            cursor.execute(sql)
+                cursor.execute(sql)
     except Exception as e:
         traceback.print_exc()
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
     try:
-        with conn.cursor() as cursor:
-            sql = f"""INSERT INTO `results` (`task_name`,`task_type`,`runtimes`, `node`, `result`,`result_data`)
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"""INSERT INTO `results` (`task_name`,`task_type`,`runtimes`, `node`, `result`,`result_data`)
                     VALUES ( (%s),(%s), (%s), (%s),  (%s), (%s))"""
-            cursor.execute(sql, (
-            data.get("task_name"), data.get("task_type"), f"{data.get('runtimes')}", data.get("node"),
-            f"{data.get('result')}", f"{data.get('result_data')}"))
+                cursor.execute(sql, (
+                    data.get("task_name"), data.get("task_type"), f"{data.get('runtimes')}", data.get("node"),
+                    f"{data.get('result')}", f"{data.get('result_data')}"))
     except Exception as e:
         traceback.print_exc()
         app_logger.error(e)
@@ -722,8 +753,9 @@ def result_insert_porcess_db(data):
     """
     try:
         app_logger.debug(f"任务信息结果数据插入数据库：{data}")
-        with conn.cursor() as cursor:
-            sql = f"""CREATE TABLE IF NOT EXISTS  `results` (
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"""CREATE TABLE IF NOT EXISTS  `results` (
                                       `id` int(11) NOT NULL AUTO_INCREMENT,
                                       `task_name` varchar(255) NOT NULL,
                                       `task_type` varchar(255) NOT NULL DEFAULT 'system',
@@ -734,18 +766,19 @@ def result_insert_porcess_db(data):
                                       `result_data` longtext,
                                       PRIMARY KEY (`id`)
                                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8;;"""
-            cursor.execute(sql)
+                cursor.execute(sql)
     except Exception as e:
         traceback.print_exc()
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
     try:
-        with conn.cursor() as cursor:
-            sql = f"""INSERT INTO `results` (`task_name`,`task_type`,`runtimes`, `node`,`pid`, `result`,`result_data`)
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"""INSERT INTO `results` (`task_name`,`task_type`,`runtimes`, `node`,`pid`, `result`,`result_data`)
                     VALUES ( (%s),(%s), (%s), (%s),(%s),  (%s), (%s))"""
-            cursor.execute(sql, (
-                data.get("task_name"), data.get("task_type"), f"{data.get('runtimes')}", data.get("node"),
-                data.get("pid"), f"{data.get('result')}", f"{data.get('result_data')}"))
+                cursor.execute(sql, (
+                    data.get("task_name"), data.get("task_type"), f"{data.get('runtimes')}", data.get("node"),
+                    data.get("pid"), f"{data.get('result')}", f"{data.get('result_data')}"))
     except Exception as e:
         traceback.print_exc()
         app_logger.error(e)
@@ -766,9 +799,10 @@ def result_select_db(task_name, runtimes, node, task_type):
 
         if task_type == "process" or task_type == "java":
             sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s) AND task_type = (%s)"
-            with conn.cursor() as cursor:
-                cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
-                results = cursor.fetchone()
+            with pymysql.connect(**db_config_pymysql) as conn:
+                with conn.cursor() as cursor:
+                    cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
+                    results = cursor.fetchone()
             all_result = task_history_select_db(task_name, task_type)
             for i in all_result:
                 if i.get("runtimes") == runtimes:
@@ -785,9 +819,10 @@ def result_select_db(task_name, runtimes, node, task_type):
             return return_result
         else:
             sql = f"SELECT `result` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s) and task_type = (%s)"
-            with conn.cursor() as cursor:
-                cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
-                results = cursor.fetchone()
+            with pymysql.connect(**db_config_pymysql) as conn:
+                with conn.cursor() as cursor:
+                    cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
+                    results = cursor.fetchone()
             app_logger.debug(results)
             if results:
                 result = results[0]
@@ -814,10 +849,11 @@ def data_select_db(task_name, runtimes, node, task_type):
         app_logger.debug(f"查询{task_name}任务结果信息")
         if task_type == "process" or task_type == "java":
             sql = f"SELECT `result_data` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s) AND task_type = (%s)"
-            with conn.cursor() as cursor:
-                cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
-                results = cursor.fetchone()
-                app_logger.debug(results)
+            with pymysql.connect(**db_config_pymysql) as conn:
+                with conn.cursor() as cursor:
+                    cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
+                    results = cursor.fetchone()
+                    app_logger.debug(results)
             if results:
                 result = results[0]
                 return_result = {'task_name': task_name, 'runtimes': runtimes, 'pid': node,
@@ -827,10 +863,11 @@ def data_select_db(task_name, runtimes, node, task_type):
             return return_result
         else:
             sql = f"SELECT `result_data` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s) AND task_type = (%s)"
-            with conn.cursor() as cursor:
-                cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
-                results = cursor.fetchone()
-                app_logger.debug(results)
+            with pymysql.connect(**db_config_pymysql) as conn:
+                with conn.cursor() as cursor:
+                    cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
+                    results = cursor.fetchone()
+                    app_logger.debug(results)
             if results:
                 result = results[0]
                 return_result = {'task_name': task_name, 'runtimes': runtimes, 'node': node,
@@ -856,20 +893,22 @@ def data_select_db_format(task_name, runtimes, node, task_type):
         app_logger.debug(f"查询{task_name}任务结果信息")
         if task_type == "process" or task_type == "java":
             sql = f"SELECT `result_data` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND pid = (%s) AND task_type = (%s)"
-            with conn.cursor() as cursor:
-                cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
-                results = cursor.fetchone()
-                app_logger.debug(results)
+            with pymysql.connect(**db_config_pymysql) as conn:
+                with conn.cursor() as cursor:
+                    cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
+                    results = cursor.fetchone()
+                    app_logger.debug(results)
             result = results[0]
             result_tmp = ast.literal_eval(result)
             return_result = {'task_name': task_name, 'runtimes': runtimes, 'node': node, 'result': result_tmp}
             return return_result
         else:
             sql = f"SELECT `result_data` from `results` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s) AND task_type = (%s)"
-            with conn.cursor() as cursor:
-                cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
-                results = cursor.fetchone()
-                app_logger.debug(results)
+            with pymysql.connect(**db_config_pymysql) as conn:
+                with conn.cursor() as cursor:
+                    cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", task_type))
+                    results = cursor.fetchone()
+                    app_logger.debug(results)
             result = results[0]
             result_tmp = ast.literal_eval(result)
             result_info = {}
@@ -907,21 +946,22 @@ def source_data_select_db(task_name, runtimes, node):
     """
     try:
         app_logger.debug(f"查询{task_name}任务结果信息")
-        with conn.cursor() as cursor:
-            sql = f"SELECT `data` from `node_data` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s) AND type = (%s)"
-            cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "CPU"))
-            result1 = cursor.fetchone()
-            cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "内存"))
-            result2 = cursor.fetchone()
-            cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "网络"))
-            result3 = cursor.fetchone()
-            cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "存储"))
-            result4 = cursor.fetchone()
-            cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "OS配置"))
-            result5 = cursor.fetchone()
-            results = {"CPU": ast.literal_eval(result1[0]), "内存": ast.literal_eval(result2[0]),
-                       "网络": ast.literal_eval(result3[0]), "存储": ast.literal_eval(result4[0]),
-                       "OS配置": ast.literal_eval(result5[0]), }
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"SELECT `data` from `node_data` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s) AND type = (%s)"
+                cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "CPU"))
+                result1 = cursor.fetchone()
+                cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "内存"))
+                result2 = cursor.fetchone()
+                cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "网络"))
+                result3 = cursor.fetchone()
+                cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "存储"))
+                result4 = cursor.fetchone()
+                cursor.execute(sql, (task_name, f"{runtimes}", f"{node}", "OS配置"))
+                result5 = cursor.fetchone()
+                results = {"CPU": ast.literal_eval(result1[0]), "内存": ast.literal_eval(result2[0]),
+                           "网络": ast.literal_eval(result3[0]), "存储": ast.literal_eval(result4[0]),
+                           "OS配置": ast.literal_eval(result5[0]), }
             app_logger.debug(results)
         return_result = {'task_name': task_name, 'runtimes': runtimes, 'node': node,
                          'result': ast.literal_eval(f"{results}")}
@@ -966,15 +1006,16 @@ def perf_insert_db(data):
     """
     try:
         app_logger.debug(f"perf数据插入数据库")
-        with conn.cursor() as cursor:
-            sql = f"""CREATE TABLE  IF NOT EXISTS  perf (
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"""CREATE TABLE  IF NOT EXISTS  perf (
                             id INT AUTO_INCREMENT PRIMARY KEY,
                             task_name VARCHAR(255),
                             runtimes VARCHAR(255),
                             node VARCHAR(255),
                             result TEXT
                         );"""
-            cursor.execute(sql)
+                cursor.execute(sql)
     except Exception as e:
         traceback.print_exc()
         app_logger.error(f"An error occurred: {str(e)}")
@@ -989,11 +1030,12 @@ def perf_insert_db(data):
             one_tmp = {"CPU使用百分比": i.get("%CPU"), "执行命令": i.get("Command"), "函数名": i.get("函数名"),
                        "分类": i.get("分类"), "模块": i.get("模块"), }
             result_tmp.append(one_tmp)
-        with conn.cursor() as cursor:
-            sql = f"""INSERT INTO `perf` (`task_name`,`runtimes`, `node`, `result`)
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"""INSERT INTO `perf` (`task_name`,`runtimes`, `node`, `result`)
                     VALUES ( (%s), (%s), (%s),  (%s))"""
-            cursor.execute(sql, (data.get("task_name"), f"{data.get('runtimes')}", data.get("node"), f"{result_tmp}"))
-            conn.commit()
+                cursor.execute(sql, (data.get("task_name"), f"{data.get('runtimes')}", data.get("node"), f"{result_tmp}"))
+                conn.commit()
     except Exception as e:
         traceback.print_exc()
         app_logger.error(e)
@@ -1012,11 +1054,12 @@ def perf_select_db(task_name, runtimes, node):
     """
     try:
         app_logger.debug(f"查询{task_name}perf数据")
-        with conn.cursor() as cursor:
-            sql = f"SELECT `result` from `perf` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
-            cursor.execute(sql, (f"{task_name}", f"{runtimes}", f"{node}"))
-            results = cursor.fetchone()
-            app_logger.debug(results)
+        with pymysql.connect(**db_config_pymysql) as conn:
+            with conn.cursor() as cursor:
+                sql = f"SELECT `result` from `perf` WHERE task_name = (%s) AND runtimes = (%s) AND node = (%s)"
+                cursor.execute(sql, (f"{task_name}", f"{runtimes}", f"{node}"))
+                results = cursor.fetchone()
+                app_logger.debug(results)
         result = results[0]
         return_result = ast.literal_eval(result)
         return return_result
