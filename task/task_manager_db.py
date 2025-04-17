@@ -1073,4 +1073,4 @@ def perf_select_db(task_name, runtimes, node):
     except Exception as e:
         traceback.print_exc()
         app_logger.error(f"An error occurred: {str(e)}")
-        return {"error": f"{e}"}
+        return []
