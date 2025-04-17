@@ -72,14 +72,16 @@ def task_insert_db(data):
                     cursor.execute(sql, (
                     data.get("task_name"), data.get("task_type"), data.get("creator"), f"{duration}",
                     f"{data.get('node')}", f"{data.get('command')}", f"{data.get('pid')}"))
+                    conn.commit()
                 else:
                     sql = f"""INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`)
                         VALUES ( (%s), (%s), (%s), 'prepare', NOW(), (%s), (%s), 0)"""
                     cursor.execute(sql, (
                     data.get("task_name"), data.get("task_type"), data.get("creator"), f"{duration}",
                     f"{data.get('node')}"))
-                conn.commit()
+                    conn.commit()
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         app_logger.error(data)
         return {"error": f"{e}"}
@@ -113,6 +115,7 @@ def task_history_insert_db(task_name, task_type):
                         );"""
                 cursor.execute(sql2)
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(f"An error occurred: {str(e)}")
         return {"error": f"{e}"}
     try:
@@ -130,6 +133,7 @@ def task_history_insert_db(task_name, task_type):
                     f"{results[6]}", f"{results[7]}", f"{results[8]}", f"{results[9]}"))
                 conn.commit()
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
     return {"success": "success"}
@@ -586,6 +590,7 @@ def task_update_start_time(task_name, task_type):
             if type(runtimes) is dict:
                 return runtimes
         except Exception as e:
+            traceback.print_exc()
             app_logger.error(e)
         runtimes = int(runtimes)
         if runtimes == 0:
@@ -737,6 +742,7 @@ def result_insert_db(data):
                 cursor.execute(sql, (
                     data.get("task_name"), data.get("task_type"), f"{data.get('runtimes')}", data.get("node"),
                     f"{data.get('result')}", f"{data.get('result_data')}"))
+                conn.commit()
     except Exception as e:
         traceback.print_exc()
         app_logger.error(e)
@@ -779,6 +785,7 @@ def result_insert_porcess_db(data):
                 cursor.execute(sql, (
                     data.get("task_name"), data.get("task_type"), f"{data.get('runtimes')}", data.get("node"),
                     data.get("pid"), f"{data.get('result')}", f"{data.get('result_data')}"))
+                conn.commit()
     except Exception as e:
         traceback.print_exc()
         app_logger.error(e)

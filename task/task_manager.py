@@ -1,5 +1,6 @@
 import threading
 import time
+import traceback
 
 import pymysql
 import requests
@@ -48,6 +49,7 @@ def create_task(data):
         else:
             return result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -80,6 +82,7 @@ def select_task(task_name, task_type):
             return {"error": f"task {task_name} not found"}
         return jmx_list
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -109,6 +112,7 @@ def select_task_history(task_name, task_type):
         app_logger.debug(return_results)
         return return_results
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -135,6 +139,7 @@ def select_task_runtimes_history(task_name, runtimes, task_type):
         app_logger.debug(return_results)
         return return_results
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -167,6 +172,7 @@ def select_task_runtimes(task_name, task_type):
         app_logger.debug(json_jmx)
         return jmx_list
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -190,6 +196,7 @@ def select_task_all():
             return {"error": "任务未发现"}
         return jmx_list_all
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -222,6 +229,7 @@ def update_task(data):
         else:
             return result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -253,6 +261,7 @@ def delete_task(task_name, task_type):
         else:
             return result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -285,6 +294,7 @@ def delete_task_history(task_name, number, task_type):
         else:
             return result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -308,17 +318,21 @@ def result_insert(task_name, runtimes, start_time, node_list, task_type):
             data = {'task_name': task_name, 'runtimes': runtimes, 'node': node, 'duration': duration}
             perf_run(data)
         app_logger.debug(f"sleep {duration}")
+
         time.sleep(duration * 2 + 60)
+        # time.sleep(duration)
         for node in node_list:
             result_tmp = analyse_all(node, start_time, duration, task_name, runtimes)
             result_data_tmp = analyse_all_data(node, start_time, duration, task_name, runtimes)
             data = {'task_name': task_name, 'runtimes': runtimes, 'node': node, 'result': result_tmp,
                     'task_type': task_type, 'result_data': result_data_tmp}
+            print(data)
             result_insert_db(data)
             perf_insert_db(data)
         task_update_status(task_name=task_name, status=f"completed", task_type=task_type)
         return {"success": "success"}
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         task_update_status(task_name=task_name, status=f"error:{e}", task_type=task_type)
         return {"error": f"{e}"}
@@ -347,6 +361,7 @@ def result_analyse(data):
         task_update_status(task_name=data.get("task_name"), status=f"completed", task_type=task_type)
         return {"success": "success"}
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         task_update_status(task_name=data.get("task_name"), status=f"error:{e}", task_type=task_type)
         return {"error": f"{e}"}
@@ -377,6 +392,7 @@ def process_analyse_pid_run(task_name, runtimes, duration, node, pid):
                 return {"error": f"{result.get('message')}"}
         return {"success": "success"}
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -403,6 +419,7 @@ def process_analyse_all(task_name, runtimes, duration, node, pid_list):
             thread.join()
         task_update_status(task_name=task_name, status=f"completed", task_type='process')
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -434,8 +451,10 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
                             if result.get('data'):
                                 break
                 except Exception as e:
+                    traceback.print_exc()
                     app_logger.error(e)
         except Exception as e:
+            traceback.print_exc()
             app_logger.error(e)
             return {"error": f"{e}"}
         start_time = task_get_start_time(task_name, 'process')
@@ -446,6 +465,7 @@ def process_analyse_pid(task_name, runtimes, duration, node, pid):
         result_insert_porcess_db(data)
         return data
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -473,6 +493,7 @@ def java_analyse_pid_run(task_name, runtimes, duration, node, pid):
                 return {"error": f"{result.get('message')}"}
         return {"success": "success"}
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -497,6 +518,7 @@ def java_analyse_all(task_name, runtimes, duration, node, pid_list):
             thread.join()
         task_update_status(task_name=task_name, status=f"completed", task_type='java')
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -534,8 +556,10 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
                             if result.get('data'):
                                 break
                 except Exception as e:
+                    traceback.print_exc()
                     app_logger.error(e)
         except Exception as e:
+            traceback.print_exc()
             app_logger.error(e)
             return {"error": f"{e}"}
         start_time = task_get_start_time(task_name, 'java')
@@ -546,6 +570,7 @@ def java_analyse_pid(task_name, runtimes, duration, node, pid):
         result_insert_porcess_db(data)
         return data
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -696,6 +721,7 @@ def exec_task(task_name, task_type):
         else:
             return {"error": "error 任务类型不支持"}
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         task_history_insert_db(task_name, task_type)
         task_update_status(task_name=task_name, status=f"error:{e}", task_type=task_type)
@@ -727,6 +753,7 @@ def result_select(task_name, runtimes, node, task_type):
             return_result['result']['perf'] = perf_result
         return return_result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -753,6 +780,7 @@ def result_data_select(task_name, runtimes, node, task_type):
         return_result = data_select_db(task_name, runtimes, node, task_type)
         return return_result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"result_data_select": f"{e}"}
 
@@ -779,6 +807,7 @@ def result_data_select_format(task_name, runtimes, node, task_type):
         return_result = data_select_db_format(task_name, runtimes, node, task_type)
         return return_result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"result_data_select": f"{e}"}
 
@@ -807,6 +836,7 @@ def perf_select(task_name, runtimes, node, task_type):
         return_result = perf_select_db(task_name, runtimes, node)
         return return_result
     except Exception as e:
+        traceback.print_exc()
         app_logger.error(e)
         return {"error": f"{e}"}
 
@@ -836,4 +866,5 @@ def get_node_running(node_name):
                     all_node_list.append(i)
         return {"error": "无任务运行"}
     except Exception as e:
+        traceback.print_exc()
         return {"error": f"error: {e}"}
