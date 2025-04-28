@@ -731,7 +731,7 @@ class Application(BaseApplication):
         s = self.cfg.set;
         s("bind", f"{app_config.get('host')}:{app_config['port']}")
         s("workers", app_config['process_num'])
-        s("timeout", 30)
+        s("timeout", 3600)
         s("worker_class", 'gevent')
         s("worker_connections", 10240)
         # s("log_lever", "warning")
