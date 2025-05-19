@@ -32,7 +32,7 @@ def read_analyse_db(module):
         results_data = {}
         for result in results:
             results_data[result[2]] = {"分类": result[1], "指标": result[2], "指标描述": result[3], "对比值": result[4],
-                                       "对比规则": result[5], "优化建议": result[6], }
+                                       "对比规则": result[5], "优化建议": result[6], "优化措施": result[7]}
         return results_data
     except pymysql.Error as e:
         traceback.print_exc()
