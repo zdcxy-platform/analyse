@@ -547,18 +547,18 @@ def url_data_get_format():
 @siwa.doc(query=QuerModel, tags=["result"], group="result")
 def url_read_optimization_measure():
     """
-    根据指标获取优化措施
+    根据指标获取优化指导
 
-    该函数通过GET请求接收一个指标名称作为参数，并返回与该指标相关的优化措施。
-    主要用于根据特定的性能指标提供优化建议，比如CPU使用率过高时，提供具体的优化措施。
+    该函数通过GET请求接收一个指标名称作为参数，并返回与该指标相关的优化指导。
+    主要用于根据特定的性能指标提供优化建议，比如CPU使用率过高时，提供具体的优化指导。
 
     Parameters:
     - name (str): 指标名称，例如"usage_user"，用于确定需要优化的性能指标。
 
     Returns:
-    - dict: 包含优化措施的字典，例如{'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+    - dict: 包含优化指导的字典，例如{'优化指导': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
     """
-    # 调用read_optimization_measure函数获取优化措施
+    # 调用read_optimization_measure函数获取优化指导
     name = request.args.get('name')
     return_result = read_optimization_measure(name)
 
@@ -579,13 +579,13 @@ def url_read_optimization_measure():
 @siwa.doc(query=QuerModel, tags=["result"], group="result")
 def url_read_optimization_measure_process():
     """
-    根据名称获取优化措施的处理结果。
+    根据名称获取优化指导的处理结果。
 
-    该函数是一个Flask路由处理器，用于处理GET请求，获取特定名称的优化措施的处理结果。
+    该函数是一个Flask路由处理器，用于处理GET请求，获取特定名称的优化指导的处理结果。
 
-    :return: 返回一个包含优化措施处理结果的字典，如果出现错误，字典中将包含错误信息。
+    :return: 返回一个包含优化指导处理结果的字典，如果出现错误，字典中将包含错误信息。
     """
-    # 调用业务逻辑函数获取优化措施的处理结果
+    # 调用业务逻辑函数获取优化指导的处理结果
     name = request.args.get('name')
     return_result = read_optimization_measure_process(name)
 
@@ -606,14 +606,14 @@ def url_read_optimization_measure_process():
 @siwa.doc(query=QuerModel, tags=["result"], group="result")
 def url_read_optimization_measure_java():
     """
-    根据提供的名称获取Java环境下的资源优化措施。
+    根据提供的名称获取Java环境下的资源优化指导。
 
-    该函数首先会根据输入的名称调用read_optimization_measure_java函数来获取优化措施信息，
+    该函数首先会根据输入的名称调用read_optimization_measure_java函数来获取优化指导信息，
     然后根据返回结果的类型及内容决定最终返回给客户端的数据。如果返回结果是字典类型且包含"error"键，
     表示出现了错误，则返回400状态码及错误信息；如果返回结果是字典类型但不包含"error"键，则直接返回结果；
     如果返回结果不是字典类型，则直接返回结果。这种设计允许函数灵活处理不同类型的返回值，并给予客户端明确的响应。
 
-    :return: 根据资源优化措施的查询结果，返回相应的数据或错误信息及状态码
+    :return: 根据资源优化指导的查询结果，返回相应的数据或错误信息及状态码
     """
     name = request.args.get('name')
     return_result = read_optimization_measure_java(name)

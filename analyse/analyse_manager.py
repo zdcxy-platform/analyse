@@ -153,7 +153,7 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                del tmp_all["优化措施"]
+                del tmp_all["优化指导"]
                 tmp_all["序号"] = i
                 i = i + 1
                 analyse_all_data_tmp.append(tmp_all)
@@ -163,7 +163,7 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                del tmp_all["优化措施"]
+                del tmp_all["优化指导"]
                 tmp_all["序号"] = i
                 i = i + 1
                 analyse_all_data_tmp.append(tmp_all)
@@ -319,7 +319,7 @@ def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                del tmp_all["优化措施"]
+                del tmp_all["优化指导"]
                 tmp_all["序号"] = i
                 i = i + 1
                 analyse_all_data_tmp.append(tmp_all)
@@ -502,7 +502,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                del tmp_all["优化措施"]
+                del tmp_all["优化指导"]
                 tmp_all["序号"] = i
                 i = i + 1
                 tmp_all.update({'采集值': "未采集"})
@@ -531,7 +531,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                         del tmp_all["对比值"]
                         del tmp_all["对比规则"]
                         del tmp_all["优化建议"]
-                        del tmp_all["优化措施"]
+                        del tmp_all["优化指导"]
                         tmp_all["序号"] = i
                         i = i + 1
                         tmp_all.update({'采集值': value})
@@ -541,7 +541,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                     del tmp_all["对比值"]
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
-                    del tmp_all["优化措施"]
+                    del tmp_all["优化指导"]
                     tmp_all["序号"] = i
                     i = i + 1
                     tmp_all.update({'采集值': "未采集"})
@@ -561,7 +561,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                         del tmp_all["对比值"]
                         del tmp_all["对比规则"]
                         del tmp_all["优化建议"]
-                        del tmp_all["优化措施"]
+                        del tmp_all["优化指导"]
                         tmp_all["序号"] = i
                         i = i + 1
                         tmp_all.update({'采集值': value})
@@ -571,7 +571,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                     del tmp_all["对比值"]
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
-                    del tmp_all["优化措施"]
+                    del tmp_all["优化指导"]
                     tmp_all["序号"] = i
                     i = i + 1
                     tmp_all.update({'采集值': "未采集"})
@@ -585,7 +585,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                del tmp_all["优化措施"]
+                del tmp_all["优化指导"]
                 tmp_all.update({'采集值': value})
                 tmp_all["序号"] = i
                 i = i + 1
@@ -605,7 +605,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                         del tmp_all["对比值"]
                         del tmp_all["对比规则"]
                         del tmp_all["优化建议"]
-                        del tmp_all["优化措施"]
+                        del tmp_all["优化指导"]
                         tmp_all["序号"] = i
                         i = i + 1
                         tmp_all.update({'采集值': value})
@@ -615,7 +615,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                     del tmp_all["对比值"]
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
-                    del tmp_all["优化措施"]
+                    del tmp_all["优化指导"]
                     tmp_all["序号"] = i
                     i = i + 1
                     tmp_all.update({'采集值': "未采集"})
@@ -764,7 +764,7 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                del tmp_all["优化措施"]
+                del tmp_all["优化指导"]
                 tmp_all["序号"] = i
                 i = i + 1
                 tmp_all.update({'采集值': "未采集"})
@@ -804,7 +804,7 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                         del tmp_all["对比值"]
                         del tmp_all["对比规则"]
                         del tmp_all["优化建议"]
-                        del tmp_all["优化措施"]
+                        del tmp_all["优化指导"]
                         tmp_all["序号"] = i
                         i = i + 1
                         analyse_all_data_all.append(tmp_all)
@@ -813,7 +813,7 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                         del tmp_all["对比值"]
                         del tmp_all["对比规则"]
                         del tmp_all["优化建议"]
-                        del tmp_all["优化措施"]
+                        del tmp_all["优化指导"]
                         tmp_all["序号"] = i
                         i = i + 1
                         tmp_all.update({'采集值': "未采集"})
@@ -824,7 +824,7 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                     del tmp_all["对比值"]
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
-                    del tmp_all["优化措施"]
+                    del tmp_all["优化指导"]
                     tmp_all["序号"] = i
                     i = i + 1
                     tmp_all.update({'采集值': "未采集"})
@@ -856,7 +856,7 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                                 del tmp_all["对比值"]
                                 del tmp_all["对比规则"]
                                 del tmp_all["优化建议"]
-                                del tmp_all["优化措施"]
+                                del tmp_all["优化指导"]
                                 tmp_all["序号"] = i
                                 i = i + 1
                                 analyse_all_data_all.append(tmp_all)
@@ -865,7 +865,7 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                                 del tmp_all["对比值"]
                                 del tmp_all["对比规则"]
                                 del tmp_all["优化建议"]
-                                del tmp_all["优化措施"]
+                                del tmp_all["优化指导"]
                                 tmp_all["序号"] = i
                                 i = i + 1
                                 tmp_all.update({'采集值': "未采集"})
@@ -876,7 +876,7 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                     del tmp_all["对比值"]
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
-                    del tmp_all["优化措施"]
+                    del tmp_all["优化指导"]
                     tmp_all["序号"] = i
                     i = i + 1
                     tmp_all.update({'采集值': "未采集"})
@@ -1028,7 +1028,7 @@ def analyse_os_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                del tmp_all["优化措施"]
+                del tmp_all["优化指导"]
                 tmp_all["序号"] = i
                 i = i + 1
                 analyse_all_data_tmp.append(tmp_all)
@@ -1071,7 +1071,7 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                del tmp_all["优化措施"]
+                del tmp_all["优化指导"]
                 tmp_all["序号"] = i
                 i = i + 1
                 tmp_all.update({'采集值': "未采集"})
@@ -1101,7 +1101,7 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                del tmp_all["优化措施"]
+                del tmp_all["优化指导"]
                 tmp_all["序号"] = i
                 i = i + 1
                 analyse_all_data_all.append(tmp_all)
@@ -1110,7 +1110,7 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
-                del tmp_all["优化措施"]
+                del tmp_all["优化指导"]
                 tmp_all["序号"] = i
                 i = i + 1
                 tmp_all.update({'采集值': "未采集"})
@@ -1182,29 +1182,29 @@ def analyse_all_data(ip, start_time, duration, task_name, runtimes):
 
 def read_optimization_measure(metric_name):
     """
-    根据指标获取优化措施
+    根据指标获取优化指导
     :param metric_name: usage_user
-    :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+    :return: {'优化指导': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
     """
-    app_logger.debug(f"读取metric_name对应的优化措施和建议")
+    app_logger.debug(f"读取metric_name对应的优化指导和建议")
     return read_optimization_measure_db(metric_name)
 
 
 def read_optimization_measure_process(metric_name):
     """
-    根据指标获取优化措施
+    根据指标获取优化指导
     :param metric_name: usage_user
-    :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+    :return: {'优化指导': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
     """
-    app_logger.debug(f"读取metric_name对应的优化措施和建议")
+    app_logger.debug(f"读取metric_name对应的优化指导和建议")
     return read_process_optimization_measure_db(metric_name)
 
 
 def read_optimization_measure_java(metric_name):
     """
-    根据指标获取优化措施
+    根据指标获取优化指导
     :param metric_name: usage_user
-    :return: {'优化措施': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
+    :return: {'优化指导': '查看TOP%user的进程，确定是哪些进程消耗的CPU资源过高，并分析进程的资源消耗情况，针对消耗资源占比较大的进程进行单独分析及优化'}
     """
-    app_logger.debug(f"读取metric_name对应的优化措施和建议")
+    app_logger.debug(f"读取metric_name对应的优化指导和建议")
     return read_java_optimization_measure_db(metric_name)

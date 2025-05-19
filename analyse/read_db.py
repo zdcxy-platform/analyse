@@ -32,7 +32,7 @@ def read_analyse_db(module):
         results_data = {}
         for result in results:
             results_data[result[2]] = {"分类": result[1], "指标": result[2], "指标描述": result[3], "对比值": result[4],
-                                       "对比规则": result[5], "优化建议": result[6], "优化措施": result[7]}
+                                       "对比规则": result[5], "优化建议": result[6], "优化指导": result[7]}
         return results_data
     except pymysql.Error as e:
         traceback.print_exc()
@@ -117,11 +117,11 @@ def read_java_analyse_db():
 
 def read_optimization_measure_db(metric_name):
     """
-    从数据库中读取指定指标的优化措施和优化建议。
+    从数据库中读取指定指标的优化指导和优化建议。
     参数:
     metric_name (str): 指标的名称。
     返回:
-    dict: 包含优化建议和优化措施的字典。如果查询失败，返回空字典。
+    dict: 包含优化建议和优化指导的字典。如果查询失败，返回空字典。
     """
     try:
         app_logger.debug(f"read_optimization_measure_db")
@@ -134,7 +134,7 @@ def read_optimization_measure_db(metric_name):
                 cursor.execute(sql, (metric_name,))
                 result = cursor.fetchone()
                 app_logger.debug(result)
-        results_data = {"优化建议": f"{result[1]}", "优化措施": f"{result[0]}"}
+        results_data = {"优化建议": f"{result[1]}", "优化指导": f"{result[0]}"}
         return results_data
     except Exception as e:
         traceback.print_exc()
@@ -144,12 +144,12 @@ def read_optimization_measure_db(metric_name):
 
 def read_process_optimization_measure_db(metric_name):
     """
-    从数据库中读取特定指标的优化措施和建议。
-    根据给定的指标名称，查询数据库中的优化措施和建议。此函数旨在为性能优化提供指导信息。
+    从数据库中读取特定指标的优化指导和建议。
+    根据给定的指标名称，查询数据库中的优化指导和建议。此函数旨在为性能优化提供指导信息。
     参数:
     metric_name (str): 指标名称，用于查询数据库。
     返回:
-    dict: 包含优化建议和优化措施的字典。如果查询失败，返回包含错误信息的字典。
+    dict: 包含优化建议和优化指导的字典。如果查询失败，返回包含错误信息的字典。
     """
     try:
         app_logger.debug(f"read_optimization_measure_db")
@@ -162,7 +162,7 @@ def read_process_optimization_measure_db(metric_name):
                 cursor.execute(sql, (metric_name,))
                 result = cursor.fetchone()
                 app_logger.debug(result)
-        results_data = {"优化建议": f"{result[1]}", "优化措施": f"{result[0]}"}
+        results_data = {"优化建议": f"{result[1]}", "优化指导": f"{result[0]}"}
         return results_data
     except Exception as e:
         traceback.print_exc()
@@ -172,12 +172,12 @@ def read_process_optimization_measure_db(metric_name):
 
 def read_java_optimization_measure_db(metric_name):
     """
-    从数据库中读取特定指标的优化措施和建议。
-    根据给定的指标名称，查询数据库中的优化措施和建议。此函数旨在为性能优化提供指导信息。
+    从数据库中读取特定指标的优化指导和建议。
+    根据给定的指标名称，查询数据库中的优化指导和建议。此函数旨在为性能优化提供指导信息。
     参数:
     metric_name (str): 指标名称，用于查询数据库。
     返回:
-    dict: 包含优化建议和优化措施的字典。如果查询失败，返回包含错误信息的字典。
+    dict: 包含优化建议和优化指导的字典。如果查询失败，返回包含错误信息的字典。
     """
     try:
         app_logger.debug(f"read_optimization_measure_db")
@@ -191,7 +191,7 @@ def read_java_optimization_measure_db(metric_name):
                 cursor.execute(sql, (metric_name,))
                 result = cursor.fetchone()
                 app_logger.debug(result)
-        results_data = {"优化建议": f"{result[1]}", "优化措施": f"{result[0]}"}
+        results_data = {"优化建议": f"{result[1]}", "优化指导": f"{result[0]}"}
         return results_data
     except Exception as e:
         traceback.print_exc()
