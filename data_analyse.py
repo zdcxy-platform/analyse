@@ -4,7 +4,7 @@ import os
 import shutil
 import time
 import traceback
-from datetime import datetime
+import datetime
 from multiprocessing import Process
 
 import jwt
@@ -95,7 +95,7 @@ def verify_internal_request():
             decoded_token = jwt.decode(token, API_SECRET, algorithms=["HS256"])
             # 1. 校验令牌是否过期
             exp = decoded_token.get("exp")
-            if exp is None or datetime.utcnow() > datetime.utcfromtimestamp(exp):
+            if exp is None or datetime.datetime.utcnow() > datetime.datetime.utcfromtimestamp(exp):
                 return jsonify({"error": "Token expired"}), 403
 
             # 2. 校验 api_secret 是否为 "api_allow"
