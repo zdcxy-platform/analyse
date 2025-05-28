@@ -8,7 +8,7 @@ from analyse.perf_analyse import perf_save_data
 from task import db_config_pymysql
 from task.logmanage import setup_logger
 
-app_logger = setup_logger("task_manager_db", "./logs/app.log")
+app_logger = setup_logger("task_manager_db")
 
 
 def task_insert_db(data):

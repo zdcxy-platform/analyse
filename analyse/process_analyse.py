@@ -3,7 +3,7 @@ import traceback
 from analyse.read_db import read_process_analyse_db, read_java_analyse_db
 from task.logmanage import setup_logger
 
-app_logger = setup_logger("进程分析", "./logs/app.log")
+app_logger = setup_logger("进程分析")
 
 
 def compare_value(metrics_process, key, value):

@@ -5,7 +5,7 @@ import pymysql
 from task import db_config_pymysql
 from task.logmanage import setup_logger
 
-app_logger = setup_logger("read_analyse_db", "./logs/app.log")
+app_logger = setup_logger("read_analyse_db")
 
 
 def read_analyse_db(module):

@@ -5,7 +5,7 @@ import traceback
 from logging.handlers import TimedRotatingFileHandler
 
 
-def setup_logger(name, log_file):
+def setup_logger(name, log_file='./logs/app.log'):
     """
     设置并返回一个日志记录器。
     
@@ -33,7 +33,7 @@ def setup_logger(name, log_file):
 
 
 #
-app_logger = setup_logger("read_app_config", "./logs/app.log")
+app_logger = setup_logger("read_app_config")
 
 
 def read_app_config():

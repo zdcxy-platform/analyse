@@ -6,7 +6,7 @@ import requests
 
 from task.logmanage import setup_logger, get_app_path
 
-app_logger = setup_logger("perf_analyse", "./logs/app.log")
+app_logger = setup_logger("perf_analyse")
 
 
 def perf_g_run(data):

@@ -7,7 +7,7 @@ from analyse.read_influxdb2 import cpu_influxdb2, memory_influxdb2, disk_influxd
     pcie_influxdb2
 from task.logmanage import setup_logger
 
-app_logger = setup_logger("analyse_manager", "./logs/app.log")
+app_logger = setup_logger("analyse_manager")
 
 
 def update_dict_cpu(tmp, analyse_data, tele_one):

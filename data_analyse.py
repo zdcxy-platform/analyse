@@ -780,11 +780,11 @@ def monitor_processes():
 
 
 if __name__ == '__main__':
-    app_config = read_app_config()
-    host = app_config.get("host")
-    port = app_config.get("port")
-    app.config['JSON_AS_ASCII'] = False
-    app.run(host=host, port=port, debug=False)
+    # app_config = read_app_config()
+    # host = app_config.get("host")
+    # port = app_config.get("port")
+    # app.config['JSON_AS_ASCII'] = False
+    # app.run(host=host, port=port, debug=False)
 
     parser = argparse.ArgumentParser(description="My Python Application")
     parser.add_argument("--version", action="store_true", help="Show the version and exit")

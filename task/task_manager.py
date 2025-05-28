@@ -20,7 +20,7 @@ from task.task_manager_db import task_select_all_name_db, task_insert_db, task_s
     task_get_runtimes, task_history_insert_db, task_get_command, task_get_pid, result_select_db, perf_select_db, \
     task_get_history_status, data_select_db, data_select_db_format, task_update_history_status
 
-app_logger = setup_logger("task_manager", "./logs/app.log")
+app_logger = setup_logger("task_manager")
 
 
 def create_task(data):
