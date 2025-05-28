@@ -1,7 +1,9 @@
 import argparse
 import io
+import os
 import shutil
 import time
+import traceback
 from datetime import datetime
 from multiprocessing import Process
 
@@ -17,7 +19,7 @@ from analyse.analyse_manager import read_optimization_measure, analyse_all, anal
 from flask_siwadoc_jm import SiwaDoc
 from task import db_config_pymysql
 from task.input import ip_address
-from task.logmanage import get_app_path, read_app_config
+from task.logmanage import get_app_path, read_app_config, setup_logger
 from task.task_manager import create_task, update_task, select_task, select_task_all, exec_task, select_task_history, \
     select_task_runtimes_history, result_select, result_data_select, delete_task, result_data_select_format, \
     get_node_running, delete_task_history
@@ -28,7 +30,7 @@ siwa = SiwaDoc(app, title="analyse", description="分析", )
 app.config['SIWA_USER'] = "root"
 app.config['SIWA_PASSWORD'] = "root"
 scheduler = BackgroundScheduler()
-
+app_logger = setup_logger("主进程")
 
 class Task(BaseModel):
     task_name = "test"
@@ -750,12 +752,21 @@ def monitor_processes():
         try:
             file_path = 'logs/app.log'
             file_path_access = 'logs/access.log'
-            now_time = datetime.now()
+            now_time = datetime.datetime.now()
             hour = now_time.hour
 
+            # 删除10天前的日志文件
+            ten_days_ago = now_time - datetime.timedelta(days=10)
+            date_str = ten_days_ago.strftime("%Y-%m-%d")
+
+            for old_file in [f'logs/app_{date_str}.log', f'logs/access_{date_str}.log']:
+                if os.path.exists(old_file):
+                    os.remove(old_file)
+                    app_logger.info(f"Deleted old log file: {old_file}")
+
             if hour == 0 and log_times == 0:
-                shutil.copy(file_path, f'logs/app_{datetime.now().strftime("%Y-%m-%d")}.log')
-                shutil.copy(file_path_access, f'logs/access_{datetime.now().strftime("%Y-%m-%d")}.log')
+                shutil.copy(file_path, f'logs/app_{datetime.datetime.now().strftime("%Y-%m-%d")}.log')
+                shutil.copy(file_path_access, f'logs/access_{datetime.datetime.now().strftime("%Y-%m-%d")}.log')
                 log_times = 1
                 with open(file_path, 'w') as file:
                     pass
@@ -763,9 +774,9 @@ def monitor_processes():
                     pass
             elif hour == 1:
                 log_times = 0
-            pass
-        except Exception as e:
-            pass
+        except Exception as ex:
+            traceback.print_exc()
+            app_logger.error(f"{ex}")
 
 
 if __name__ == '__main__':
