@@ -2,7 +2,6 @@ import configparser
 import logging
 import os
 import traceback
-from logging.handlers import TimedRotatingFileHandler
 
 
 def setup_logger(name):
@@ -61,6 +60,24 @@ def setup_logger(name):
 
 #
 app_logger = setup_logger("read_app_config")
+
+
+def read_log_days():
+    """
+    读取app.ini文件中host和port配置
+    :return: 配置信息
+    """
+    # 配置信息获取
+    config = configparser.ConfigParser()
+    config.read('./config/app.ini', encoding='utf-8')
+    # 从配置文件中获取信息
+    try:
+        log_days = int(config.get('analyse', 'log_days'))
+        if log_days <= 0:
+            log_days = 14
+    except configparser.NoOptionError:
+        log_days = 14  # 使用默认值
+    return log_days
 
 
 def read_app_config():
