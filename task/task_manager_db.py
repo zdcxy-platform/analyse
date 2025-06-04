@@ -188,7 +188,7 @@ def task_history_select_db(task_name, task_type):
             for result in results:
                 return_results.append(
                     {"runtimes": f"{result[7]}", "task_name": f"{result[0]}", "task_type": f"{result[1]}",
-                     "creator": f"{result[2]}", "start_time": f"{result[4]}", "status": f"{result[5]}",
+                     "creator": f"{result[2]}", "start_time": f"{result[4].strftime('%m-%d %H:%M')}", "status": f"{result[5]}",
                      "node": f"{result[6]}", "pid": f"{result[8]}", })
             return return_results
         else:
@@ -272,7 +272,7 @@ def task_select_all_db():
         tmp = []
         for jmx_list in results:
             tmp.append({'id': f"{jmx_list[0]}", 'task_name': f"{jmx_list[1]}", 'task_type': f"{jmx_list[2]}",
-                        'creator': f"{jmx_list[3]}", 'create_time': f"{jmx_list[4]}", 'duration': f"{jmx_list[5]}",
+                        'creator': f"{jmx_list[3]}", 'create_time': f"{jmx_list[4].strftime('%Y-%m-%d')}", 'duration': f"{jmx_list[5]}",
                         'node': f"{jmx_list[6]}", 'status': f"{jmx_list[7]}", })
         return tmp
     except Exception as e:
