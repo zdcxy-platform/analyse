@@ -1,16 +1,17 @@
 import argparse
+import datetime
 import io
 import os
 import shutil
 import time
 import traceback
-from datetime import datetime
 from multiprocessing import Process
 
 import jwt
 import pymysql
 from apscheduler.schedulers.background import BackgroundScheduler
 from flask import Flask, request, send_file, jsonify
+from gevent import monkey
 from gunicorn.app.base import BaseApplication
 from pydantic import BaseModel
 
@@ -19,7 +20,7 @@ from analyse.analyse_manager import read_optimization_measure, analyse_all, anal
 from flask_siwadoc_jm import SiwaDoc
 from task import db_config_pymysql
 from task.input import ip_address
-from task.logmanage import get_app_path, read_app_config, setup_logger
+from task.logmanage import get_app_path, read_app_config, setup_logger, read_log_days
 from task.task_manager import create_task, update_task, select_task, select_task_all, exec_task, select_task_history, \
     select_task_runtimes_history, result_select, result_data_select, delete_task, result_data_select_format, \
     get_node_running, delete_task_history
@@ -31,6 +32,9 @@ app.config['SIWA_USER'] = "root"
 app.config['SIWA_PASSWORD'] = "root"
 scheduler = BackgroundScheduler()
 app_logger = setup_logger("主进程")
+
+monkey.patch_all()
+
 
 class Task(BaseModel):
     task_name = "test"
@@ -95,7 +99,7 @@ def verify_internal_request():
             decoded_token = jwt.decode(token, API_SECRET, algorithms=["HS256"])
             # 1. 校验令牌是否过期
             exp = decoded_token.get("exp")
-            if exp is None or datetime.utcnow() > datetime.utcfromtimestamp(exp):
+            if exp is None or datetime.datetime.utcnow() > datetime.datetime.utcfromtimestamp(exp):
                 return jsonify({"error": "Token expired"}), 403
 
             # 2. 校验 api_secret 是否为 "api_allow"
@@ -755,18 +759,18 @@ def monitor_processes():
             now_time = datetime.datetime.now()
             hour = now_time.hour
 
-            # 删除10天前的日志文件
-            ten_days_ago = now_time - datetime.timedelta(days=10)
-            date_str = ten_days_ago.strftime("%Y-%m-%d")
-
-            for old_file in [f'logs/app_{date_str}.log', f'logs/access_{date_str}.log']:
-                if os.path.exists(old_file):
-                    os.remove(old_file)
-                    app_logger.info(f"Deleted old log file: {old_file}")
-
             if hour == 0 and log_times == 0:
                 shutil.copy(file_path, f'logs/app_{datetime.datetime.now().strftime("%Y-%m-%d")}.log')
                 shutil.copy(file_path_access, f'logs/access_{datetime.datetime.now().strftime("%Y-%m-%d")}.log')
+                # 删除10天前的日志文件
+                log_days = read_log_days()
+                ten_days_ago = now_time - datetime.timedelta(days=log_days)
+                date_str = ten_days_ago.strftime("%Y-%m-%d")
+
+                for old_file in [f'logs/app_{date_str}.log', f'logs/access_{date_str}.log']:
+                    if os.path.exists(old_file):
+                        os.remove(old_file)
+                        app_logger.info(f"Deleted old log file: {old_file}")
                 log_times = 1
                 with open(file_path, 'w') as file:
                     pass

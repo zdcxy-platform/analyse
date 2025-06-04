@@ -2,38 +2,82 @@ import configparser
 import logging
 import os
 import traceback
-from logging.handlers import TimedRotatingFileHandler
 
 
-def setup_logger(name, log_file='./logs/app.log'):
+def setup_logger(name):
     """
-    设置并返回一个日志记录器。
-    
-    参数:
-    - name: 日志记录器的名称。
-    - log_file: 日志文件的路径。
-    
-    返回:
-    - 一个配置好的日志记录器。
-    
-    说明:
-    本函数通过读取配置文件来获取日志级别，并设置日志格式和文件处理器，
-    然后将这些配置应用到日志记录器上，最后返回该记录器实例。
+    设置并返回一个日志记录器
+    :param name: 日志记录器的名称
+    :return: 日志记录器
     """
     config = configparser.ConfigParser()
-    config.read(f'./config/app.ini', encoding='utf-8')
-    log_level = config.get('analyse', 'log_level')
-    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(funcName)s - %(message)s')
-    handler = TimedRotatingFileHandler(log_file, encoding='utf-8', when='midnight', interval=1, backupCount=30)
-    handler.setFormatter(formatter)
+    config_path = './config/app.ini'
+
+    # 检查配置文件是否存在
+    if not os.path.exists(config_path):
+        raise FileNotFoundError(f"配置文件 {config_path} 不存在")
+
+    config.read(config_path, encoding='utf-8')
+
+    # 获取日志相关配置
+    try:
+        log_level_str = config.get('analyse', 'log_level')
+        log_file = config.get('analyse', 'log_file', fallback='./logs/app.log')
+    except (configparser.NoSectionError, configparser.NoOptionError) as e:
+        raise ValueError(f"配置文件缺少必要字段: {e}")
+
+    # 转换日志级别
+    log_level = getattr(logging, log_level_str.upper(), None)
+    if not isinstance(log_level, int):
+        raise ValueError(f"无效的日志级别: {log_level_str}")
+
+    # 创建日志目录（如果不存在）
+    os.makedirs(os.path.dirname(log_file), exist_ok=True)
+
+    formatter = logging.Formatter('%(asctime)s - %(process)s - %(name)s - %(levelname)s - %(funcName)s - %(message)s')
+
+    # 初始化 logger
     logger = logging.getLogger(name)
     logger.setLevel(log_level)
-    logger.addHandler(handler)
+
+    # 避免重复添加 handler
+    # 清除已有的 FileHandler
+    for h in logger.handlers:
+        if isinstance(h, logging.FileHandler):
+            logger.removeHandler(h)
+
+    # 添加 FileHandler
+    file_handler = logging.FileHandler(log_file, encoding='utf-8')
+    file_handler.setFormatter(formatter)
+    logger.addHandler(file_handler)
+
+    # 可选：添加 StreamHandler（用于调试）
+    # stream_handler = logging.StreamHandler()
+    # stream_handler.setFormatter(formatter)
+    # logger.addHandler(stream_handler)
     return logger
 
 
 #
 app_logger = setup_logger("read_app_config")
+
+
+def read_log_days():
+    """
+    读取app.ini文件中host和port配置
+    :return: 配置信息
+    """
+    # 配置信息获取
+    config = configparser.ConfigParser()
+    config.read('./config/app.ini', encoding='utf-8')
+    # 从配置文件中获取信息
+    try:
+        log_days = int(config.get('analyse', 'log_days'))
+        if log_days <= 0:
+            log_days = 14
+    except configparser.NoOptionError:
+        log_days = 14  # 使用默认值
+    return log_days
 
 
 def read_app_config():
