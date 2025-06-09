@@ -751,6 +751,22 @@ class Application(BaseApplication):
         return app
 
 
+class ApplicationLog(BaseApplication):
+    def load_config(self):
+        s = self.cfg.set
+        s("bind", f"unix:/tmp/load_log.sock")
+        s("workers", 1)
+        s("timeout", 864000)
+        s("worker_class", 'gevent')
+        s("worker_connections", 10240)
+        s("accesslog", f"logs/access.log")
+        s("errorlog", f"logs/error.log")
+        s("access_log_format", '%(t)s "%(r)s" %(s)s %(b)s %(D)s "%(a)s"')
+
+    def load(self):
+        return monitor_processes()
+
+
 def monitor_processes():
     log_times = 0
     while True:
@@ -797,9 +813,11 @@ if __name__ == '__main__':
     if args.version:
         print("analyse v3.1.0 Build on 202503170942")
     else:
-        thread9 = Process(target=monitor_processes, name='monitor_processes')
-        thread9.start()
+        thread1 = Process(target=ApplicationLog().run, name='monitor_processes')
+        thread1.start()
         try:
+            config_dict = read_app_config()
+            print(f" starting up on http://{config_dict['host']}:{config_dict['port']}")
             Application().run()
         except Exception as e:
             print(111111)
