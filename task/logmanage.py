@@ -21,7 +21,7 @@ def setup_logger(name):
 
     # 获取日志相关配置
     try:
-        log_level_str = config.get('analyse', 'log_level')
+        log_level_str = config.get('analyse', 'log_level', fallback='ERROR')
         log_file = config.get('analyse', 'log_file', fallback='./logs/app.log')
     except (configparser.NoSectionError, configparser.NoOptionError) as e:
         raise ValueError(f"配置文件缺少必要字段: {e}")
@@ -72,7 +72,7 @@ def read_log_days():
     config.read('./config/app.ini', encoding='utf-8')
     # 从配置文件中获取信息
     try:
-        log_days = int(config.get('analyse', 'log_days'))
+        log_days = int(config.get('analyse', 'log_days', fallback=14))
         if log_days <= 0:
             log_days = 14
     except configparser.NoOptionError:
@@ -92,18 +92,17 @@ def read_app_config():
     config = configparser.ConfigParser()
     config.read('./config/app.ini', encoding='utf-8')
     try:
-        host_config = config.get('analyse', 'host')
-    except configparser.NoOptionError:
-        host_config = "0.0.0.0"
-    try:
-        port_config = int(config.get('analyse', 'port'))
-    except configparser.NoOptionError:
-        port_config = 5011
-    try:
-        process_num = int(config.get('analyse', 'process_num'))
-    except configparser.NoOptionError:
+        host_config = config.get('analyse', 'host', fallback='0.0.0.0')
+        port_config = int(config.get('analyse', 'port', fallback=5014))
+        process_num = int(config.get('analyse', 'process_num', fallback=4))
+        thread_num = int(config.get('analyse', 'thread_num', fallback=10))
+    except Exception:
+        host_config = '0.0.0.0'
+        port_config = 5014
         process_num = 4
-    app_config_config = {'host': host_config, 'port': port_config, 'process_num': process_num}
+        thread_num = 10
+
+    app_config_config = {'host': host_config, 'port': port_config, 'process_num': process_num, 'thread_num': thread_num}
     app_logger.info(app_config_config)
     return app_config_config
 
@@ -119,7 +118,7 @@ def get_app_path():
     config = configparser.ConfigParser()
     config.read('./config/app.ini', encoding='utf-8')
     try:
-        app_path = config.get('analyse', 'path')
+        app_path = config.get('analyse', 'path', fallback=os.getcwd())
     except configparser.NoOptionError as e:
         traceback.print_exc()
         app_logger.warning(e)

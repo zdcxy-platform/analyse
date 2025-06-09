@@ -1,3 +1,6 @@
+from gevent import monkey
+
+monkey.patch_all()
 import argparse
 import datetime
 import io
@@ -11,7 +14,7 @@ import jwt
 import pymysql
 from apscheduler.schedulers.background import BackgroundScheduler
 from flask import Flask, request, send_file, jsonify
-from gevent import monkey
+
 from gunicorn.app.base import BaseApplication
 from pydantic import BaseModel
 
@@ -32,8 +35,6 @@ app.config['SIWA_USER'] = "root"
 app.config['SIWA_PASSWORD'] = "root"
 scheduler = BackgroundScheduler()
 app_logger = setup_logger("主进程")
-
-monkey.patch_all()
 
 
 class Task(BaseModel):
@@ -665,8 +666,8 @@ def url_analyse_node():
                     cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}", f"{sql_data}"))
                     conn.commit()
         return sql_data
-    except Exception as e:
-        return {'error': f"参数错误:{e}"}, 400
+    except Exception as ex:
+        return {'error': f"参数错误:{ex}"}, 400
 
 
 @app.route("/analyse/data", methods=['POST'])
@@ -703,8 +704,8 @@ def url_analyse_node_data():
                     cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}", f"{sql_data}"))
                     conn.commit()
         return data
-    except Exception as e:
-        return {'error': f"参数错误:{e}"}, 400
+    except Exception as ex:
+        return {'error': f"参数错误:{ex}"}, 400
 
 
 @app.route("/node/status/<ip>", methods=['get'])
@@ -734,15 +735,16 @@ def node_status(ip):
 class Application(BaseApplication):
     def load_config(self):
         app_config = read_app_config()
-        s = self.cfg.set;
+        s = self.cfg.set
         s("bind", f"{app_config.get('host')}:{app_config['port']}")
         s("workers", app_config['process_num'])
+        s("threads", app_config['thread_num'])
         s("timeout", 3600)
         s("worker_class", 'gevent')
         s("worker_connections", 10240)
         # s("log_lever", "warning")
         s("accesslog", f"logs/access.log")
-        s("errorlog", f"logs/access.log")
+        s("errorlog", f"logs/error.log")
         s("access_log_format", '%(t)s "%(r)s" %(s)s %(b)s %(D)s "%(a)s"')
 
     def load(self):
@@ -756,18 +758,21 @@ def monitor_processes():
         try:
             file_path = 'logs/app.log'
             file_path_access = 'logs/access.log'
+            file_path_error = 'logs/error.log'
             now_time = datetime.datetime.now()
             hour = now_time.hour
 
             if hour == 0 and log_times == 0:
                 shutil.copy(file_path, f'logs/app_{datetime.datetime.now().strftime("%Y-%m-%d")}.log')
                 shutil.copy(file_path_access, f'logs/access_{datetime.datetime.now().strftime("%Y-%m-%d")}.log')
+                shutil.copy(file_path_error, f'logs/error_{datetime.datetime.now().strftime("%Y-%m-%d")}.log')
                 # 删除10天前的日志文件
                 log_days = read_log_days()
                 ten_days_ago = now_time - datetime.timedelta(days=log_days)
                 date_str = ten_days_ago.strftime("%Y-%m-%d")
 
-                for old_file in [f'logs/app_{date_str}.log', f'logs/access_{date_str}.log']:
+                for old_file in [f'logs/app_{date_str}.log', f'logs/error_{date_str}.log',
+                                 f'logs/access_{date_str}.log']:
                     if os.path.exists(old_file):
                         os.remove(old_file)
                         app_logger.info(f"Deleted old log file: {old_file}")
@@ -775,6 +780,8 @@ def monitor_processes():
                 with open(file_path, 'w') as file:
                     pass
                 with open(file_path_access, 'w') as file:
+                    pass
+                with open(file_path_error, 'w') as file:
                     pass
             elif hour == 1:
                 log_times = 0
@@ -784,12 +791,6 @@ def monitor_processes():
 
 
 if __name__ == '__main__':
-    # app_config = read_app_config()
-    # host = app_config.get("host")
-    # port = app_config.get("port")
-    # app.config['JSON_AS_ASCII'] = False
-    # app.run(host=host, port=port, debug=False)
-
     parser = argparse.ArgumentParser(description="My Python Application")
     parser.add_argument("--version", action="store_true", help="Show the version and exit")
     args = parser.parse_args()
