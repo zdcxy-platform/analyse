@@ -698,12 +698,12 @@ def url_analyse_node_data():
                 if sql_data:
                     return eval(sql_data[0])
                 else:
-                    sql_data = analyse_all_data(node, start_time, int(duration), "--", "0")
+                    analyse_data = analyse_all_data(node, start_time, int(duration), "--", "0")
                     sql = """INSERT INTO `result_cache` (`node`,`start_time`, `duration`, `data`, `type`)
                                                VALUES ( (%s), (%s), (%s), (%s), 'result_all')"""
                     cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}", f"{sql_data}"))
                     conn.commit()
-        return data
+                    return analyse_data
     except Exception as ex:
         return {'error': f"参数错误:{ex}"}, 400
 

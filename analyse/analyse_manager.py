@@ -133,7 +133,6 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
         analyse_data = cpu_info
         node_data_insert_db(ip, 'CPU', start_time, analyse_data, duration, task_name, runtimes)
         analyse_all_data_tmp = []
-        i = 1
         for tele_one in analyse:
             tmp = analyse.get(tele_one)
             if tmp:
@@ -154,8 +153,6 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
                 del tmp_all["优化指导"]
-                tmp_all["序号"] = i
-                i = i + 1
                 analyse_all_data_tmp.append(tmp_all)
             else:
                 tmp.update({'采集值': "未采集"})
@@ -164,9 +161,9 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
                 del tmp_all["优化指导"]
-                tmp_all["序号"] = i
-                i = i + 1
                 analyse_all_data_tmp.append(tmp_all)
+        for i in range(1, len(analyse_all_data_tmp) + 1):
+            analyse_all_data_tmp[i - 1]["序号"] = i
         return analyse_all_data_tmp
     except Exception as e:
         traceback.print_exc()
@@ -294,7 +291,6 @@ def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
         node_data_insert_db(ip, '内存', start_time, analyse_data, duration, task_name, runtimes)
         analyse_all_data_tmp = []
         return_result = []
-        i = 1
         for tele_one in analyse:
             tmp = analyse.get(tele_one)
             if tmp:
@@ -320,9 +316,9 @@ def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
                 del tmp_all["优化指导"]
-                tmp_all["序号"] = i
-                i = i + 1
                 analyse_all_data_tmp.append(tmp_all)
+        for i in range(1, len(analyse_all_data_tmp) + 1):
+            analyse_all_data_tmp[i - 1]["序号"] = i
         return analyse_all_data_tmp
     except Exception as e:
         traceback.print_exc()
@@ -492,7 +488,6 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
         analyse_data_all_fs = analyse_data_all_tmp.get('fs')
         node_data_insert_db(ip, '存储', start_time, analyse_data_all_tmp, duration, task_name, runtimes)
         analyse_all_data_all = []
-        i = 1
         if analyse_data_all_tmp:
             pass
         else:
@@ -503,8 +498,6 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
                 del tmp_all["优化指导"]
-                tmp_all["序号"] = i
-                i = i + 1
                 tmp_all.update({'采集值': "未采集"})
                 analyse_all_data_all.append(tmp_all)
             return analyse_all_data_all
@@ -532,8 +525,6 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                         del tmp_all["对比规则"]
                         del tmp_all["优化建议"]
                         del tmp_all["优化指导"]
-                        tmp_all["序号"] = i
-                        i = i + 1
                         tmp_all.update({'采集值': value})
                 else:
                     tmp = analyse.get(tele_one)
@@ -542,8 +533,6 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
                     del tmp_all["优化指导"]
-                    tmp_all["序号"] = i
-                    i = i + 1
                     tmp_all.update({'采集值': "未采集"})
                 analyse_all_data_all.append(tmp_all)
             elif analyse.get(tele_one).get('分类') == '硬盘信息':
@@ -562,8 +551,6 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                         del tmp_all["对比规则"]
                         del tmp_all["优化建议"]
                         del tmp_all["优化指导"]
-                        tmp_all["序号"] = i
-                        i = i + 1
                         tmp_all.update({'采集值': value})
                 else:
                     tmp = analyse.get(tele_one)
@@ -572,8 +559,6 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
                     del tmp_all["优化指导"]
-                    tmp_all["序号"] = i
-                    i = i + 1
                     tmp_all.update({'采集值': "未采集"})
                 analyse_all_data_all.append(tmp_all)
             elif analyse.get(tele_one).get('分类') == 'RAID卡信息':
@@ -587,8 +572,6 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["优化建议"]
                 del tmp_all["优化指导"]
                 tmp_all.update({'采集值': value})
-                tmp_all["序号"] = i
-                i = i + 1
                 analyse_all_data_all.append(tmp_all)
             elif analyse.get(tele_one).get('分类') == '文件系统信息':
                 value = {}
@@ -606,8 +589,6 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                         del tmp_all["对比规则"]
                         del tmp_all["优化建议"]
                         del tmp_all["优化指导"]
-                        tmp_all["序号"] = i
-                        i = i + 1
                         tmp_all.update({'采集值': value})
                 else:
                     tmp = analyse.get(tele_one)
@@ -616,10 +597,10 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
                     del tmp_all["优化指导"]
-                    tmp_all["序号"] = i
-                    i = i + 1
                     tmp_all.update({'采集值': "未采集"})
                 analyse_all_data_all.append(tmp_all)
+        for i in range(1, len(analyse_all_data_all) + 1):
+            analyse_all_data_all[i - 1]["序号"] = i
         return analyse_all_data_all
     except Exception as e:
         app_logger.error(e)
@@ -755,7 +736,6 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
         analyse_data_all_hard = analyse_data_all_tmp.get('hard')
         node_data_insert_db(ip, '网络', start_time, analyse_data_all_tmp, duration, task_name, runtimes)
         analyse_all_data_all = []
-        i = 1
         return_result = []
         if not analyse_data_all_tmp:
             for tele_one in analyse:
@@ -765,8 +745,6 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
                 del tmp_all["优化指导"]
-                tmp_all["序号"] = i
-                i = i + 1
                 tmp_all.update({'采集值': "未采集"})
 
                 analyse_all_data_all.append(tmp_all)
@@ -805,8 +783,6 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                         del tmp_all["对比规则"]
                         del tmp_all["优化建议"]
                         del tmp_all["优化指导"]
-                        tmp_all["序号"] = i
-                        i = i + 1
                         analyse_all_data_all.append(tmp_all)
                     else:
                         tmp_all = copy.deepcopy(tmp)
@@ -814,8 +790,6 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                         del tmp_all["对比规则"]
                         del tmp_all["优化建议"]
                         del tmp_all["优化指导"]
-                        tmp_all["序号"] = i
-                        i = i + 1
                         tmp_all.update({'采集值': "未采集"})
                         analyse_all_data_all.append(tmp_all)
                 else:
@@ -825,8 +799,6 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
                     del tmp_all["优化指导"]
-                    tmp_all["序号"] = i
-                    i = i + 1
                     tmp_all.update({'采集值': "未采集"})
                     analyse_all_data_all.append(tmp_all)
             elif analyse.get(tele_one).get('分类') == '网口信息':
@@ -857,8 +829,6 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                                 del tmp_all["对比规则"]
                                 del tmp_all["优化建议"]
                                 del tmp_all["优化指导"]
-                                tmp_all["序号"] = i
-                                i = i + 1
                                 analyse_all_data_all.append(tmp_all)
                             else:
                                 tmp_all = copy.deepcopy(tmp)
@@ -866,8 +836,6 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                                 del tmp_all["对比规则"]
                                 del tmp_all["优化建议"]
                                 del tmp_all["优化指导"]
-                                tmp_all["序号"] = i
-                                i = i + 1
                                 tmp_all.update({'采集值': "未采集"})
                                 analyse_all_data_all.append(tmp_all)
                 else:
@@ -877,10 +845,10 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                     del tmp_all["对比规则"]
                     del tmp_all["优化建议"]
                     del tmp_all["优化指导"]
-                    tmp_all["序号"] = i
-                    i = i + 1
                     tmp_all.update({'采集值': "未采集"})
                     analyse_all_data_all.append(tmp_all)
+        for i in range(1, len(analyse_all_data_all) + 1):
+            analyse_all_data_all[i - 1]["序号"] = i
         return analyse_all_data_all
     except Exception as e:
         traceback.print_exc()
@@ -950,8 +918,6 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
                         tmp.update({"指标": "dirty_writeback_centisecs"})
                     float_analyse_value = analyse_data.get(tele_one)
                     float_tmp_value = tmp.get("对比值")
-                    tmp["序号"] = i
-                    i = i+1
                     if tmp.get("对比规则") == "大于" and float(float_analyse_value) > float(float_tmp_value):
                         return_result.append(update_dict_os(tmp, analyse_data, tele_one))
                     elif tmp.get("对比规则") == "大于等于" and float(float_analyse_value) >= float(float_tmp_value):
@@ -966,8 +932,6 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
                         return_result.append(update_dict_os(tmp, analyse_data, tele_one))
                     elif tmp.get("对比规则") == "所有":
                         return_result.append(update_dict_os(tmp, analyse_data, tele_one))
-                    else:
-                        i = i-1
                 except Exception as e:
                     app_logger.error(f"{e}")
                     try:
@@ -976,11 +940,11 @@ def analyse_os(ip, start_time, duration, task_name, runtimes):
                                 tmp.update({'采集值': analyse_data.get(tele_one)})
                                 del tmp["对比值"]
                                 del tmp["对比规则"]
-                                tmp["序号"] = i
-                                i = i + 1
                                 return_result.append(tmp)
                     except Exception as e:
                         app_logger.error(e)
+        for i in range(1, len(return_result) + 1):
+            return_result[i - 1]["序号"] = i
         return return_result
     except Exception as e:
         traceback.print_exc()
@@ -1008,12 +972,12 @@ def analyse_os_data(ip, start_time, duration, task_name, runtimes):
         node_data_insert_db(ip, 'OS配置', start_time, analyse_data, duration, task_name, runtimes)
         analyse_all_data_tmp = []
         i = 1
+        key_all = ["dirty_background_ration_1", "dirty_expire_centiseconds_1", "dirty_ration_1",
+                   "dirty_writeback_centisecs_1"]
         for tele_one in analyse:
             tmp = analyse.get(tele_one)
             if tmp:
-                if tmp.get("指标") == "dirty_background_ration_1" or tmp.get(
-                        "指标") == "dirty_expire_centiseconds_1" or tmp.get("指标") == "dirty_ration_1" or tmp.get(
-                    "指标") == "dirty_writeback_centisecs_1":
+                if tmp.get("指标") in key_all:
                     continue
                 value = analyse_data.get(tele_one)
                 if value is None:
@@ -1032,8 +996,6 @@ def analyse_os_data(ip, start_time, duration, task_name, runtimes):
                 tmp_all["序号"] = i
                 i = i + 1
                 analyse_all_data_tmp.append(tmp_all)
-            else:
-                pass
         return analyse_all_data_tmp
     except Exception as e:
         traceback.print_exc()
@@ -1060,7 +1022,6 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
         analyse_data_all = analyse_data_all_tmp
         node_data_insert_db(ip, 'PCIe', start_time, analyse_data_all_tmp, duration, task_name, runtimes)
         analyse_all_data_all = []
-        i = 1
         return_result = []
         if analyse_data_all:
             pass
@@ -1072,8 +1033,6 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
                 del tmp_all["优化指导"]
-                tmp_all["序号"] = i
-                i = i + 1
                 tmp_all.update({'采集值': "未采集"})
                 analyse_all_data_all.append(tmp_all)
             return analyse_all_data_all
@@ -1102,8 +1061,6 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
                 del tmp_all["优化指导"]
-                tmp_all["序号"] = i
-                i = i + 1
                 analyse_all_data_all.append(tmp_all)
             else:
                 tmp_all = copy.deepcopy(tmp)
@@ -1111,10 +1068,10 @@ def analyse_pcie_data(ip, start_time, duration, task_name, runtimes):
                 del tmp_all["对比规则"]
                 del tmp_all["优化建议"]
                 del tmp_all["优化指导"]
-                tmp_all["序号"] = i
-                i = i + 1
                 tmp_all.update({'采集值': "未采集"})
                 analyse_all_data_all.append(tmp_all)
+        for i in range(1, len(analyse_all_data_all) + 1):
+            analyse_all_data_all[i - 1]["序号"] = i
         return analyse_all_data_all
     except Exception as e:
         traceback.print_exc()
