@@ -28,12 +28,7 @@ def update_dict_cpu(tmp, analyse_data, tele_one):
             if isinstance(value, float):
                 if value.is_integer():
                     value = int(value)
-            if 'usage' in tmp.get('指标', ''):
-                tmp['采集值'] = f"{value}%"
-                if '对比值' in tmp:
-                    tmp["对比值"] = f"{tmp.get('对比值')}%"
-            else:
-                tmp['采集值'] = value
+            tmp['采集值'] = value
             for key in ["对比值", "对比规则", "分类"]:
                 if key in tmp:
                     del tmp[key]
@@ -143,11 +138,7 @@ def analyse_cpu_data(ip, start_time, duration, task_name, runtimes):
                     if isinstance(value, float):
                         if value.is_integer():
                             value = int(value)
-                    if 'usage' in tmp.get('指标'):
-                        tmp.update({'采集值': f"{value}%"})
-                        tmp["对比值"] = f"{tmp.get('对比值')}%"
-                    else:
-                        tmp.update({'采集值': value})
+                    tmp.update({'采集值': value})
                 tmp_all = copy.deepcopy(tmp)
                 del tmp_all["对比值"]
                 del tmp_all["对比规则"]
@@ -181,15 +172,7 @@ def update_dict_memory(tmp, analyse_data, tele_one):
             if isinstance(value, float):
                 if value.is_integer():
                     value = int(value)
-            if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
-                    tmp.get('指标') == "swpcad100") | (tmp.get('指标') == "swapused"):
-                tmp.update({'采集值': f"{value}%"})
-                tmp["对比值"] = f"{tmp.get('对比值')}%"
-            elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (tmp.get('指标') == "swpcad") | (
-                    tmp.get('指标') == "available") | (tmp.get('指标') == "buffered") | (tmp.get('指标') == "cached"):
-                tmp.update({'采集值': convert_bytes2(value)})
-            else:
-                tmp.update({'采集值': value})
+            tmp.update({'采集值': value})
             del tmp["分类"]
             del tmp["对比值"]
             del tmp["对比规则"]
@@ -301,15 +284,7 @@ def analyse_memory_data(ip, start_time, duration, task_name, runtimes):
                     if isinstance(value, float):
                         if value.is_integer():
                             value = int(value)
-                    if (tmp.get('指标') == "available_percent") | (tmp.get('指标') == "used_percent") | (
-                            tmp.get('指标') == "swpcad100") | (tmp.get('指标') == "swapused"):
-                        tmp.update({'采集值': f"{value}%"})
-                    elif (tmp.get('指标') == "free") | (tmp.get('指标') == "used") | (tmp.get('指标') == "swpcad") | (
-                            tmp.get('指标') == "available") | (tmp.get('指标') == "buffered") | (
-                            tmp.get('指标') == "cached"):
-                        tmp.update({'采集值': convert_bytes2(value)})
-                    else:
-                        tmp.update({'采集值': value})
+                    tmp.update({'采集值': value})
                     return_result.append(tmp)
                 tmp_all = copy.deepcopy(tmp)
                 del tmp_all["对比值"]
@@ -376,10 +351,7 @@ def update_dict_disk(tmp, analyse_data, tele_one, device_name, value):
         if isinstance(value, float):
             if value.is_integer():
                 value = int(value)
-        if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-            value.update({f"{device_name}": convert_bytes(analyse_data.get(tele_one))})
-        else:
-            value.update({f"{device_name}": analyse_data.get(tele_one)})
+        value.update({f"{device_name}": analyse_data.get(tele_one)})
         return tmp
     return
 
@@ -451,8 +423,6 @@ def analyse_disk(ip, start_time, duration, task_name, runtimes):
                     except Exception as e:
                         app_logger.error(e)
             if value:
-                if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                    tmp["对比值"] = convert_bytes(tmp.get("对比值"))
                 tmp.update({'采集值': value})
                 del tmp["分类"]
                 del tmp["对比值"]
@@ -516,10 +486,7 @@ def analyse_disk_data(ip, start_time, duration, task_name, runtimes):
                             if isinstance(value, float):
                                 if one_value.is_integer():
                                     one_value = int(one_value)
-                            if (tmp.get('指标') == "read_bytes") | (tmp.get('指标') == "write_bytes"):
-                                value.update({f"{device_name}": convert_bytes(one_value)})
-                            else:
-                                value.update({f"{device_name}": one_value})
+                            value.update({f"{device_name}": one_value})
                         tmp_all = copy.deepcopy(tmp)
                         del tmp_all["对比值"]
                         del tmp_all["对比规则"]
@@ -625,10 +592,7 @@ def update_dict_network(tmp, analyse_data, tele_one, device_name, value):
             if isinstance(one_value, float):
                 if one_value.is_integer():
                     one_value = int(one_value)
-            if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                value.update({f"{device_name}": convert_bytes(one_value)})
-            else:
-                value.update({f"{device_name}": one_value})
+            value.update({f"{device_name}": one_value})
             return tmp
         return
     except Exception as e:
@@ -700,8 +664,6 @@ def analyse_network(ip, start_time, duration, task_name, runtimes):
                     except Exception as e:
                         app_logger.error(e)
             if value:
-                if (tele_one == "bytes_sent") | (tele_one == "bytes_recv"):
-                    tmp["对比值"] = convert_bytes(tmp.get("对比值"))
                 tmp.update({'采集值': value})
                 del tmp["分类"]
                 del tmp["对比值"]
@@ -769,10 +731,7 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                                 if isinstance(one_value, float):
                                     if one_value.is_integer():
                                         one_value = int(one_value)
-                                if tele_one in ["bytes_sent", "bytes_recv"]:
-                                    value.update({f"{device_name}": convert_bytes(one_value)})
-                                else:
-                                    value.update({f"{device_name}": one_value})
+                                value.update({f"{device_name}": one_value})
                         else:
                             value.update({f"{device_name}": "未采集"})
                     if value:
@@ -815,13 +774,8 @@ def analyse_network_data(ip, start_time, duration, task_name, runtimes):
                                 if isinstance(one_value, float):
                                     if one_value.is_integer():
                                         one_value = int(one_value)
-                                if tele_one in ["bytes_sent", "bytes_recv"]:
-                                    value = {f"{device_name}": convert_bytes(one_value)}
-                                else:
-                                    value = {f"{device_name}": one_value}
+                                value = {f"{device_name}": one_value}
                             if value:
-                                if tele_one in ["bytes_sent", "bytes_recv"]:
-                                    tmp["对比值"] = convert_bytes(tmp.get("对比值"))
                                 tmp.update({'采集值': value})
                                 return_result.append(tmp)
                                 tmp_all = copy.deepcopy(tmp)
@@ -1095,10 +1049,15 @@ def analyse_all(ip, start_time, duration, task_name, runtimes):
     try:
         app_logger.debug(f"分析节点{ip} all，时间为：{start_time}")
         cpu_analyse_info = analyse_cpu(ip, start_time, duration, task_name, runtimes)
+        format_unit_cpu(cpu_analyse_info)
         memory_analyse_info = analyse_memory(ip, start_time, duration, task_name, runtimes)
+        format_unit_memory(memory_analyse_info)
         disk_analyse_info = analyse_disk(ip, start_time, duration, task_name, runtimes)
+        format_unit_disk(disk_analyse_info)
         network_analyse_info = analyse_network(ip, start_time, duration, task_name, runtimes)
+        format_unit_network(network_analyse_info)
         os_info = analyse_os(ip, start_time, duration, task_name, runtimes)
+        format_unit_os(os_info)
         return {'CPU': cpu_analyse_info, '内存': memory_analyse_info, '存储': disk_analyse_info,
                 '网络': network_analyse_info, 'OS配置': os_info, }
     except Exception as e:
@@ -1124,10 +1083,15 @@ def analyse_all_data(ip, start_time, duration, task_name, runtimes):
     try:
         app_logger.debug(f"分析节点{ip} all，时间为：{start_time}")
         cpu_analyse_info = analyse_cpu_data(ip, start_time, duration, task_name, runtimes)
+        format_unit_cpu(cpu_analyse_info)
         memory_analyse_info = analyse_memory_data(ip, start_time, duration, task_name, runtimes)
+        format_unit_memory(memory_analyse_info)
         disk_analyse_info = analyse_disk_data(ip, start_time, duration, task_name, runtimes)
+        format_unit_disk(disk_analyse_info)
         network_analyse_info = analyse_network_data(ip, start_time, duration, task_name, runtimes)
+        format_unit_network(network_analyse_info)
         os_info = analyse_os_data(ip, start_time, duration, task_name, runtimes)
+        format_unit_os(os_info)
         analyse_pcie = analyse_pcie_data(ip, start_time, duration, task_name, runtimes)
         return {'CPU': cpu_analyse_info, '内存': memory_analyse_info, '存储': disk_analyse_info,
                 '网络': network_analyse_info, 'OS配置': os_info, 'PCIe': analyse_pcie}
@@ -1165,3 +1129,57 @@ def read_optimization_measure_java(metric_name):
     """
     app_logger.debug(f"读取metric_name对应的优化指导和建议")
     return read_java_optimization_measure_db(metric_name)
+
+
+def format_unit_cpu(value):
+    for one_dict in value:
+        if one_dict['指标'] in ["usage_guest", "usage_guest_nice", "usage_idle", "usage_iowait", "usage_irq",
+                                "usage_nice", "usage_softirq", "usage_steal", "usage_system", "usage_user"]:
+            if one_dict['采集值'] != "未采集":
+                one_dict['采集值'] = f"{one_dict['采集值']}%"
+
+
+def format_unit_memory(value):
+    for one_dict in value:
+        if one_dict['指标'] in ["swap_used", "swap_cached", "swap_free", "swap_total", "buffered", "cached", "free",
+                                "used", "available"]:
+            if one_dict['采集值'] != "未采集":
+                one_dict['采集值'] = convert_bytes2(one_dict['采集值'])
+        if one_dict['指标'] in ["used_percent", "hugused", "available_percent"]:
+            if one_dict['采集值'] != "未采集":
+                one_dict['采集值'] = f"{one_dict['采集值']}%"
+
+
+def format_unit_disk(value):
+    for one_dict in value:
+        if one_dict['指标'] in ["read_bytes", "write_bytes"]:
+            for key in one_dict['采集值']:
+                if one_dict['采集值'][key] != "未采集":
+                    one_dict['采集值'][key] = convert_bytes(one_dict['采集值'][key])
+        if one_dict['指标'] in ["device_util"]:
+            for key in one_dict['采集值']:
+                if one_dict['采集值'][key] != "未采集":
+                    one_dict['采集值'][key] = f"{one_dict['采集值'][key]}%"
+        if one_dict['指标'] in ["io_time", "weighted_io_time"]:
+            for key in one_dict['采集值']:
+                if one_dict['采集值'][key] != "未采集":
+                    one_dict['采集值'][key] = f"{one_dict['采集值'][key]}ms"
+
+
+def format_unit_network(value):
+    for one_dict in value:
+        if one_dict['指标'] in ["bytes_recv", "bytes_sent"]:
+            for key in one_dict['采集值']:
+                if one_dict['采集值'][key] != "未采集":
+                    one_dict['采集值'][key] = convert_bytes(one_dict['采集值'][key])
+
+
+def format_unit_os(value):
+    for one_dict in value:
+        if one_dict['指标'] in ["pagesize", "rmem_max", "tcp_rmem_max", "tcp_rmem_min", "tcp_rmem_usual",
+                                "tcp_wmem_max", "tcp_wmem_min", "tcp_wmem_usual", "wmem_max"]:
+            if one_dict['采集值'] != "未采集":
+                one_dict['采集值'] = convert_bytes2(one_dict['采集值'])
+        if one_dict['指标'] in ["dirty_ratio", "dirty_background_ratio"]:
+            if one_dict['采集值'] != "未采集":
+                one_dict['采集值'] = f"{one_dict['采集值']}%"
