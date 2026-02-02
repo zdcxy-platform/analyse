@@ -127,27 +127,20 @@ def get_app_path():
     return app_path
 
 
-def read_db_config(filename='./config/app.ini', section='mysql'):
-    """
-    读取数据库配置文件并返回数据库连接信息。
-    参数:
-    - filename: 配置文件路径，默认为'./config/app.ini'
-    - section: 配置文件中的数据库部分，默认为'mysql'
-    返回:
-    - db_config: 数据库连接信息的字典
-    异常:
-    - 如果配置文件中没有指定的section，抛出Exception
-    """
+def read_db_config(filename='config/app.ini', section='mysql'):
+    # 创建配置解析器
     config = configparser.ConfigParser()
     config.read(filename)
-    db_config = {}
+    # 获取数据库连接信息
+    section = config.get('app', 'db_type', fallback='dm')
+    db_config_tmp = {"db_type": section}
     if config.has_section(section):
         items = config.items(section)
         for item in items:
-            db_config[item[0]] = item[1]
+            db_config_tmp[item[0]] = item[1]
     else:
         raise Exception(f"Section {section} not found in the {filename} file.")
-    return db_config
+    return db_config_tmp
 
 
 def read_influxdb2_config(filename='./config/app.ini', section='influxdb2'):

@@ -11,7 +11,6 @@ import traceback
 from multiprocessing import Process
 
 import jwt
-import pymysql
 from apscheduler.schedulers.background import BackgroundScheduler
 from flask import Flask, request, send_file, jsonify
 
@@ -21,7 +20,7 @@ from pydantic import BaseModel
 from analyse.analyse_manager import read_optimization_measure, analyse_all, analyse_all_data, \
     read_optimization_measure_process, read_optimization_measure_java
 from flask_siwadoc_jm import SiwaDoc
-from task import db_config_pymysql
+from task import sql_execute
 from task.input import ip_address
 from task.logmanage import get_app_path, read_app_config, setup_logger, read_log_days
 from task.task_manager import create_task, update_task, select_task, select_task_all, exec_task, select_task_history, \
@@ -112,7 +111,7 @@ def verify_internal_request():
 
 
 @app.route("/")
-@siwa.doc(tags=["task"], group="task")
+@siwa.doc(summary="获取分析版本信息", tags=["数据分析"], group="数据分析")
 def url_analyse():
     """
     该函数用于执行URL分析。
@@ -124,7 +123,7 @@ def url_analyse():
 
 
 @app.route("/task/create", methods=['POST'])
-@siwa.doc(body=Task, tags=["task"], group="task")
+@siwa.doc(body=Task, summary="创建任务", tags=["数据分析"], group="数据分析")
 def url_task_create():
     """
     创建任务的函数。
@@ -149,7 +148,7 @@ def url_task_create():
 
 
 @app.route("/task/delete", methods=['GET'])
-@siwa.doc(query=SelectModel, tags=["task"], group="task")
+@siwa.doc(query=SelectModel, summary="删除任务", tags=["数据分析"], group="数据分析")
 def url_task_delete():
     """
     删除指定的任务。
@@ -174,7 +173,7 @@ def url_task_delete():
 
 
 @app.route("/task/delete/history", methods=['GET'])
-@siwa.doc(query=SelectHistoryModel, tags=["task"], group="task")
+@siwa.doc(query=SelectHistoryModel, summary="删除任务执行历史", tags=["数据分析"], group="数据分析")
 def url_task_history_delete():
     """
     删除指定的任务执行历史。
@@ -201,7 +200,7 @@ def url_task_history_delete():
 
 
 @app.route("/task/edit", methods=['POST'])
-@siwa.doc(body=TaskEdit, tags=["task"], group="task")
+@siwa.doc(body=TaskEdit, summary="更新任务信息", tags=["数据分析"], group="数据分析")
 def url_task_edit():
     """
     更新任务信息。
@@ -222,7 +221,7 @@ def url_task_edit():
 
 
 @app.route("/task/select", methods=['GET'])
-@siwa.doc(query=SelectModel, tags=["task"], group="task")
+@siwa.doc(query=SelectModel, summary="选择任务", tags=["数据分析"], group="数据分析")
 def url_task_select():
     """
     根据任务名称选择任务。
@@ -246,7 +245,7 @@ def url_task_select():
 
 
 @app.route("/task/list", methods=['GET'])
-@siwa.doc(tags=["task"], group="task")
+@siwa.doc(summary="查询所有任务", tags=["数据分析"], group="数据分析")
 def url_task_list():
     """
     从数据库中查询所有任务的信息。
@@ -269,7 +268,7 @@ def url_task_list():
 
 
 @app.route("/task/exec", methods=['GET'])
-@siwa.doc(query=SelectModel, tags=["task"], group="task")
+@siwa.doc(query=SelectModel, summary="执行任务", tags=["数据分析"], group="数据分析")
 def url_task_exec():
     """
     执行指定的任务。
@@ -297,7 +296,7 @@ def url_task_exec():
 
 
 @app.route("/task/history", methods=['GET'])
-@siwa.doc(query=SelectModel, tags=["task"], group="task")
+@siwa.doc(query=SelectModel, summary="查询任务历史记录", tags=["数据分析"], group="数据分析")
 def url_task_history():
     """
     根据任务名称查询任务的历史记录。
@@ -326,7 +325,7 @@ def url_task_history():
 
 
 @app.route("/task/history/number", methods=['GET'])
-@siwa.doc(query=SelectHistoryModel, tags=["task"], group="task")
+@siwa.doc(query=SelectHistoryModel, summary="查询任务执行历史", tags=["数据分析"], group="数据分析")
 def url_task_history_number():
     """
     根据任务名称和运行次数，从数据库中查询并返回指定任务的历史运行时长数据。
@@ -347,7 +346,7 @@ def url_task_history_number():
 
 
 @app.route("/result", methods=['GET'])
-@siwa.doc(query=ResultModel, tags=["result"], group="result")
+@siwa.doc(query=ResultModel, summary="获取任务结果", tags=["数据分析"], group="数据分析")
 def url_result_get():
     """
     根据任务名称、编号和IP地址获取任务结果的URL。
@@ -419,7 +418,7 @@ def url_result_get():
 
 
 @app.route("/result/<name>/<number>/<ip>", methods=['GET'])
-@siwa.doc(tags=["result"], group="result")
+@siwa.doc(summary="获取任务结果", tags=["数据分析"], group="数据分析")
 def url_result_get_function(name, number, ip):
     """
     根据任务名称、编号和IP地址获取任务结果的URL。
@@ -443,7 +442,7 @@ def url_result_get_function(name, number, ip):
 
 
 @app.route("/data", methods=['GET'])
-@siwa.doc(query=ResultModel, tags=["result"], group="result")
+@siwa.doc(query=ResultModel, summary="获取数据", tags=["数据分析"], group="数据分析")
 def url_data_get():
     """
     根据任务名称、执行次数和IP地址获取数据。
@@ -496,7 +495,7 @@ def url_data_get():
 
 
 @app.route("/format", methods=['GET'])
-@siwa.doc(query=ResultModel, tags=["result"], group="result")
+@siwa.doc(query=ResultModel, summary="获取数据格式", tags=["数据分析"], group="数据分析")
 def url_data_get_format():
     """
     根据任务类型获取数据并以相应格式返回。
@@ -551,7 +550,7 @@ def url_data_get_format():
 
 
 @app.route("/result/all", methods=['GET'])
-@siwa.doc(query=QuerModel, tags=["result"], group="result")
+@siwa.doc(query=QuerModel, summary="获取优化指导", tags=["数据分析"], group="数据分析")
 def url_read_optimization_measure():
     """
     根据指标获取优化指导
@@ -583,7 +582,7 @@ def url_read_optimization_measure():
 
 
 @app.route("/result/process", methods=['GET'])
-@siwa.doc(query=QuerModel, tags=["result"], group="result")
+@siwa.doc(query=QuerModel, summary="获取优化指导处理结果", tags=["数据分析"], group="数据分析")
 def url_read_optimization_measure_process():
     """
     根据名称获取优化指导的处理结果。
@@ -610,7 +609,7 @@ def url_read_optimization_measure_process():
 
 
 @app.route("/result/java", methods=['GET'])
-@siwa.doc(query=QuerModel, tags=["result"], group="result")
+@siwa.doc(query=QuerModel, summary="获取Java优化指导", tags=["数据分析"], group="数据分析")
 def url_read_optimization_measure_java():
     """
     根据提供的名称获取Java环境下的资源优化指导。
@@ -634,7 +633,7 @@ def url_read_optimization_measure_java():
 
 
 @app.route("/analyse", methods=['POST'])
-@siwa.doc(body=Analyse, tags=["analyse"], group="analyse")
+@siwa.doc(body=Analyse, summary="节点分析", tags=["数据分析"], group="数据分析")
 def url_analyse_node():
     """
     直接对节点进行分析，参数为json格式：
@@ -651,27 +650,22 @@ def url_analyse_node():
         duration = data.get("duration")
         if (node is None) | (start_time is None) | (duration is None):
             return {'error': "参数错误"}, 400
-        with pymysql.connect(**db_config_pymysql) as conn:
-            with conn.cursor() as cursor:
-                sql = f"""SELECT data FROM result_cache WHERE node = %s AND start_time = %s and duration = %s and type = 'result'"""
-                cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}"))
-                sql_data = cursor.fetchone()
-                if sql_data:
-                    return eval(sql_data[0])
-                else:
-                    sql_data = analyse_all(node, start_time, int(duration), "--", "0")
-                    sql = """INSERT INTO `result_cache` (`node`,`start_time`, `duration`, `data`, `type`)
-                                        VALUES ( (%s), (%s), (%s), (%s), 'result')"""
-                    print(sql)
-                    cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}", f"{sql_data}"))
-                    conn.commit()
+        sql = f"""SELECT data FROM result_cache WHERE node = :node AND start_time = :start_time and duration = :duration and type = 'result'"""
+        sql_data = sql_execute(sql, {"node": f"{node}", "start_time": f"{start_time}", "duration": f"{duration}"}).get('fetchone')
+        if sql_data:
+            return eval(sql_data[0])
+        else:
+            sql_data = analyse_all(node, start_time, int(duration), "--", "0")
+            sql = """INSERT INTO `result_cache` (`node`,`start_time`, `duration`, `data`, `type`)
+                                VALUES (:node, :start_time, :duration, :data, 'result')"""
+            sql_execute(sql, {"node": f"{node}", "start_time": f"{start_time}", "duration": f"{duration}", "data": f"{sql_data}"})
         return sql_data
     except Exception as ex:
         return {'error': f"参数错误:{ex}"}, 400
 
 
 @app.route("/analyse/data", methods=['POST'])
-@siwa.doc(body=Analyse, tags=["analyse"], group="analyse")
+@siwa.doc(body=Analyse, summary="节点数据分析", tags=["数据分析"], group="数据分析")
 def url_analyse_node_data():
     """
     直接对节点进行分析，参数为json格式：
@@ -690,26 +684,23 @@ def url_analyse_node_data():
             return {'error': "参数错误"}, 400
         # return analyse_all_data(node,start_time,int(duration),"--","0")
 
-        with pymysql.connect(**db_config_pymysql) as conn:
-            with conn.cursor() as cursor:
-                sql = f"""SELECT data FROM result_cache WHERE node = %s AND start_time = %s and duration = %s and type = 'result_all'"""
-                cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}"))
-                sql_data = cursor.fetchone()
-                if sql_data:
-                    return eval(sql_data[0])
-                else:
-                    analyse_data = analyse_all_data(node, start_time, int(duration), "--", "0")
-                    sql = """INSERT INTO `result_cache` (`node`,`start_time`, `duration`, `data`, `type`)
-                                               VALUES ( (%s), (%s), (%s), (%s), 'result_all')"""
-                    cursor.execute(sql, (f"{node}", f"{start_time}", f"{duration}", f"{sql_data}"))
-                    conn.commit()
-                    return analyse_data
+        sql = f"""SELECT data FROM result_cache WHERE node = %s AND start_time = %s and duration = %s and type = 'result_all'"""
+        sql_data = sql_execute(sql, {"node": f"{node}", "start_time": f"{start_time}", "duration": f"{duration}"}).get('fetchone')
+        if sql_data:
+            return eval(sql_data[0])
+        else:
+            analyse_data = analyse_all_data(node, start_time, int(duration), "--", "0")
+            sql = """
+            INSERT INTO `result_cache` (`node`,`start_time`, `duration`, `data`, `type`)
+            VALUES (:node, :start_time, :duration, :data, 'result_all')"""
+            sql_execute(sql, {"node": f"{node}", "start_time": f"{start_time}", "duration": f"{duration}", "data": f"{analyse_data}"})
+            return analyse_data
     except Exception as ex:
         return {'error': f"参数错误:{ex}"}, 400
 
 
 @app.route("/node/status/<ip>", methods=['get'])
-@siwa.doc(tags=["analyse"], group="analyse")
+@siwa.doc(summary="节点状态", tags=["数据分析"], group="数据分析")
 def node_status(ip):
     """
     检查指定IP的节点是否在运行任务。

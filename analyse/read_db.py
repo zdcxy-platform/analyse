@@ -1,8 +1,6 @@
 import traceback
 
-import pymysql
-
-from task import db_config_pymysql
+from task import sql_execute
 from task.logmanage import setup_logger
 
 app_logger = setup_logger("read_analyse_db")
@@ -21,23 +19,16 @@ def read_analyse_db(module):
     """
     try:
         app_logger.debug(f"read_analyse_db")
-        with pymysql.connect(**db_config_pymysql) as conn:
-            with conn.cursor() as cursor:
-                sql = """SELECT `module`, `category`, `metric_name`, `metric_description`, `comparison_value`, `matching_rule`,
-                         `optimization_suggestion`, `optimization_measure`
-                         FROM `metrics`
-                         WHERE `module` = %s"""
-                cursor.execute(sql, (module,))
-                results = cursor.fetchall()
+        sql = """
+        SELECT `module`, `category`, `metric_name`, `metric_description`, `comparison_value`, `matching_rule`, `optimization_suggestion`, `optimization_measure`
+        FROM `metrics`
+        WHERE `module` = :module"""
+        results = sql_execute(sql, {"module": module}).get("fetchall")
         results_data = {}
         for result in results:
             results_data[result[2]] = {"分类": result[1], "指标": result[2], "指标描述": result[3], "对比值": result[4],
                                        "对比规则": result[5], "优化建议": result[6], "优化指导": result[7]}
         return results_data
-    except pymysql.Error as e:
-        traceback.print_exc()
-        app_logger.error(f"read_analyse_db: {str(e)}")
-        return []
     except Exception as e:
         traceback.print_exc()
         app_logger.error(f"read_analyse_db: {str(e)}")
@@ -56,26 +47,15 @@ def read_process_analyse_db():
     """
     try:
         app_logger.debug(f"read_process_analyse_db")
-        with pymysql.connect(**db_config_pymysql) as conn:
-            with conn.cursor() as cursor:
-                sql = """SELECT `module`, `category`, `metric_name`, `metric_description`, `comparison_value`, 
-                         `matching_rule`, `optimization_suggestion`, `optimization_measure` 
-                         FROM `metrics_process`"""
-                cursor.execute(sql)
-                results = cursor.fetchall()
-                app_logger.debug(results)
+        sql = """
+        SELECT `module`, `category`, `metric_name`, `metric_description`, `comparison_value`, `matching_rule`, `optimization_suggestion`, `optimization_measure` 
+        FROM `metrics_process`"""
+        results = sql_execute(sql).get("fetchall")
+        app_logger.debug(results)
         results_data = {result[2]: {"模块": result[0], "分类": result[1], "指标": result[2], "指标描述": result[3],
                                     "对比值": result[4], "对比规则": result[5], "优化建议": result[6], } for result in
                         results}
         return results_data
-    except pymysql.MySQLError as e:
-        traceback.print_exc()
-        app_logger.error(f"MySQL error in read_analyse_db: {str(e)}")
-        return {"error": f"MySQL error: {e}"}
-    except ValueError as e:
-        traceback.print_exc()
-        app_logger.error(f"Value error in read_analyse_db: {str(e)}")
-        return {"error": f"Value error: {e}"}
     except Exception as e:
         traceback.print_exc()
         app_logger.error(f"General error in read_analyse_db: {str(e)}")
@@ -94,15 +74,12 @@ def read_java_analyse_db():
     """
     try:
         app_logger.debug(f"read_process_analyse_db")
-        with pymysql.connect(**db_config_pymysql) as conn:
-            with conn.cursor() as cursor:
-                sql = f"""SELECT `module`, `category`, `metric_name`, `metric_description`,`comparison_value`, `matching_rule`,
-                            `optimization_suggestion`, `optimization_measure`
-                            from `metrics_java`
-                                        """
-                cursor.execute(sql)
-                results = cursor.fetchall()
-                app_logger.debug(results)
+        sql = f"""
+        SELECT `module`, `category`, `metric_name`, `metric_description`,`comparison_value`, `matching_rule`, `optimization_suggestion`, `optimization_measure`
+        from `metrics_java`
+        """
+        results = sql_execute(sql).get("fetchall")
+        app_logger.debug(results)
         results_data = {}
         for result in results:
             results_data[f'{result[2]}'] = {"模块": f"{result[0]}", "分类": f"{result[1]}", "指标": f"{result[2]}",
@@ -125,15 +102,13 @@ def read_optimization_measure_db(metric_name):
     """
     try:
         app_logger.debug(f"read_optimization_measure_db")
-        with pymysql.connect(**db_config_pymysql) as conn:
-            with conn.cursor() as cursor:
-                sql = f"""SELECT `optimization_measure`,`optimization_suggestion`
-                            from `metrics`
-                            WHERE `metric_name` = (%s)
-                                        """
-                cursor.execute(sql, (metric_name,))
-                result = cursor.fetchone()
-                app_logger.debug(result)
+        sql = f"""
+        SELECT `optimization_measure`,`optimization_suggestion`
+        from `metrics`
+        WHERE `metric_name` = :metric_name
+        """
+        result = sql_execute(sql, {"metric_name": metric_name}).get("fetchone")
+        app_logger.debug(result)
         results_data = {"优化建议": f"{result[1]}", "优化指导": f"{result[0]}"}
         return results_data
     except Exception as e:
@@ -153,15 +128,13 @@ def read_process_optimization_measure_db(metric_name):
     """
     try:
         app_logger.debug(f"read_optimization_measure_db")
-        with pymysql.connect(**db_config_pymysql) as conn:
-            with conn.cursor() as cursor:
-                sql = f"""SELECT `optimization_measure`,`optimization_suggestion`
-                            from `metrics_process`
-                            WHERE `metric_name` = (%s)
-                                        """
-                cursor.execute(sql, (metric_name,))
-                result = cursor.fetchone()
-                app_logger.debug(result)
+        sql = f"""
+        SELECT `optimization_measure`,`optimization_suggestion`
+        from `metrics_process`
+        WHERE `metric_name` = :metric_name
+        """
+        result = sql_execute(sql, {"metric_name": metric_name}).get("fetchone")
+        app_logger.debug(result)
         results_data = {"优化建议": f"{result[1]}", "优化指导": f"{result[0]}"}
         return results_data
     except Exception as e:
@@ -181,16 +154,13 @@ def read_java_optimization_measure_db(metric_name):
     """
     try:
         app_logger.debug(f"read_optimization_measure_db")
-
-        with pymysql.connect(**db_config_pymysql) as conn:
-            with conn.cursor() as cursor:
-                sql = f"""SELECT `optimization_measure`,`optimization_suggestion`
-                            from `metrics_java`
-                            WHERE `metric_name` = (%s)
-                                        """
-                cursor.execute(sql, (metric_name,))
-                result = cursor.fetchone()
-                app_logger.debug(result)
+        sql = f"""
+        SELECT `optimization_measure`,`optimization_suggestion`
+        from `metrics_java`
+        WHERE `metric_name` = :metric_name
+        """
+        result = sql_execute(sql, {"metric_name": metric_name}).get("fetchone")
+        app_logger.debug(result)
         results_data = {"优化建议": f"{result[1]}", "优化指导": f"{result[0]}"}
         return results_data
     except Exception as e:
@@ -215,28 +185,25 @@ def node_data_insert_db(node, type, start_time, data, duration, task_name, runti
     """
     try:
         app_logger.debug(f"任务信息插入历史数据库")
-        with pymysql.connect(**db_config_pymysql) as conn:
-            with conn.cursor() as cursor:
-                sql2 = f"""CREATE TABLE IF NOT EXISTS `node_data` (
-                              `id` int(11) NOT NULL AUTO_INCREMENT,
-                              `node` varchar(255) DEFAULT NULL,
-                              `type` varchar(255) DEFAULT NULL,
-                              `duration` int(11) DEFAULT NULL,
-                              `task_name` varchar(255) DEFAULT NULL,
-                              `runtimes` int(11) DEFAULT NULL,
-                              `start_time` datetime DEFAULT NULL,
-                              `data` text,
-                              PRIMARY KEY (`id`),
-                              UNIQUE KEY `runtimes_task_name_type_node` (`runtimes`,`task_name`,`type`,`node`)
-                            ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
-                            """
-                cursor.execute(sql2)
-                conn.commit()
-                sql = f"""INSERT INTO `node_data` (`node`, `type`, `start_time`, `data`, `duration`, `task_name`, `runtimes`)
-                        VALUES ( (%s), (%s), (%s),(%s), (%s), (%s),(%s))"""
-                cursor.execute(sql, (
-                    f"{node}", f"{type}", f"{start_time}", f"{data}", f"{duration}", f"{task_name}", f"{runtimes}"))
-                conn.commit()
+        sql2 = f"""
+        CREATE TABLE IF NOT EXISTS `node_data` (
+                      `id` int(11) NOT NULL AUTO_INCREMENT,
+                      `node` varchar(255) DEFAULT NULL,
+                      `type` varchar(255) DEFAULT NULL,
+                      `duration` int(11) DEFAULT NULL,
+                      `task_name` varchar(255) DEFAULT NULL,
+                      `runtimes` int(11) DEFAULT NULL,
+                      `start_time` datetime DEFAULT NULL,
+                      `data` text,
+                      PRIMARY KEY (`id`),
+                      UNIQUE KEY `runtimes_task_name_type_node` (`runtimes`,`task_name`,`type`,`node`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+                    """
+        sql_execute(sql2)
+        sql = f"""
+        INSERT INTO `node_data` (`node`, `type`, `start_time`, `data`, `duration`, `task_name`, `runtimes`)
+        VALUES (:node, :type, :start_time, :data, :duration, :task_name, :runtimes)"""
+        sql_execute(sql, {"node": node, "type": type, "start_time": start_time, "data": data, "duration": duration, "task_name": task_name, "runtimes": runtimes})
     except Exception as e:
         traceback.print_exc()
         app_logger.error(f"任务信息插入历史数据库:{e}")

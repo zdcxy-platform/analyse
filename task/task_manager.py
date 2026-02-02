@@ -2,7 +2,6 @@ import threading
 import time
 import traceback
 
-import pymysql
 import requests
 from engineio import json
 
@@ -10,7 +9,7 @@ from analyse.analyse_manager import analyse_all, analyse_all_data
 from analyse.perf_analyse import perf_save_data, perf_analyse_svg, perf_g_run, perf_analyse_top30
 from analyse.process_analyse import analyse_process, analyse_process_all, analyse_java, analyse_java_all
 from analyse.read_db import node_data_insert_db
-from task import db_config_pymysql
+from task import sql_execute
 from task.input import str_num
 from task.logmanage import setup_logger
 from task.task_manager_db import task_select_all_name_db, task_insert_db, task_select_db, task_history_select_db, \
@@ -848,12 +847,9 @@ def get_node_running(node_name):
     :return: 如果有任务正在运行，则返回任务信息和节点信息；如果没有任务运行，则返回错误信息
     """
     try:
-        with pymysql.connect(**db_config_pymysql) as conn:
-            with conn.cursor() as cursor:
-                sql = f"SELECT `task_name`,`node` from `tasks` WHERE status = 'running'"
-                cursor.execute(sql)
+        sql = f"SELECT `task_name`,`node` from `tasks` WHERE status = 'running'"
         all_node_list = []
-        all_node_str = cursor.fetchall()
+        all_node_str = sql_execute(sql).get('fetchall')
         if all_node_str:
             for node_str_1 in all_node_str:
                 task_name = node_str_1[0]
