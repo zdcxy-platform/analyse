@@ -132,7 +132,7 @@ def read_db_config(filename='config/app.ini', section='mysql'):
     config = configparser.ConfigParser()
     config.read(filename)
     # 获取数据库连接信息
-    section = config.get('app', 'db_type', fallback='dm')
+    section = config.get('analyse', 'db_type', fallback='dm')
     db_config_tmp = {"db_type": section}
     if config.has_section(section):
         items = config.items(section)
