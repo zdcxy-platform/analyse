@@ -60,15 +60,17 @@ def task_insert_db(data):
         else:
             duration = 300
         if data.get("task_type") == "process" or data.get("task_type") == "java":
-            sql = f"""INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`,`command`,`pid`)
-                            VALUES (:task_name, :task_type`, :creator, 'prepare', NOW(), :duration, :node`, :runtimes, :command, :pid)"""
+            sql = f"""
+            INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`,`command`,`pid`)
+            VALUES (:task_name, :task_type, :creator, 'prepare', NOW(), :duration, :node, :runtimes, :command, :pid)"""
             sql_execute(sql, {"task_name": data.get("task_name"), "task_type": data.get("task_type"), 
                               "creator": data.get("creator"), "duration": f"{duration}", "node": f"{data.get('node')}", 
                               "runtimes": f"{data.get('runtimes')}", "command": f"{data.get('command')}", 
                               "pid": f"{data.get('pid')}"})
         else:
-            sql = f"""INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`)
-                VALUES (:task_name, :task_type`, :creator, 'prepare', NOW(), :duration, :node`, 0)"""
+            sql = f"""
+            INSERT INTO `tasks` (`task_name`,`task_type`, `creator`, `status`, `create_time`, `duration`,`node`,`runtimes`)
+            VALUES (:task_name, :task_type, :creator, 'prepare', NOW(), :duration, :node, 0)"""
             sql_execute(sql, {"task_name": data.get("task_name"), "task_type": data.get("task_type"), 
                               "creator": data.get("creator"), "duration": f"{duration}", "node": f"{data.get('node')}"})
     except Exception as e:
