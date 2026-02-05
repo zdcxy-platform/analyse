@@ -22,7 +22,7 @@ def sql_execute(sql, data={}, db="analyse"):
         database = analyse_database
         db_type = db_config.get("db_type", "dm")
         if db_type == "dm":
-            conn = dmPython.connect(f'{username}/{password}@{ip}:{port}')
+            conn = dmPython.connect(f'{username}/{password}@{host}:{port}')
             with conn.cursor() as connection:
 
                 connection.execute(f"SET SCHEMA {database}".encode())
@@ -87,7 +87,7 @@ def sql_execute(sql, data={}, db="analyse"):
                 'rowcount': rowcount
             }
         else:
-            task_url = f"mysql+mysqlconnector:// {username}:{password}@{ip}:{port}/{database}?charset=utf8mb4&collation=utf8mb4_unicode_ci"
+            task_url = f"mysql+mysqlconnector:// {username}:{password}@{host}:{port}/{database}?charset=utf8mb4&collation=utf8mb4_unicode_ci"
             conn = create_engine(task_url, pool_recycle=3600, pool_pre_ping=True)
 
             with conn.connect() as connection:

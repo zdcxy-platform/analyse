@@ -52,7 +52,7 @@ def perform_comparison_cpu(tmp, analyse_data, tele_one):
     """
     comparison_rule = tmp.get("对比规则")
     comparison_value = tmp.get("对比值")
-    if comparison_value is not None:
+    if comparison_value is not None and comparison_rule:
         try:
             float_comparison_value = float(comparison_value)
             value_to_compare = analyse_data.get(tele_one)
