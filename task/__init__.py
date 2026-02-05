@@ -6,7 +6,10 @@ from sqlalchemy import create_engine, text
 from task.logmanage import read_db_config
 
 db_config = read_db_config()
-ip = db_config['ip']
+if db_config.get('host'):
+    host = db_config.get('host')
+else:
+    host = db_config.get('ip', "mysql")
 port = db_config['port']
 username = db_config['username']
 password = db_config['password']
