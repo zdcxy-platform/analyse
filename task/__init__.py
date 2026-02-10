@@ -25,7 +25,7 @@ def sql_execute(sql, data={}, db="analyse"):
             conn = dmPython.connect(f'{username}/{password}@{host}:{port}')
             with conn.cursor() as connection:
 
-                connection.execute(f"SET SCHEMA {database}".encode())
+                connection.execute(f'SET SCHEMA "{database}"'.encode())
 
                 # 然后执行您的查询
                 sql = sql.replace('`', '"')

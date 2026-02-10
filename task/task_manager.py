@@ -847,7 +847,7 @@ def get_node_running(node_name):
     :return: 如果有任务正在运行，则返回任务信息和节点信息；如果没有任务运行，则返回错误信息
     """
     try:
-        sql = f"SELECT `task_name`,`node` from `tasks` WHERE status = 'running'"
+        sql = f"SELECT `task_name`, `node` FROM `tasks` WHERE `status` = 'running'"
         all_node_list = []
         all_node_str = sql_execute(sql).get('fetchall')
         if all_node_str:

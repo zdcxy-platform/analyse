@@ -34,7 +34,7 @@ def task_insert_db(data):
                         pid VARCHAR(255)
                     );"""
         sql_execute(sql)
-        sql2 = f"""CREATE TABLE  IF NOT EXISTS  tasks_history (
+        sql2 = f"""CREATE TABLE IF NOT EXISTS `tasks_history` (
                         id INT AUTO_INCREMENT PRIMARY KEY,
                         task_name VARCHAR(255),
                         task_type VARCHAR(255),
@@ -89,7 +89,7 @@ def task_history_insert_db(task_name, task_type):
     """
     try:
         app_logger.debug(f"任务信息插入历史数据库")
-        sql2 = f"""CREATE TABLE  IF NOT EXISTS  tasks_history (
+        sql2 = f"""CREATE TABLE IF NOT EXISTS `tasks_history` (
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     task_name VARCHAR(255),
                     task_type VARCHAR(255),
@@ -112,7 +112,7 @@ def task_history_insert_db(task_name, task_type):
     try:
         sql = f"""
         SELECT `task_name`, `task_type`,`creator`, `status`, `create_time`,`duration`, `node`, `runtimes` ,`command`,`pid`
-        FROM `tasks` WHERE `task_name` = :task_name AND task_type = :task_type"""
+        FROM `tasks` WHERE `task_name` = :task_name AND `task_type` = :task_type"""
         results = sql_execute(sql, {"task_name": task_name, "task_type": task_type}).get("fetchone")
         sql2 = f"""
         INSERT INTO `tasks_history` (`task_name`, `task_type`,`creator`,`status`, `create_time`, `start_time`, `duration`, `node`, `runtimes`,`command`,`pid`)
@@ -140,7 +140,7 @@ def task_select_db(task_name, task_type):
         sql = f"""
         SELECT `task_name`,`task_type`, `duration`,`node`, `pid`, `creator` 
         FROM `tasks` 
-        WHERE task_name = :task_name AND task_type = :task_type"""
+        WHERE `task_name` = :task_name AND `task_type` = :task_type"""
         results = sql_execute(sql, {"task_name": task_name, "task_type": task_type}).get("fetchone")
         app_logger.debug(results)
         if results[4]:
@@ -167,7 +167,7 @@ def task_history_select_db(task_name, task_type):
         sql = f"""
         SELECT `task_name`, `task_type`, `creator`,`create_time`, `start_time`, `status`, `node`,  `runtimes`,`pid` 
         FROM `tasks_history` 
-        WHERE task_name = :task_name and `status` != 'deleted' and `task_type` = :task_type order by `id` desc
+        WHERE `task_name` = :task_name and `status` != 'deleted' and `task_type` = :task_type order by `id` desc
                                 """
         results = sql_execute(sql, {"task_name": task_name, "task_type": task_type}).get("fetchall")
         app_logger.debug(results)
@@ -198,7 +198,7 @@ def task_history_select_runtimes_db(task_name, runtimes, task_type):
         app_logger.debug(f"查询{task_name}任务历史运行次数")
         sql = f"""
         SELECT `task_name`, `task_type`, `create_time`, `start_time`, `duration`, `node`, `runtimes`, `pid` FROM `tasks_history` 
-        WHERE task_name = :task_name AND runtimes = :runtimes AND task_type = :task_type
+        WHERE `task_name` = :task_name AND `runtimes` = :runtimes AND `task_type` = :task_type
         """
         result = sql_execute(sql, {"task_name": task_name, "runtimes": runtimes, "task_type": task_type}).get("fetchone")
         app_logger.debug(result)
@@ -223,7 +223,7 @@ def task_select_runtimes_db(task_name, task_type):
     """
     try:
         app_logger.debug(f"查询{task_name}任务运行次数")
-        sql = f"SELECT `runtimes` FROM `tasks` WHERE task_name =:task_name AND task_type = :task_type"
+        sql = f"SELECT `runtimes` FROM `tasks` WHERE task_name =:task_name AND `task_type` = :task_type"
         results = sql_execute(sql, {"task_name": task_name, "task_type": task_type}).get("fetchone")
         if results:
             return_results = results[0]
@@ -268,7 +268,7 @@ def task_select_all_name_db(task_type):
     """
     try:
         app_logger.debug(f"查询所有任务名")
-        sql = f"""SELECT `task_name` FROM `tasks` WHERE task_type = '{task_type}'"""
+        sql = f"""SELECT `task_name` FROM `tasks` WHERE `task_type` = '{task_type}'"""
         results = sql_execute(sql).get("fetchall")
         app_logger.debug(results)
         tmp = []
@@ -435,7 +435,7 @@ def task_update_status(task_name, status, task_type):
 
         sql2 = """ UPDATE `tasks_history` 
                 SET `status` = :status
-                WHERE `task_name` = :task_name AND `task_type` = :task_type AND `runtimes` = (SELECT runtimes FROM tasks WHERE `task_name` = :task_name AND `task_type` = :task_type)
+                WHERE `task_name` = :task_name AND `task_type` = :task_type AND `runtimes` = (SELECT `runtimes` FROM `tasks` WHERE `task_name` = :task_name AND `task_type` = :task_type)
                 """
         sql_execute(sql2, {"status": f"{status}", "task_name": f"{task_name}", "task_type": f"{task_type}"})
                 
@@ -535,7 +535,7 @@ def task_get_start_time(task_name, task_type):
         app_logger.debug(f"获取任务{task_name}的运行时间")
         sql = f"""
         SELECT `start_time` FROM `tasks` 
-        WHERE `task_name` = :task_name and  task_type = :task_type
+        WHERE `task_name` = :task_name and  `task_type` = :task_type
         """
         results = sql_execute(sql, {"task_name": f"{task_name}", "task_type": f"{task_type}"}).get("fetchone")
         app_logger.debug(results)
@@ -571,7 +571,7 @@ def task_update_start_time(task_name, task_type):
             runtimes = runtimes + 1
 
         sql = f""" UPDATE `tasks` SET `start_time` = NOW()
-                WHERE `task_name` = :task_name and task_type = :task_type
+                WHERE `task_name` = :task_name and `task_type` = :task_type
                 """
         app_logger.debug(sql)
         sql_execute(sql, {"task_name": f"{task_name}", "task_type": f"{task_type}"})
@@ -592,7 +592,7 @@ def task_get_pid(task_name, task_type):
     try:
         app_logger.debug(f"获取任务{task_name}类型")
         sql = f""" SELECT `pid` FROM `tasks` 
-                WHERE `task_name` = :task_name and task_type = :task_type
+                WHERE `task_name` = :task_name and `task_type` = :task_type
                 """
         results = sql_execute(sql, {"task_name": f"{task_name}", "task_type": f"{task_type}"}).get("fetchone")
         app_logger.debug(results)
@@ -633,7 +633,7 @@ def task_get_node(task_name, task_type):
         app_logger.debug(f"获取任务{task_name}的运行节点")
         sql = f"""
         SELECT `node` FROM `tasks` 
-        WHERE `task_name` = :task_name and task_type = :task_type
+        WHERE `task_name` = :task_name and `task_type` = :task_type
         """
         results = sql_execute(sql, {"task_name": f"{task_name}", "task_type": f"{task_type}"}).get("fetchone")
         app_logger.debug(results)
@@ -761,7 +761,7 @@ def result_select_db(task_name, runtimes, node, task_type):
             sql = f"""
             SELECT `result` 
             FROM `results` 
-            WHERE task_name = :task_name AND runtimes = :runtimes AND pid = :pid AND task_type = :task_type"""
+            WHERE `task_name` = :task_name AND `runtimes` = :runtimes AND `pid` = :pid AND `task_type` = :task_type"""
             results = sql_execute(sql, (task_name, f"{runtimes}", f"{node}", task_type)).get("fetchone")
             all_result = task_history_select_db(task_name, task_type)
             for i in all_result:
@@ -781,7 +781,7 @@ def result_select_db(task_name, runtimes, node, task_type):
             sql = f"""
             SELECT `result` 
             FROM `results` 
-            WHERE task_name = :task_name AND runtimes = :runtimes AND node = :node and task_type = :task_type"""
+            WHERE `task_name` = :task_name AND `runtimes` = :runtimes AND `node` = :node and `task_type` = :task_type"""
             results = sql_execute(sql, (task_name, f"{runtimes}", f"{node}", task_type)).get("fetchone")
             app_logger.debug(results)
             if results:
@@ -811,7 +811,7 @@ def data_select_db(task_name, runtimes, node, task_type):
             sql = f"""
             SELECT `result_data` 
             FROM `results` 
-            WHERE task_name = :task_name AND runtimes = :runtimes AND pid = :pid AND task_type = :task_type"""
+            WHERE `task_name` = :task_name AND `runtimes` = :runtimes AND `pid` = :pid AND `task_type` = :task_type"""
             results = sql_execute(sql, (task_name, f"{runtimes}", f"{node}", task_type)).get("fetchone")
             app_logger.debug(results)
             if results:
@@ -825,7 +825,7 @@ def data_select_db(task_name, runtimes, node, task_type):
             sql = f"""
             SELECT `result_data` 
             FROM `results` 
-            WHERE task_name = :task_name AND runtimes = :runtimes AND node = :node AND task_type = :task_type"""
+            WHERE `task_name` = :task_name AND `runtimes` = :runtimes AND `node` = :node AND `task_type` = :task_type"""
             results = sql_execute(sql, (task_name, f"{runtimes}", f"{node}", task_type)).get("fetchone")
             app_logger.debug(results)
             if results:
@@ -855,7 +855,7 @@ def data_select_db_format(task_name, runtimes, node, task_type):
             sql = f"""
             SELECT `result_data` 
             FROM `results` 
-            WHERE task_name = :task_name AND runtimes = :runtimes AND pid = :pid AND task_type = :task_type"""
+            WHERE `task_name` = :task_name AND `runtimes` = :runtimes AND `pid` = :pid AND `task_type` = :task_type"""
             results = sql_execute(sql, (task_name, f"{runtimes}", f"{node}", task_type)).get("fetchone")
             app_logger.debug(results)
             result = results[0]
@@ -866,7 +866,7 @@ def data_select_db_format(task_name, runtimes, node, task_type):
             sql = f"""
             SELECT `result_data` 
             FROM `results` 
-            WHERE task_name = :task_name AND runtimes = :runtimes AND node = :node AND task_type = :task_type"""
+            WHERE `task_name` = :task_name AND `runtimes` = :runtimes AND `node` = :node AND `task_type` = :task_type"""
 
             results = sql_execute(sql, {"task_name": task_name, "runtimes": f"{runtimes}", "node": f"{node}", "task_type": task_type}).get("fetchone")
             app_logger.debug(results)
@@ -911,7 +911,7 @@ def source_data_select_db(task_name, runtimes, node):
         sql = f"""
         SELECT `data` 
         FROM `node_data` 
-        WHERE task_name = :task_name AND runtimes = :runtimes AND node = :node AND type = :type"""
+        WHERE `task_name` = :task_name AND `runtimes` = :runtimes AND `node` = :node AND type = :type"""
         result1 = sql_execute(sql, (task_name, f"{runtimes}", f"{node}", "CPU")).get("fetchone")
         result2 = sql_execute(sql, (task_name, f"{runtimes}", f"{node}", "内存")).get("fetchone")
         result3 = sql_execute(sql, (task_name, f"{runtimes}", f"{node}", "存储")).get("fetchone")
@@ -1009,7 +1009,7 @@ def perf_select_db(task_name, runtimes, node):
     """
     try:
         app_logger.debug(f"查询{task_name}perf数据")
-        sql = f"SELECT `result` FROM `perf` WHERE task_name = :task_name AND runtimes = :runtimes AND node = :node"
+        sql = f"SELECT `result` FROM `perf` WHERE `task_name` = :task_name AND `runtimes` = :runtimes AND `node` = :node"
         results = sql_execute(sql, (f"{task_name}", f"{runtimes}", f"{node}")).get("fetchone")
         app_logger.debug(results)
         result = results[0]

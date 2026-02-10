@@ -650,7 +650,7 @@ def url_analyse_node():
         duration = data.get("duration")
         if (node is None) | (start_time is None) | (duration is None):
             return {'error': "参数错误"}, 400
-        sql = f"""SELECT data FROM result_cache WHERE node = :node AND start_time = :start_time and duration = :duration and type = 'result'"""
+        sql = f"""SELECT `data` FROM `result_cache` WHERE `node` = :node AND `start_time` = :start_time AND `duration` = :duration AND `type` = 'result'"""
         sql_data = sql_execute(sql, {"node": f"{node}", "start_time": f"{start_time}", "duration": f"{duration}"}).get('fetchone')
         if sql_data:
             return eval(sql_data[0])
@@ -684,7 +684,7 @@ def url_analyse_node_data():
             return {'error': "参数错误"}, 400
         # return analyse_all_data(node,start_time,int(duration),"--","0")
 
-        sql = f"""SELECT data FROM result_cache WHERE node = %s AND start_time = %s and duration = %s and type = 'result_all'"""
+        sql = f"""SELECT `data` FROM `result_cache` WHERE `node` = %s AND `start_time` = %s AND `duration` = %s AND `type` = 'result_all'"""
         sql_data = sql_execute(sql, {"node": f"{node}", "start_time": f"{start_time}", "duration": f"{duration}"}).get('fetchone')
         if sql_data:
             return eval(sql_data[0])

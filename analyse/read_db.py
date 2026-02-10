@@ -48,7 +48,7 @@ def read_process_analyse_db():
     try:
         app_logger.debug(f"read_process_analyse_db")
         sql = """
-        SELECT `module`, `category`, `metric_name`, `metric_description`, `comparison_value`, `matching_rule`, `optimization_suggestion`, `optimization_measure` 
+        SELECT `module`, `category`, `metric_name`, `metric_description`, `comparison_value`, `matching_rule`, `optimization_suggestion`, `optimization_measure`
         FROM `metrics_process`"""
         results = sql_execute(sql).get("fetchall")
         app_logger.debug(results)
@@ -75,8 +75,8 @@ def read_java_analyse_db():
     try:
         app_logger.debug(f"read_process_analyse_db")
         sql = f"""
-        SELECT `module`, `category`, `metric_name`, `metric_description`,`comparison_value`, `matching_rule`, `optimization_suggestion`, `optimization_measure`
-        from `metrics_java`
+        SELECT `module`, `category`, `metric_name`, `metric_description`, `comparison_value`, `matching_rule`, `optimization_suggestion`, `optimization_measure`
+        FROM `metrics_java`
         """
         results = sql_execute(sql).get("fetchall")
         app_logger.debug(results)
@@ -103,8 +103,8 @@ def read_optimization_measure_db(metric_name):
     try:
         app_logger.debug(f"read_optimization_measure_db")
         sql = f"""
-        SELECT `optimization_measure`,`optimization_suggestion`
-        from `metrics`
+        SELECT `optimization_measure`, `optimization_suggestion`
+        FROM `metrics`
         WHERE `metric_name` = :metric_name
         """
         result = sql_execute(sql, {"metric_name": metric_name}).get("fetchone")
@@ -129,8 +129,8 @@ def read_process_optimization_measure_db(metric_name):
     try:
         app_logger.debug(f"read_optimization_measure_db")
         sql = f"""
-        SELECT `optimization_measure`,`optimization_suggestion`
-        from `metrics_process`
+        SELECT `optimization_measure`, `optimization_suggestion`
+        FROM `metrics_process`
         WHERE `metric_name` = :metric_name
         """
         result = sql_execute(sql, {"metric_name": metric_name}).get("fetchone")
@@ -155,8 +155,8 @@ def read_java_optimization_measure_db(metric_name):
     try:
         app_logger.debug(f"read_optimization_measure_db")
         sql = f"""
-        SELECT `optimization_measure`,`optimization_suggestion`
-        from `metrics_java`
+        SELECT `optimization_measure`, `optimization_suggestion`
+        FROM `metrics_java`
         WHERE `metric_name` = :metric_name
         """
         result = sql_execute(sql, {"metric_name": metric_name}).get("fetchone")
@@ -196,7 +196,7 @@ def node_data_insert_db(node, type, start_time, data, duration, task_name, runti
                       `start_time` datetime DEFAULT NULL,
                       `data` text,
                       PRIMARY KEY (`id`),
-                      UNIQUE KEY `runtimes_task_name_type_node` (`runtimes`,`task_name`,`type`,`node`)
+                      UNIQUE KEY `runtimes_task_name_type_node` (`runtimes`, `task_name`, `type`, `node`)
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
                     """
         sql_execute(sql2)
