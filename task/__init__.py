@@ -41,8 +41,6 @@ def sql_execute(sql, data={}, db="analyse"):
                     fetchall = connection.fetchall()
                     if fetchall:
                         fetchone = fetchall[0]
-                    else:
-                        fetchone = []
                     sql_type = 'query'
                     rowcount = connection.rowcount
 
@@ -103,7 +101,8 @@ def sql_execute(sql, data={}, db="analyse"):
                     sql_type = 'query'
                     rowcount = result.rowcount
                     fetchall = result.fetchall()
-                    fetchone = fetchall[0]
+                    if fetchall:
+                        fetchone = fetchall[0]
                 elif clean_sql.startswith('INSERT'):
                     if data is None:
                         result = connection.execute(text(sql))
