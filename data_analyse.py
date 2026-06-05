@@ -84,27 +84,32 @@ class Analyse(BaseModel):
 
 @app.before_request
 def verify_internal_request():
-    """请求前置拦截：验证JWT Token"""
-    API_SECRET = "The platform allow token"
-    token = request.headers.get("Authorization")
+    """ 检验请求中的头部 token """
+    # 节点管理共享密钥
+    if False:
+        pass
+    else:
+        API_SECRET = "The platform allow token"
+        token = request.headers.get("Authorization")
+        if not token:
+            return jsonify({"error": "Missing token"}), 401
 
-    if not token:
-        return jsonify({"error": "Missing token"}), 401
+        try:
+            # 解析 JWT 令牌
+            if token.startswith('Bearer '):
+                token = token[7:]
+            decoded_token = jwt.decode(token, API_SECRET, algorithms=["HS256"])
+            # 1. 校验令牌是否过期
+            exp = decoded_token.get("exp")
+            if exp is None or datetime.datetime.utcnow() > datetime.datetime.utcfromtimestamp(exp):
+                return jsonify({"error": "Token expired"}), 403
 
-    try:
-        decoded_token = jwt.decode(token, API_SECRET, algorithms=["HS256"])
+            # 2. 校验 api_secret 是否为 "api_allow"
+            if decoded_token.get("api_secret") != "api_allow":
+                return jsonify({"error": "Forbidden"}), 403
 
-        # 校验令牌是否过期
-        exp = decoded_token.get("exp")
-        if exp and datetime.datetime.utcnow() > datetime.datetime.utcfromtimestamp(exp):
-            return jsonify({"error": "Token expired"}), 403
-
-        # 校验api_secret
-        if decoded_token.get("api_secret") != "api_allow":
-            return jsonify({"error": "Forbidden"}), 403
-
-    except jwt.InvalidTokenError:
-        return jsonify({"error": "Invalid token"}), 403
+        except jwt.InvalidTokenError:
+            return jsonify({"error": "Invalid token"}), 403  # 处理其他无效令牌的错误
 
 
 @app.route("/")
