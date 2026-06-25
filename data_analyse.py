@@ -92,7 +92,7 @@ def verify_internal_request():
         API_SECRET = "The platform allow token"
         token = request.headers.get("Authorization")
         if not token:
-            return jsonify({"error": "Missing token"}), 401
+            return jsonify({"error": "未输入 Token"}), 401
 
         try:
             # 解析 JWT 令牌
@@ -102,14 +102,14 @@ def verify_internal_request():
             # 1. 校验令牌是否过期
             exp = decoded_token.get("exp")
             if exp is None or datetime.datetime.utcnow() > datetime.datetime.utcfromtimestamp(exp):
-                return jsonify({"error": "Token expired"}), 403
+                return jsonify({"error": "Token 过期"}), 401
 
             # 2. 校验 api_secret 是否为 "api_allow"
             if decoded_token.get("api_secret") != "api_allow":
-                return jsonify({"error": "Forbidden"}), 403
+                return jsonify({"error": "Token 无效"}), 401
 
         except jwt.InvalidTokenError:
-            return jsonify({"error": "Invalid token"}), 403  # 处理其他无效令牌的错误
+            return jsonify({"error": "Token 无效"}), 401
 
 
 @app.route("/")
